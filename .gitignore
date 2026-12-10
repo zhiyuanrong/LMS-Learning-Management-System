@@ -1,0 +1,13 @@
+# Python
+.venv/
+**/.venv/
+__pycache__/
+*.py[cod]
+
+# Local database and secrets
+*.sqlite3
+.env
+
+# Frontend
+node_modules/
+.next/

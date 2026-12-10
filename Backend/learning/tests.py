@@ -1,0 +1,136 @@
+from datetime import date
+
+from django.contrib.auth import get_user_model
+from django.db import IntegrityError, transaction
+from django.test import TestCase
+
+from .models import (
+    Course,
+    Lesson,
+    LessonProgress,
+    LessonSection,
+    Quiz,
+    Questions,
+    StudyDay,
+)
+
+
+User = get_user_model()
+
+
+class CourseAndLessonTests(TestCase):
+    def setUp(self):
+        self.course = Course.objects.create(
+            course_code="ICS 33",
+            course_name="Intermediate Programming",
+        )
+        self.lesson = Lesson.objects.create(
+            course=self.course,
+            lesson_name="Chapter 1",
+        )
+        self.section = LessonSection.objects.create(
+            lesson=self.lesson,
+            title="Introduction",
+            text="Lesson introduction text.",
+            position=1,
+        )
+
+    def test_lesson_belongs_to_course(self):
+        self.assertEqual(self.lesson.course, self.course)
+        self.assertIn(self.lesson, self.course.lessons.all())
+
+    def test_section_belongs_to_lesson(self):
+        self.assertEqual(self.section.lesson, self.lesson)
+        self.assertIn(self.section, self.lesson.sections.all())
+
+
+class QuizTests(TestCase):
+    def setUp(self):
+        self.course = Course.objects.create(
+            course_code="ICS 33",
+            course_name="Intermediate Programming",
+        )
+        self.lesson = Lesson.objects.create(
+            course=self.course,
+            lesson_name="Chapter 1",
+        )
+        self.quiz = Quiz.objects.create(
+            lesson=self.lesson,
+            title="Chapter 1 Quiz",
+        )
+        self.question = Questions.objects.create(
+            quiz=self.quiz,
+            prompt="What does this function return?",
+        )
+
+    def test_quiz_belongs_to_lesson(self):
+        self.assertEqual(self.quiz.lesson, self.lesson)
+        self.assertEqual(self.lesson.quiz, self.quiz)
+
+    def test_question_belongs_to_quiz(self):
+        self.assertEqual(self.question.quiz, self.quiz)
+        self.assertIn(self.question, self.quiz.quiz_questions.all())
+
+
+class StudentProgressTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(
+            username="student123",
+            password="test-password-123",
+        )
+        self.course = Course.objects.create(
+            course_code="ICS 33",
+            course_name="Intermediate Programming",
+        )
+        self.lesson = Lesson.objects.create(
+            course=self.course,
+            lesson_name="Chapter 1",
+        )
+        self.section = LessonSection.objects.create(
+            lesson=self.lesson,
+            title="Introduction",
+            text="Lesson introduction text.",
+            position=1,
+        )
+
+    def test_section_completion_is_saved_for_user(self):
+        progress = LessonProgress.objects.create(
+            user=self.user,
+            section=self.section,
+        )
+
+        self.assertEqual(progress.user, self.user)
+        self.assertEqual(progress.section, self.section)
+        self.assertEqual(self.user.section_progress.count(), 1)
+
+    def test_user_cannot_complete_same_section_twice(self):
+        LessonProgress.objects.create(user=self.user, section=self.section)
+
+        with self.assertRaises(IntegrityError):
+            with transaction.atomic():
+                LessonProgress.objects.create(
+                    user=self.user,
+                    section=self.section,
+                )
+
+    def test_study_day_is_saved_for_user(self):
+        study_day = StudyDay.objects.create(
+            user=self.user,
+            study_date=date(2026, 12, 9),
+        )
+
+        self.assertEqual(study_day.user, self.user)
+        self.assertEqual(study_day.study_date, date(2026, 12, 9))
+
+    def test_user_cannot_have_duplicate_record_for_same_study_day(self):
+        StudyDay.objects.create(
+            user=self.user,
+            study_date=date(2026, 12, 9),
+        )
+
+        with self.assertRaises(IntegrityError):
+            with transaction.atomic():
+                StudyDay.objects.create(
+                    user=self.user,
+                    study_date=date(2026, 12, 9),
+                )
