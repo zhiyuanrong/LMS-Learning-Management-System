@@ -1,3 +1,21 @@
 from django.contrib import admin
 
-# Register your models here.
+from .models import (
+    Course,
+    Lesson,
+    LessonSection,
+    Quiz,
+    Questions,
+    LessonProgress,
+    StudyDay,
+)
+
+admin.site.register([
+    Course,
+    Lesson,
+    LessonSection,
+    Quiz,
+    Questions,
+    LessonProgress,
+    StudyDay,
+])
