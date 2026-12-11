@@ -1,0 +1,36 @@
+.hero-background {
+  background-color: azure;
+
+}
+.nav{
+  display:flex;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  min-height: 55px;
+  gap: 15px;
+  border-bottom: 1px solid grey;
+  background-color: azure;
+}
+.nav a {
+  font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
+  font-size: 25px;
+  color: rgb(105, 102, 102);
+  text-decoration: none;
+  align-items: end;
+}
+
+.nav a:hover,
+.nav a:focus-visible {
+  text-decoration: none;
+}
+
+.nav a {
+  padding: 8px 12px;
+  border-radius: 6px;
+}
+
+.nav a:hover,
+.nav a:focus-visible {
+  background-color: #d7e1e1;
+}
