@@ -12,6 +12,7 @@ from .models import (
     Quiz,
     Questions,
     StudyDay,
+    Choice,
 )
 
 
@@ -133,4 +134,69 @@ class StudentProgressTests(TestCase):
                 StudyDay.objects.create(
                     user=self.user,
                     study_date=date(2026, 12, 9),
+                )
+
+class ChoiceTestCases(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        course = Course.objects.create(
+            course_code="ICS 33",
+            course_name="Intermediate Programming",
+        )
+        lesson = Lesson.objects.create(
+            course=course,
+            lesson_name="Python Collections",
+        )
+        cls.quiz = Quiz.objects.create(
+            lesson=lesson,
+            title="Python Collections Quiz",
+        )
+
+
+    def test_choices_are_returned_in_position_order(self):
+        question = Questions.objects.create(quiz=self.quiz, prompt="What is 2 + 2?")
+        Choice.objects.create(question=question, position=3, prompt="5")
+        Choice.objects.create(question=question, position=1, prompt="3")
+        Choice.objects.create(question=question, position=2, prompt="4")
+
+        positions = list(question.choices.values_list("position", flat=True))
+
+        self.assertEqual(positions, [1, 2, 3])
+
+
+    def test_duplicate_position_is_rejected_for_same_question(self):
+        question = Questions.objects.create(quiz=self.quiz, prompt="What is 2 + 2?")
+        Choice.objects.create(question=question, position=1, prompt="3")
+
+        with self.assertRaises(IntegrityError):
+            with transaction.atomic():
+                Choice.objects.create(question=question, position=1, prompt="4")
+
+
+    def test_different_questions_can_share_a_position(self):
+        first_question = Questions.objects.create(
+            quiz=self.quiz, prompt="What is 2 + 2?", position=1
+        )
+        second_question = Questions.objects.create(
+            quiz=self.quiz, prompt="What is 3 + 3?", position=2
+        )
+
+        Choice.objects.create(question=first_question, position=1, prompt="4")
+        Choice.objects.create(question=second_question, position=1, prompt="6")
+
+        self.assertEqual(Choice.objects.filter(
+            question__in=[first_question, second_question], position=1
+        ).count(), 2)
+
+
+    def test_second_correct_choice_is_rejected_for_same_question(self):
+        question = Questions.objects.create(quiz=self.quiz, prompt="What is 2 + 2?")
+        Choice.objects.create(
+            question=question, position=1, prompt="4", is_correct=True
+        )
+
+        with self.assertRaises(IntegrityError):
+            with transaction.atomic():
+                Choice.objects.create(
+                    question=question, position=2, prompt="5", is_correct=True
                 )

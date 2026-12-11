@@ -19,7 +19,6 @@ class Lesson(models.Model):
         related_name="lessons",
     )
     lesson_name = models.CharField(max_length = 100)
-    lesson_section = models.CharField()
     def __str__(self):
         return self.lesson_name
     
@@ -33,7 +32,7 @@ class LessonSection(models.Model):
     text = models.TextField()
     position = models.PositiveIntegerField(default=1)
     def __str__(self):
-       return "f{self.lesson.lesson_name} - section {self.position}"
+       return f"{self.lesson.lesson_name} — Section {self.position}: {self.title}"
    
 class Quiz(models.Model):
     lesson = models.OneToOneField(
@@ -60,6 +59,35 @@ class Questions(models.Model):
     def __str__(self):
         return self.prompt[:300]
 
+class Choice(models.Model):
+    question = models.ForeignKey(
+        Questions,
+        on_delete= models.CASCADE,
+        related_name="choices"
+    )
+    prompt = models.TextField()
+    position = models.PositiveSmallIntegerField( 
+            choices=[(1, "A"), (2, "B"), (3, "C"), (4, "D"), ],
+            )
+    is_correct = models.BooleanField(default=False)
+    class Meta:
+        ordering = ["position"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["question", "position"],
+                name="unique_choice_position_per_question",
+                ),
+            models.UniqueConstraint(
+                fields=["question"],
+                condition=models.Q(is_correct=True),
+                name="one_correct_choice_per_question",
+                ),
+            ]
+        def __str__(self):
+            return f"{self.get_position_display()}. {self.prompt[:150]}" 
+
+
+############
 #User part 
 class LessonProgress(models.Model):
     user = models.ForeignKey(
