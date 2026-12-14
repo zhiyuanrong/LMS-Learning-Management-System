@@ -8,7 +8,7 @@ export default function Dashboard() {
   return (
     <div className="dashboard">
       <div className="dashboard-intro">
-        <Suspense fallback={<h1 className="dashboard-welcome">Welcome!</h1>}>
+        <Suspense fallback={<h1 className="dashboard-welcome">Welcome Anteater!</h1>}>
           <DashboardWelcome />
         </Suspense>
       </div>

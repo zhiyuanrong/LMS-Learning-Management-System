@@ -16,7 +16,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body>
         <header className="site-header">
           <nav className="site-nav" aria-label="Main navigation">
-            <Link href="/" className="site-brand">ICS Learning Hub</Link>
+            <Link href="/" className="site-brand">999 HUB</Link>
             <Suspense>
               <SiteNav />
             </Suspense>

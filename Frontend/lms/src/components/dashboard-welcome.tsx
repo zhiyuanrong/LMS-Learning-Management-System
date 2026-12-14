@@ -17,5 +17,5 @@ export async function DashboardWelcome() {
     }
   }
 
-  return <h1 className="dashboard-welcome">{username ? `Welcome, ${username}!` : "Welcome!"}</h1>;
+  return <h1 className="dashboard-welcome">{username ? `Welcome, ${username}!` : "Welcome, Anteater!"}</h1>;
 }
