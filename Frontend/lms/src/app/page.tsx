@@ -1,14 +1,32 @@
-import styles from "./page.module.css";
-const courses = [
-  { code: "ICS 31", title: "Introduction to Programming", description: "Build a strong foundation in programming and problem solving." },
-  { code: "ICS 32", title: "Programming with Libraries", description: "Practice designing programs with data structures and reusable libraries." },
-  { code: "ICS 33", title: "Intermediate Programming", description: "Strengthen your understanding of Python, data, and program design." },
-];
-
-export default function Home() {
+import { DashboardWelcome } from "@/components/dashboard-welcome"
+import { Suspense } from "react"
+import { CourseProgressPanel } from "@/components/course-progress-panel"
+import { RecentSections } from "@/components/recent-sections"
+import { StudyLog } from "@/components/study-log"
+import { QuizOverview } from "@/components/quiz-overview"
+export default function Dashboard() {
   return (
-    <main className={styles.main}>
-    </main>
-  );
-}
+    <div className="dashboard">
+      <div className="dashboard-intro">
+        <Suspense fallback={<h1 className="dashboard-welcome">Welcome!</h1>}>
+          <DashboardWelcome />
+        </Suspense>
+      </div>
 
+      <div className="dashboard-grid">
+        <Suspense fallback={<p>Loading progress…</p>}>
+          <CourseProgressPanel />
+        </Suspense >
+        <Suspense fallback={<p>Loading recent sections...</p>}>
+        <RecentSections />
+        </Suspense>
+        <Suspense fallback={<p>Loading study activity…</p>}>
+          <StudyLog />
+        </Suspense>
+      </div>
+      <Suspense fallback={<p>Loading QuizOverview</p>}>
+       <QuizOverview />
+      </Suspense>
+    </div>
+  )
+}

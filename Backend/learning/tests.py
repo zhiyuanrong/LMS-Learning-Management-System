@@ -1,8 +1,9 @@
-from datetime import date
+from datetime import date, timedelta
 
 from django.contrib.auth import get_user_model
 from django.db import IntegrityError, transaction
 from django.test import TestCase
+from django.urls import reverse
 
 from .models import (
     Course,
@@ -200,3 +201,99 @@ class ChoiceTestCases(TestCase):
                 Choice.objects.create(
                     question=question, position=2, prompt="5", is_correct=True
                 )
+
+
+class DashboardAPITests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.student = User.objects.create_user(username="dashboard-student")
+        cls.other_student = User.objects.create_user(username="other-student")
+        cls.course = Course.objects.create(
+            course_code="ics31", course_name="Introduction to Programming"
+        )
+        lesson = Lesson.objects.create(course=cls.course, lesson_name="Variables")
+        cls.sections = {
+            position: LessonSection.objects.create(
+                lesson=lesson, title=f"Section {position}", position=position
+            )
+            for position in (4, 2, 3, 1)
+        }
+        other_course = Course.objects.create(
+            course_code="ICS 32", course_name="Programming with Libraries"
+        )
+        other_lesson = Lesson.objects.create(
+            course=other_course, lesson_name="Files"
+        )
+        cls.other_section = LessonSection.objects.create(
+            lesson=other_lesson, title="Reading files", position=1
+        )
+
+    def test_guest_gets_first_three_ics31_sections_in_position_order(self):
+        response = self.client.get(reverse("recent-sections"))
+
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertEqual(data["mode"], "preview")
+        self.assertEqual(
+            [row["section_id"] for row in data["sections"]],
+            [self.sections[position].pk for position in (1, 2, 3)],
+        )
+
+    def test_signed_in_student_gets_only_own_completions_newest_first(self):
+        first = LessonProgress.objects.create(
+            user=self.student, section=self.sections[1]
+        )
+        second = LessonProgress.objects.create(
+            user=self.student, section=self.sections[2]
+        )
+        LessonProgress.objects.filter(pk=first.pk).update(
+            completed_at=second.completed_at - timedelta(days=1)
+        )
+        LessonProgress.objects.create(
+            user=self.other_student, section=self.other_section
+        )
+        self.client.force_login(self.student)
+
+        response = self.client.get(reverse("recent-sections"))
+
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertEqual(data["mode"], "completed")
+        self.assertEqual(
+            [row["section_id"] for row in data["sections"]],
+            [self.sections[2].pk, self.sections[1].pk],
+        )
+
+    def test_signed_in_student_with_no_completions_gets_an_empty_list(self):
+        self.client.force_login(self.student)
+
+        response = self.client.get(reverse("recent-sections"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json(), {"mode": "completed", "sections": []})
+
+    def test_course_progress_requires_login(self):
+        response = self.client.get(reverse("my-course-progress"))
+
+        self.assertEqual(response.status_code, 401)
+
+    def test_course_progress_counts_only_the_students_completions(self):
+        LessonProgress.objects.create(
+            user=self.student, section=self.sections[1]
+        )
+        for position in (1, 2):
+            LessonProgress.objects.create(
+                user=self.other_student, section=self.sections[position]
+            )
+        self.client.force_login(self.student)
+
+        response = self.client.get(reverse("my-course-progress"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            {
+                row["id"]: (row["completed"], row["total"])
+                for row in response.json()["courses"]
+            },
+            {self.course.pk: (1, 4), self.other_section.lesson.course_id: (0, 1)},
+        )

@@ -1,3 +1,189 @@
-from django.shortcuts import render
+from datetime import timedelta
 
-# Create your views here.
+from django.shortcuts import get_object_or_404
+from django.http import JsonResponse
+from django.utils import timezone
+from django.views.decorators.http import require_GET
+from .models import Course, Lesson, LessonProgress, LessonSection, Quiz, StudyDay
+from django.db.models import Count, F, OuterRef, Q, Subquery, Value
+from django.db.models.functions import Lower, Replace
+from django.views.decorators.cache import never_cache
+
+
+ICS31_COURSE_FILTER = (
+    Q(lesson__course__course_code__iexact="ICS31")
+    | Q(lesson__course__course_code__iexact="ICS 31")
+)
+
+
+@require_GET
+def course_list(request):
+    normalized_code = Lower(Replace("course_code", Value(" "), Value("")))
+    courses = Course.objects.order_by(normalized_code, "id").values(
+        "id", "course_code", "course_name"
+    )
+    return JsonResponse({"courses": list(courses)})
+
+
+@require_GET
+def course_detail(request, course_id):
+    course = get_object_or_404(Course, pk=course_id)
+    return JsonResponse({
+        "id": course.pk,
+        "course_code": course.course_code,
+        "course_name": course.course_name,
+        "lessons": list(course.lessons.order_by("id").values("id", "lesson_name")),
+    })
+
+@never_cache
+@require_GET
+def course_progress(request):
+    if not request.user.is_authenticated:
+        return JsonResponse({"error" : "sign in to see your progress."}, status=401)
+    
+    next_sections = (
+        LessonSection.objects.filter(lesson__course_id=OuterRef("pk"))
+        .exclude(student_progress__user=request.user)
+        .order_by("lesson_id", "position", "id")
+    )
+    courses = Course.objects.annotate(
+        next_section=Subquery(next_sections.values("title")[:1]),
+        total=Count("lessons__sections", distinct=True),
+        completed=Count(
+            "lessons__sections",
+            filter=Q(lessons__sections__student_progress__user=request.user),
+            distinct=True,
+        ),
+    ).order_by("course_code").values(
+        "id", "course_code", "course_name", "total", "completed", "next_section"
+    )
+
+    return JsonResponse({"courses": list(courses)})
+
+def completed_sections(user):
+    return (
+        LessonProgress.objects.filter(user=user)
+        .order_by("-completed_at", "id")
+        .values(
+            "section_id",
+            "section__title",
+            "section__lesson__course__course_code",
+            "completed_at",
+            lesson_id=F("section__lesson_id"),
+            course_id=F("section__lesson__course_id"),
+        )[:10]
+    )
+
+
+@never_cache
+@require_GET
+def quiz_overview(request):
+    quizzes = Quiz.objects.annotate(
+        question_count=Count("quiz_questions")
+    )
+
+    if not request.user.is_authenticated:
+        quizzes = quizzes.filter(ICS31_COURSE_FILTER).order_by("lesson_id", "id")[:3]
+    else:
+        quizzes = quizzes.order_by(
+            "lesson__course__course_code", "lesson_id", "id"
+        )
+
+    return JsonResponse({
+        "quizzes": list(quizzes.values(
+            "id",
+            "title",
+            "lesson__course__course_code",
+            "question_count",
+        ))
+    })
+
+
+def ics31_preview_sections():
+    return (
+        LessonSection.objects
+        .filter(ICS31_COURSE_FILTER)
+        .order_by("lesson_id", "position", "id")
+        .values(
+            "lesson_id",
+            section_id=F("id"),
+            course_id=F("lesson__course_id"),
+            section__title=F("title"),
+            section__lesson__course__course_code=F("lesson__course__course_code"),
+        )[:3]
+    )
+
+
+@never_cache
+@require_GET
+def get_recent_sections(request):
+    user = request.user
+    if user.is_authenticated:
+        mode = "completed"
+        sections = list(completed_sections(user))
+    else:
+        mode = "preview"
+        sections = list(ics31_preview_sections())
+
+    lessons = Lesson.objects.filter(
+        pk__in={section["lesson_id"] for section in sections}
+    ).annotate(lesson_total=Count("sections", distinct=True))
+    if user.is_authenticated:
+        lessons = lessons.annotate(
+            lesson_completed=Count(
+                "sections",
+                filter=Q(sections__student_progress__user=user),
+                distinct=True,
+            )
+        )
+
+    progress = {
+        lesson.pk: (lesson.lesson_total, getattr(lesson, "lesson_completed", 0))
+        for lesson in lessons
+    }
+    for section in sections:
+        section["lesson_total"], section["lesson_completed"] = progress.get(
+            section["lesson_id"], (0, 0)
+        )
+
+    return JsonResponse({"mode": mode, "sections": sections})
+
+
+@never_cache
+@require_GET
+def dashboard_welcome(request):
+    username = request.user.get_username() if request.user.is_authenticated else None
+    return JsonResponse({"username": username})
+
+
+@never_cache
+@require_GET
+def study_activity(request):
+    today = timezone.localdate()
+    start = today - timedelta(days=(today.weekday() + 1) % 7 + 19 * 7)
+    user = request.user
+    dates = []
+    streak = 0
+
+    if user.is_authenticated:
+        records = StudyDay.objects.filter(user=user, study_date__lte=today)
+        dates = list(
+            records.filter(study_date__gte=start)
+            .order_by("study_date")
+            .values_list("study_date", flat=True)
+        )
+
+        expected = today if dates and dates[-1] == today else today - timedelta(days=1)
+        for study_date in records.order_by("-study_date").values_list("study_date", flat=True).iterator():
+            if study_date != expected:
+                break
+            streak += 1
+            expected -= timedelta(days=1)
+
+    return JsonResponse({
+        "start_date": start.isoformat(),
+        "end_date": today.isoformat(),
+        "study_dates": [day.isoformat() for day in dates],
+        "current_streak": streak,
+        "is_signed_in": user.is_authenticated,
+    })
