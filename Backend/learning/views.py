@@ -5,7 +5,7 @@ from django.http import JsonResponse
 from django.utils import timezone
 from django.views.decorators.http import require_GET
 from .models import Course, Lesson, LessonProgress, LessonSection, Quiz, StudyDay
-from django.db.models import Count, F, OuterRef, Q, Subquery, Value
+from django.db.models import Prefetch, Count, F, OuterRef, Q, Subquery, Value
 from django.db.models.functions import Lower, Replace
 from django.views.decorators.cache import never_cache
 
@@ -28,37 +28,62 @@ def course_list(request):
 @require_GET
 def course_detail(request, course_id):
     course = get_object_or_404(Course, pk=course_id)
+    lessons = course.lessons.order_by("id").prefetch_related(
+        Prefetch("sections", queryset=LessonSection.objects.order_by("position", "id"))
+    )
     return JsonResponse({
         "id": course.pk,
         "course_code": course.course_code,
         "course_name": course.course_name,
-        "lessons": list(course.lessons.order_by("id").values("id", "lesson_name")),
+        "quizzes": list(
+            Quiz.objects.filter(lesson__course=course)
+            .order_by("lesson_id", "id")
+            .values("id", "title")
+        ),
+        "lessons": [
+            {
+                "id": lesson.pk,
+                "lesson_name": lesson.lesson_name,
+                "sections": [
+                    {"id": section.pk, "title": section.title, "text": section.text}
+                    for section in lesson.sections.all()
+                ],
+            }
+            for lesson in lessons
+        ],
     })
+
+
+def course_progress_rows(user):
+    normalized_code = Lower(Replace("course_code", Value(" "), Value("")))
+    return Course.objects.annotate(
+        total=Count("lessons__sections", distinct=True),
+        completed=Count(
+            "lessons__sections",
+            filter=Q(lessons__sections__student_progress__user=user),
+            distinct=True,
+        ),
+    ).order_by(normalized_code, "id").values(
+        "id", "course_code", "course_name", "total", "completed"
+    )
+
 
 @never_cache
 @require_GET
 def course_progress(request):
     if not request.user.is_authenticated:
-        return JsonResponse({"error" : "sign in to see your progress."}, status=401)
-    
+        return JsonResponse({"error": "sign in to see your progress."}, status=401)
+
     next_sections = (
         LessonSection.objects.filter(lesson__course_id=OuterRef("pk"))
         .exclude(student_progress__user=request.user)
         .order_by("lesson_id", "position", "id")
     )
-    courses = Course.objects.annotate(
-        next_section=Subquery(next_sections.values("title")[:1]),
-        total=Count("lessons__sections", distinct=True),
-        completed=Count(
-            "lessons__sections",
-            filter=Q(lessons__sections__student_progress__user=request.user),
-            distinct=True,
-        ),
-    ).order_by("course_code").values(
-        "id", "course_code", "course_name", "total", "completed", "next_section"
-    )
-
+    courses = course_progress_rows(request.user).annotate(
+        next_section=Subquery(next_sections.values("title")[:1])
+    ).order_by("course_code")
     return JsonResponse({"courses": list(courses)})
+
 
 def completed_sections(user):
     return (
@@ -73,6 +98,25 @@ def completed_sections(user):
             course_id=F("section__lesson__course_id"),
         )[:10]
     )
+
+
+@never_cache
+@require_GET
+def profile(request):
+    user = request.user
+    if not user.is_authenticated:
+        return JsonResponse({"error": "Sign in to view your profile."}, status=401)
+
+    courses = list(course_progress_rows(user))
+    return JsonResponse({
+        "username": user.get_username(),
+        "display_name": user.get_full_name(),
+        "joined_at": user.date_joined,
+        "completed_sections": sum(course["completed"] for course in courses),
+        "study_days": StudyDay.objects.filter(user=user, study_date__lte=timezone.localdate()).count(),
+        "courses": courses,
+        "recent_sections": list(completed_sections(user)[:5]),
+    })
 
 
 @never_cache

@@ -1,3 +1,187 @@
-from django.shortcuts import render
+import json
 
-# Create your views here.
+from django.middleware.csrf import get_token
+from django.db.models import Count
+from django.http import JsonResponse
+from django.views.decorators.cache import never_cache
+from django.views.decorators.http import require_GET, require_http_methods, require_POST
+
+from .models import Bookmark, Post, Reply
+
+
+def post_data(post):
+    return {
+        "id": post.pk,
+        "title": post.title,
+        "body": post.body,
+        "tag": post.tag,
+        "author": post.user.get_username(),
+        "created_at": post.created_at,
+        "reply_count": post.reply_count,
+    }
+
+
+def reply_data(reply):
+    return {
+        "id": reply.pk,
+        "post_id": reply.post_id,
+        "parent_id": reply.parent_id,
+        "body": reply.body,
+        "author": reply.author.get_username(),
+        "created_at": reply.created_at,
+    }
+
+
+@never_cache
+@require_http_methods(["GET", "POST"])
+def post_list(request):
+    if request.method == "POST":
+        return create_post(request)
+
+    posts = (
+        Post.objects.select_related("user")
+        .annotate(reply_count=Count("replies"))
+        .order_by("-created_at", "-id")
+    )
+    bookmarked_post_ids = []
+    notifications = ()
+    if request.user.is_authenticated:
+        bookmarked_post_ids = list(
+            Bookmark.objects.filter(user=request.user).values_list("post_id", flat=True)
+        )
+        notifications = (
+            Reply.objects.filter(post__user=request.user)
+            .exclude(author=request.user)
+            .select_related("author", "post")
+            .order_by("-created_at", "-id")[:30]
+        )
+    return JsonResponse({
+        "viewer_id": request.user.pk,
+        "posts": [post_data(post) for post in posts],
+        "bookmarked_post_ids": bookmarked_post_ids,
+        "notifications": [
+            {**reply_data(reply), "post_title": reply.post.title}
+            for reply in notifications
+        ],
+    })
+
+
+@never_cache
+@require_GET
+def post_detail(request, post_id):
+    post = (
+        Post.objects.select_related("user")
+        .annotate(reply_count=Count("replies"))
+        .filter(pk=post_id)
+        .first()
+    )
+    if post is None:
+        return JsonResponse({"error": "Post not found."}, status=404)
+
+    replies = post.replies.select_related("author").order_by("created_at", "id")
+    return JsonResponse({
+        **post_data(post),
+        "viewer_id": request.user.pk,
+        "replies": [reply_data(reply) for reply in replies],
+    })
+
+
+@never_cache
+@require_GET
+def csrf_token(request):
+    if not request.user.is_authenticated:
+        return JsonResponse({"error": "Sign in to post or reply."}, status=401)
+    return JsonResponse({"token": get_token(request)})
+
+
+def read_payload(request):
+    try:
+        data = json.loads(request.body)
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def text_field(data, key):
+    value = data.get(key)
+    return value.strip() if isinstance(value, str) else ""
+
+
+def create_post(request):
+    if not request.user.is_authenticated:
+        return JsonResponse({"error": "Sign in to post."}, status=401)
+
+    data = read_payload(request)
+    title, body = text_field(data, "title"), text_field(data, "body")
+    tag = text_field(data, "tag")
+    if not title or len(title) > 200 or not body or tag not in Post.Tag.values:
+        return JsonResponse({"error": "Enter a title, a message, and a valid tag."}, status=400)
+
+    post = Post.objects.create(user=request.user, title=title, body=body, tag=tag)
+    return JsonResponse({"id": post.pk}, status=201)
+
+
+@never_cache
+@require_POST
+def create_reply(request, post_id):
+    if not request.user.is_authenticated:
+        return JsonResponse({"error": "Sign in to reply."}, status=401)
+
+    post = Post.objects.filter(pk=post_id).first()
+    if post is None:
+        return JsonResponse({"error": "Discussion not found."}, status=404)
+
+    data = read_payload(request)
+    body = text_field(data, "body")
+    if not body:
+        return JsonResponse({"error": "Enter a reply."}, status=400)
+
+    parent_id = data.get("parent_id")
+    parent = None
+    if parent_id is not None:
+        if type(parent_id) is not int or not 0 < parent_id <= 2**63 - 1:
+            return JsonResponse({"error": "Invalid parent reply."}, status=400)
+        parent = post.replies.filter(pk=parent_id).first()
+        if parent is None:
+            return JsonResponse({"error": "Parent reply not found in this discussion."}, status=404)
+
+    reply = Reply.objects.create(post=post, author=request.user, parent=parent, body=body)
+    return JsonResponse({"id": reply.pk}, status=201)
+
+
+@never_cache
+@require_http_methods(["PUT", "DELETE"])
+def post_bookmark(request, post_id):
+    if not request.user.is_authenticated:
+        return JsonResponse({"error": "Sign in to save discussions."}, status=401)
+    if not 0 < post_id <= 2**63 - 1:
+        return JsonResponse({"error": "Discussion not found."}, status=404)
+
+    if request.method == "PUT":
+        post = Post.objects.filter(pk=post_id).first()
+        if post is None:
+            return JsonResponse({"error": "Discussion not found."}, status=404)
+        Bookmark.objects.get_or_create(user=request.user, post=post)
+    else:
+        Bookmark.objects.filter(user=request.user, post_id=post_id).delete()
+    return JsonResponse({"saved": request.method == "PUT"})
+
+
+@never_cache
+@require_POST
+def import_bookmarks(request):
+    if not request.user.is_authenticated:
+        return JsonResponse({"error": "Sign in to save discussions."}, status=401)
+
+    post_ids = read_payload(request).get("post_ids")
+    if not isinstance(post_ids, list) or len(post_ids) > 200 or any(
+        type(post_id) is not int or not 0 < post_id <= 2**63 - 1 for post_id in post_ids
+    ):
+        return JsonResponse({"error": "Invalid bookmark list."}, status=400)
+
+    posts = Post.objects.filter(pk__in=post_ids).values_list("pk", flat=True)
+    Bookmark.objects.bulk_create(
+        [Bookmark(user=request.user, post_id=post_id) for post_id in posts],
+        ignore_conflicts=True,
+    )
+    return JsonResponse({"imported": True})

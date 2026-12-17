@@ -297,3 +297,49 @@ class DashboardAPITests(TestCase):
             },
             {self.course.pk: (1, 4), self.other_section.lesson.course_id: (0, 1)},
         )
+
+
+class CourseDetailSectionsTests(TestCase):
+    def test_course_detail_lists_sections_in_lesson_order(self):
+        course = Course.objects.create(course_code="ICS31", course_name="Intro")
+        lesson = Lesson.objects.create(course=course, lesson_name="Variables")
+        LessonSection.objects.create(lesson=lesson, title="Second", text="Two", position=2)
+        first = LessonSection.objects.create(lesson=lesson, title="First", text="One", position=1)
+        Lesson.objects.create(course=course, lesson_name="Empty")
+
+        response = self.client.get(f"/api/courses/{course.pk}/")
+        self.assertEqual(response.status_code, 200)
+        lessons = response.json()["lessons"]
+        self.assertEqual([entry["title"] for entry in lessons[0]["sections"]], ["First", "Second"])
+        self.assertEqual(lessons[0]["sections"][0], {"id": first.pk, "title": "First", "text": "One"})
+        self.assertEqual(lessons[1]["sections"], [])
+
+
+class ProfileTests(TestCase):
+    def test_profile_requires_a_session(self):
+        response = self.client.get("/api/me/profile/")
+        self.assertEqual(response.status_code, 401)
+
+    def test_profile_only_returns_the_signed_in_students_activity(self):
+        users = User.objects
+        student = users.create_user(username="student", first_name="Test", last_name="Student")
+        other = users.create_user(username="other")
+        course = Course.objects.create(course_code="ICS 33", course_name="Intermediate Programming")
+        lesson = Lesson.objects.create(course=course, lesson_name="Modules")
+        completed = LessonSection.objects.create(lesson=lesson, title="Imports", text="")
+        other_section = LessonSection.objects.create(lesson=lesson, title="Scope", text="")
+        LessonProgress.objects.create(user=student, section=completed)
+        LessonProgress.objects.create(user=other, section=other_section)
+        StudyDay.objects.create(user=student)
+
+        self.client.force_login(student)
+        response = self.client.get("/api/me/profile/")
+        self.assertEqual(response.status_code, 200)
+        profile = response.json()
+        self.assertEqual(profile["username"], "student")
+        self.assertEqual(profile["display_name"], "Test Student")
+        self.assertEqual(profile["completed_sections"], 1)
+        self.assertEqual(profile["study_days"], 1)
+        self.assertEqual(profile["courses"][0]["completed"], 1)
+        self.assertEqual(profile["courses"][0]["total"], 2)
+        self.assertEqual([entry["section_id"] for entry in profile["recent_sections"]], [completed.pk])
