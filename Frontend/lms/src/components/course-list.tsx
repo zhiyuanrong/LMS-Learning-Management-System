@@ -1,22 +1,12 @@
-import Image from "next/image";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { DashboardIcon } from "@/components/dashboard-icon";
 import { fetchCoursesApi, type Course } from "@/lib/courses-api";
 
-const courseCovers: Record<string, { photo: string; description: string }> = {
-  ICS31: {
-    photo: "photo-1498050108023-c5249f4df085",
-    description: "Learn Python fundamentals, from variables and loops to functions and collections.",
-  },
-  ICS32: {
-    photo: "photo-1597239450996-ea7c2c564412",
-    description: "Build Python programs that work with files, modules, and libraries.",
-  },
-  ICS33: {
-    photo: "photo-1672309046475-4cce2039f342",
-    description: "Explore intermediate Python with iterators, generators, and program design.",
-  },
+const courseDescriptions: Record<string, string> = {
+  ICS31: "Learn Python fundamentals, from variables and loops to functions and collections.",
+  ICS32: "Build Python programs that work with files, modules, and libraries.",
+  ICS33: "Explore intermediate Python with iterators, generators, and program design.",
 };
 
 type Progress = { id: number; completed: number; total: number };
@@ -48,7 +38,7 @@ export async function CourseList() {
     <ul className="catalog-grid">
       {courses.map((course) => {
         const code = course.course_code.replace(/^ics\s*(\d+)$/i, "ICS $1");
-        const cover = courseCovers[code.replace(/\s/g, "").toUpperCase()];
+        const description = courseDescriptions[course.course_code.replace(/\s/g, "").toUpperCase()];
         const record = progress.get(course.id);
         const percent = record && record.total > 0
           ? Math.round((record.completed / record.total) * 100)
@@ -57,25 +47,20 @@ export async function CourseList() {
         return (
           <li key={course.id} className="catalog-card">
             <Link href={`/courses/${course.id}`} className="catalog-course-link">
-              <div className="catalog-cover">
-                <Image
-                  src={`https://images.unsplash.com/${cover?.photo ?? courseCovers.ICS31.photo}?auto=format&fit=crop&w=960&q=80`}
-                  alt=""
-                  fill
-                  unoptimized
-                  sizes="(max-width: 640px) 100vw, (max-width: 1000px) 50vw, 33vw"
-                />
-              </div>
               <div className="catalog-course-body">
-                <span className="catalog-code">{code}</span>
-                <h3>{course.course_name}</h3>
-                {cover && <p>{cover.description}</p>}
-                <div className="catalog-footer">
-                  {percent !== null && <span className="catalog-percent">{percent}% complete</span>}
-                  <span className="catalog-action">
-                    {record && record.completed > 0 ? "Continue" : "Open course"}
-                    <DashboardIcon name="arrow" />
-                  </span>
+                <h3 className="catalog-course-heading">
+                  {code}
+                  <span>{course.course_name}</span>
+                </h3>
+                <div className="catalog-course-bottom">
+                  {description && <p>{description}</p>}
+                  <div className="catalog-footer">
+                    {percent !== null && <span className="catalog-percent">{percent}% complete</span>}
+                    <span className="catalog-action">
+                      {record && record.completed > 0 ? "Continue" : "Open course"}
+                      <DashboardIcon name="arrow" />
+                    </span>
+                  </div>
                 </div>
               </div>
             </Link>
