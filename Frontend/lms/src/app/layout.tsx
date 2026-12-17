@@ -1,3 +1,5 @@
+import { AccountStatus } from "@/components/account-status";
+import { SiteFrame } from "@/components/site-frame";
 import { SiteTools } from "@/components/site-tools";
 import type { Metadata } from "next";
 import { Suspense, type ReactNode } from "react";
@@ -14,16 +16,19 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
       <body>
-        <header className="site-header">
-          <nav className="site-nav" aria-label="Main navigation">
-            <Link href="/" className="site-brand">999 HUB</Link>
-            <Suspense>
+        <Suspense>
+          <SiteFrame navigation={
+            <nav className="site-nav" aria-label="Main navigation">
+              <Link href="/" className="site-brand">999 HUB</Link>
               <SiteNav />
-            </Suspense>
-            <SiteTools />
-          </nav>
-        </header>
-        <main className="site-main">{children}</main>
+              <SiteTools>
+                <Suspense><AccountStatus /></Suspense>
+              </SiteTools>
+            </nav>
+          }>
+            {children}
+          </SiteFrame>
+        </Suspense>
       </body>
     </html>
   );

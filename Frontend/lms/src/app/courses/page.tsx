@@ -8,7 +8,9 @@ export default function CoursesPage() {
         <h1>Courses</h1>
         <p>Browse ICS 31, ICS 32, and ICS 33 programming courses.</p>
       </header>
-      <Suspense fallback={<p>Loading courses…</p>}>
+      <Suspense fallback={<div className="catalog-grid" role="status" aria-label="Loading courses">
+        {[1, 2, 3].map((item) => <div className="catalog-card catalog-loading-card" key={item} aria-hidden="true" />)}
+      </div>}>
         <CourseList />
       </Suspense>
     </div>

@@ -1,0 +1,47 @@
+.page { display: grid; gap: 1.25rem; padding-block: clamp(1.25rem, 4vw, 2.5rem); }
+.page h1 { font-size: clamp(1.8rem, 4vw, 2.55rem); letter-spacing: -.04em; }
+.page h2 { font-size: 1.2rem; }
+.identity, .panel, .status {
+  min-width: 0;
+  padding: clamp(1rem, 2.5vw, 1.6rem);
+  border: 1px solid var(--border);
+  border-radius: .85rem;
+  background: var(--surface);
+  overflow-wrap: anywhere;
+}
+.identity { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 1rem; }
+.avatar {
+  display: grid;
+  width: 3.8rem;
+  aspect-ratio: 1;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-text);
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+.guestAvatar { background: var(--soft); color: var(--muted-text); }
+.guestAvatar svg { width: 1.6rem; height: 1.6rem; }
+.meta { display: block; color: var(--muted-text); font-size: .875rem; }
+.identity .meta { margin-top: .2rem; }
+.stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9rem; }
+.stats div { min-width: 0; padding: .75rem 1rem; border-radius: .55rem; background: var(--soft); }
+.stats dt { font-size: .8rem; color: var(--muted-text); }
+.stats dd { margin-top: .15rem; font-size: 1.45rem; font-weight: 700; }
+.grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 1rem; align-items: start; }
+.panel h2 { margin-bottom: .8rem; }
+.list { display: grid; gap: .3rem; margin: 0; padding: 0; list-style: none; }
+.list > li + li { border-top: 1px solid var(--border); }
+.progressRow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(6rem, .65fr); align-items: center; gap: .6rem; padding: .5rem 0; }
+.courseLink, .activityLink { display: block; padding: .45rem; border-radius: .4rem; color: inherit; text-decoration: none; }
+.courseLink:hover, .courseLink:focus-visible, .activityLink:hover, .activityLink:focus-visible { background: var(--soft); }
+.progress { display: grid; gap: .2rem; padding: .45rem; }
+.progress progress { width: 100%; height: .5rem; accent-color: var(--accent); }
+.activityLink { display: flex; align-items: start; gap: .6rem; }
+
+@media (max-width: 46rem) {
+  .grid { grid-template-columns: minmax(0, 1fr); }
+  .identity { grid-template-columns: auto minmax(0, 1fr); }
+  .stats { grid-column: 1 / -1; }
+}

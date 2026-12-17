@@ -146,3 +146,95 @@ class BookmarkTests(TestCase):
         )
         self.assertEqual(result.status_code, 200)
         self.assertEqual(self.client.get("/api/forum/posts/").json()["bookmarked_post_ids"], [post.pk])
+
+
+class PostTagTests(TestCase):
+    def test_posts_accept_empty_and_multiple_tags(self):
+        user = get_user_model().objects.create_user(username="tagtester")
+        self.client.force_login(user)
+        for tags in (None, [], ["ICS31", "ICS33"], ["ICS32", "ICS32"]):
+            response = self.client.post(
+                "/api/forum/posts/",
+                {"title": "Tagged post", "body": "A discussion.", "tags": tags},
+                content_type="application/json",
+            )
+            self.assertEqual(response.status_code, 201)
+            post_id = response.json()["id"]
+            detail = self.client.get(f"/api/forum/posts/{post_id}/")
+            self.assertEqual(detail.json()["tags"], list(dict.fromkeys(tags or [])))
+
+        invalid = self.client.post(
+            "/api/forum/posts/",
+            {"title": "Invalid", "body": "A discussion.", "tags": ["Unknown"]},
+            content_type="application/json",
+        )
+        self.assertEqual(invalid.status_code, 400)
+
+
+class DiscussionInteractionTests(TestCase):
+    def setUp(self):
+        users = get_user_model().objects
+        self.author = users.create_user(username="thread-author")
+        self.reader = users.create_user(username="thread-reader")
+        self.post = Post.objects.create(user=self.author, title="Thread", body="Discussion")
+        self.url = f"/api/forum/posts/{self.post.pk}/"
+
+    def test_only_author_can_delete(self):
+        self.assertEqual(self.client.get(self.url).status_code, 200)
+        self.assertEqual(self.client.delete(self.url).status_code, 401)
+        self.client.force_login(self.reader)
+        self.assertFalse(self.client.get(self.url).json()["can_delete"])
+        self.assertEqual(self.client.delete(self.url).status_code, 403)
+
+        self.client.force_login(self.author)
+        self.assertTrue(self.client.get(self.url).json()["can_delete"])
+        reply = Reply.objects.create(post=self.post, author=self.reader, body="Comment")
+        self.assertEqual(self.client.delete(self.url).status_code, 204)
+        self.assertFalse(Reply.objects.filter(pk=reply.pk).exists())
+        self.assertEqual(self.client.get(self.url).status_code, 404)
+
+    def test_reader_can_comment_and_reply_to_existing_replies(self):
+        self.client.force_login(self.reader)
+        url = f"{self.url}replies/"
+        parent_id = None
+        for body in ("Comment", "Reply", "Nested reply"):
+            response = self.client.post(
+                url, {"body": body, "parent_id": parent_id}, content_type="application/json"
+            )
+            self.assertEqual(response.status_code, 201)
+            reply = Reply.objects.get(pk=response.json()["id"])
+            self.assertEqual(reply.post_id, self.post.pk)
+            self.assertEqual(reply.parent_id, parent_id)
+            parent_id = reply.pk
+
+        other = Post.objects.create(user=self.author, title="Other", body="Discussion")
+        response = self.client.post(
+            f"/api/forum/posts/{other.pk}/replies/",
+            {"body": "Wrong thread", "parent_id": parent_id},
+            content_type="application/json",
+        )
+        self.assertEqual(response.status_code, 404)
+
+
+class ReplyDeletionTests(TestCase):
+    def test_only_reply_author_can_delete_and_nested_replies_survive(self):
+        users = get_user_model().objects
+        author = users.create_user(username="post-author")
+        reader = users.create_user(username="reply-author")
+        post = Post.objects.create(user=author, title="Discussion", body="Hello")
+        parent = Reply.objects.create(post=post, author=author, body="Parent")
+        reply = Reply.objects.create(post=post, author=reader, parent=parent, body="Reply")
+        child = Reply.objects.create(post=post, author=author, parent=reply, body="Nested")
+        thread_url = f"/api/forum/posts/{post.pk}/"
+        url = f"{thread_url}replies/{reply.pk}/"
+
+        self.assertEqual(self.client.delete(url).status_code, 401)
+        self.client.force_login(author)
+        self.assertEqual(self.client.delete(url).status_code, 403)
+        self.client.force_login(reader)
+        flags = {row["id"]: row["can_delete"] for row in self.client.get(thread_url).json()["replies"]}
+        self.assertEqual(flags, {parent.pk: False, reply.pk: True, child.pk: False})
+        self.assertEqual(self.client.delete(url).status_code, 204)
+        self.assertFalse(Reply.objects.filter(pk=reply.pk).exists())
+        child.refresh_from_db()
+        self.assertEqual(child.parent_id, parent.pk)

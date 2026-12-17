@@ -1,0 +1,65 @@
+.layout {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--surface);
+}
+.formPanel {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  padding: clamp(1.25rem, 4vw, 3rem);
+}
+.controls { display: flex; align-items: center; gap: .4rem; }
+.close {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  color: var(--text);
+  font-size: 1.125rem;
+  line-height: 1;
+  text-decoration: none;
+}
+.close:hover { color: var(--accent); }
+.close:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.brand {
+  color: var(--text);
+  font-weight: 750;
+  text-decoration: none;
+}
+.card {
+  align-self: center;
+  justify-self: center;
+  width: min(100%, 25rem);
+  padding-block: clamp(1.75rem, 5vh, 4rem);
+}
+.card h1 { margin-bottom: 1.5rem; font-size: clamp(1.6rem, 4vw, 2.25rem); letter-spacing: -.04em; }
+.form, .form label { display: grid; gap: .55rem; }
+.form { gap: 1rem; }
+.form label { font-size: .9rem; font-weight: 650; }
+.form input, .form button {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: .6rem .75rem;
+  border: 1px solid var(--border);
+  border-radius: .45rem;
+  color: var(--text);
+  background: var(--background);
+  font: inherit;
+}
+.form button { color: var(--accent-text); background: var(--accent); font-weight: 700; cursor: pointer; }
+.form button:disabled { cursor: wait; opacity: .7; }
+.form :is(input,button):focus-visible, .switch a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.switch { color: var(--muted-text); font-size: .9rem; }
+.switch a { color: var(--accent); text-underline-offset: .2em; }
+.error { color: var(--danger); font-size: .9rem; }
+.blankPanel {
+  background: var(--soft);
+  border-inline-start: 1px solid var(--border);
+}
+
+@media (max-width: 42rem) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .blankPanel { display: none; }
+}

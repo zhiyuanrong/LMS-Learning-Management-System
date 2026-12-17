@@ -1,8 +1,9 @@
 import json
 
 from django.middleware.csrf import get_token
+from django.db import transaction
 from django.db.models import Count
-from django.http import JsonResponse
+from django.http import HttpResponse, JsonResponse
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
@@ -14,7 +15,8 @@ def post_data(post):
         "id": post.pk,
         "title": post.title,
         "body": post.body,
-        "tag": post.tag,
+        "tag": post.tags[0] if post.tags else None,
+        "tags": post.tags,
         "author": post.user.get_username(),
         "created_at": post.created_at,
         "reply_count": post.reply_count,
@@ -67,8 +69,18 @@ def post_list(request):
 
 
 @never_cache
-@require_GET
+@require_http_methods(["GET", "DELETE"])
 def post_detail(request, post_id):
+    if request.method == "DELETE":
+        if not request.user.is_authenticated:
+            return JsonResponse({"error": "Sign in to delete a post."}, status=401)
+        deleted, _ = Post.objects.filter(pk=post_id, user=request.user).delete()
+        if deleted:
+            return HttpResponse(status=204)
+        if Post.objects.filter(pk=post_id).exists():
+            return JsonResponse({"error": "Only the author can delete this post."}, status=403)
+        return JsonResponse({"error": "Post not found."}, status=404)
+
     post = (
         Post.objects.select_related("user")
         .annotate(reply_count=Count("replies"))
@@ -82,7 +94,11 @@ def post_detail(request, post_id):
     return JsonResponse({
         **post_data(post),
         "viewer_id": request.user.pk,
-        "replies": [reply_data(reply) for reply in replies],
+        "can_delete": post.user_id == request.user.pk,
+        "replies": [
+            {**reply_data(reply), "can_delete": reply.author_id == request.user.pk}
+            for reply in replies
+        ],
     })
 
 
@@ -113,21 +129,29 @@ def create_post(request):
 
     data = read_payload(request)
     title, body = text_field(data, "title"), text_field(data, "body")
-    tag = text_field(data, "tag")
-    if not title or len(title) > 200 or not body or tag not in Post.Tag.values:
-        return JsonResponse({"error": "Enter a title, a message, and a valid tag."}, status=400)
+    if not title or len(title) > 200 or not body:
+        return JsonResponse({"error": "Enter a title and a message."}, status=400)
 
-    post = Post.objects.create(user=request.user, title=title, body=body, tag=tag)
+    tags = data.get("tags", [data["tag"]] if data.get("tag") else [])
+    if tags is None:
+        tags = []
+    if not isinstance(tags, list) or len(tags) > len(Post.Tag.values) or any(
+        not isinstance(tag, str) or tag not in Post.Tag.values for tag in tags
+    ):
+        return JsonResponse({"error": "Choose valid tags."}, status=400)
+
+    post = Post.objects.create(user=request.user, title=title, body=body, tags=list(dict.fromkeys(tags)))
     return JsonResponse({"id": post.pk}, status=201)
 
 
 @never_cache
 @require_POST
+@transaction.atomic
 def create_reply(request, post_id):
     if not request.user.is_authenticated:
         return JsonResponse({"error": "Sign in to reply."}, status=401)
 
-    post = Post.objects.filter(pk=post_id).first()
+    post = Post.objects.select_for_update().filter(pk=post_id).first()
     if post is None:
         return JsonResponse({"error": "Discussion not found."}, status=404)
 
@@ -147,6 +171,25 @@ def create_reply(request, post_id):
 
     reply = Reply.objects.create(post=post, author=request.user, parent=parent, body=body)
     return JsonResponse({"id": reply.pk}, status=201)
+
+
+@never_cache
+@require_http_methods(["DELETE"])
+@transaction.atomic
+def delete_reply(request, post_id, reply_id):
+    if not request.user.is_authenticated:
+        return JsonResponse({"error": "Sign in to delete a reply."}, status=401)
+
+    post = Post.objects.select_for_update().filter(pk=post_id).first()
+    reply = post.replies.filter(pk=reply_id).first() if post else None
+    if reply is None:
+        return JsonResponse({"error": "Reply not found."}, status=404)
+    if reply.author_id != request.user.pk:
+        return JsonResponse({"error": "Only the author can delete this reply."}, status=403)
+
+    post.replies.filter(parent=reply).update(parent_id=reply.parent_id)
+    reply.delete()
+    return HttpResponse(status=204)
 
 
 @never_cache

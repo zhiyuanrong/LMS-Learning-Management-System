@@ -1,0 +1,24 @@
+import { Suspense } from "react";
+import { ForumFeed } from "./forum-feed";
+import { fetchForum } from "./forum-api";
+import type { Feed } from "./data";
+
+export const metadata = { title: "Forum | 999 HUB" };
+
+async function Discussions() {
+  const response = await fetchForum();
+  if (!response?.ok) {
+    return <ForumFeed message="The forum could not be loaded. Try again in a moment." />;
+  }
+
+  const feed: Feed = await response.json();
+  return <ForumFeed feed={feed} />;
+}
+
+export default function ForumPage() {
+  return (
+    <Suspense fallback={<ForumFeed message="Loading discussions…" />}>
+      <Discussions />
+    </Suspense>
+  );
+}

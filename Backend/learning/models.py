@@ -125,3 +125,25 @@ class StudyDay(models.Model):
             )
         ]
 
+
+
+class SectionQuestion(models.Model):
+    section = models.OneToOneField(
+        LessonSection, on_delete=models.CASCADE, related_name="question"
+    )
+    prompt = models.TextField()
+    expected_answer = models.TextField()
+
+    def __str__(self):
+        return self.prompt[:80]
+
+
+class QuizCompletion(models.Model):
+    quiz = models.ForeignKey(Quiz, on_delete=models.CASCADE, related_name="completions")
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    completed_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["quiz", "user"], name="one_completion_per_user_quiz"),
+        ]

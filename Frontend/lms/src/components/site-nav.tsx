@@ -8,6 +8,8 @@ export function SiteNav() {
   const pathname = usePathname();
   const isCourses = pathname === "/courses" || pathname.startsWith("/courses/");
 
+  const isForum = pathname === "/forum" || pathname.startsWith("/forum/");
+
   return (
     <div className="site-nav-tabs">
       <Link href="/" aria-current={pathname === "/" ? "page" : undefined}>
@@ -16,8 +18,12 @@ export function SiteNav() {
       <Link href="/courses" aria-current={isCourses ? (pathname === "/courses" ? "page" : "location") : undefined}>
         <DashboardIcon name="book" /> Courses
       </Link>
-      <span aria-disabled="true"><DashboardIcon name="user" /> Profile</span>
-      <span aria-disabled="true"><DashboardIcon name="forum" /> Forum</span>
+      <Link href="/profile" aria-current={pathname === "/profile" ? "page" : undefined}>
+        <DashboardIcon name="user" /> Profile
+      </Link>
+      <Link href="/forum" aria-current={isForum ? (pathname === "/forum" ? "page" : "location") : undefined}>
+        <DashboardIcon name="forum" /> Forum
+      </Link>
     </div>
   );
 }

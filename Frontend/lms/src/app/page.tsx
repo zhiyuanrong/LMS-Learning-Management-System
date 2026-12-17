@@ -1,7 +1,7 @@
 import { DashboardWelcome } from "@/components/dashboard-welcome"
 import { Suspense } from "react"
 import { CourseProgressPanel } from "@/components/course-progress-panel"
-import { RecentSections } from "@/components/recent-sections"
+import { RecentLessons } from "@/components/recent-sections"
 import { StudyLog } from "@/components/study-log"
 import { QuizOverview } from "@/components/quiz-overview"
 export default function Dashboard() {
@@ -14,18 +14,18 @@ export default function Dashboard() {
       </div>
 
       <div className="dashboard-grid">
-        <Suspense fallback={<p>Loading progress…</p>}>
+        <Suspense fallback={<div className="dashboard-card dashboard-loading-card" role="status">Loading progress…</div>}>
           <CourseProgressPanel />
         </Suspense >
-        <Suspense fallback={<p>Loading recent sections...</p>}>
-        <RecentSections />
+        <Suspense fallback={<div className="dashboard-card dashboard-loading-card" role="status">Loading recent lessons…</div>}>
+          <RecentLessons />
         </Suspense>
-        <Suspense fallback={<p>Loading study activity…</p>}>
+        <Suspense fallback={<div className="dashboard-card dashboard-loading-card" role="status">Loading study activity…</div>}>
           <StudyLog />
         </Suspense>
       </div>
-      <Suspense fallback={<p>Loading QuizOverview</p>}>
-       <QuizOverview />
+      <Suspense fallback={<div className="dashboard-card" role="status">Loading quizzes…</div>}>
+        <QuizOverview />
       </Suspense>
     </div>
   )

@@ -6,6 +6,7 @@ urlpatterns = [
     path("forum/bookmarks/import/", views.import_bookmarks, name="forum-import-bookmarks"),
     path("forum/posts/<int:post_id>/bookmark/", views.post_bookmark, name="forum-post-bookmark"),
     path("forum/csrf/", views.csrf_token, name="forum-csrf"),
+    path("forum/posts/<int:post_id>/replies/<int:reply_id>/", views.delete_reply, name="forum-delete-reply"),
     path("forum/posts/<int:post_id>/replies/", views.create_reply, name="forum-create-reply"),
     path("forum/posts/", views.post_list, name="forum-posts"),
     path("forum/posts/<int:post_id>/", views.post_detail, name="forum-post-detail"),

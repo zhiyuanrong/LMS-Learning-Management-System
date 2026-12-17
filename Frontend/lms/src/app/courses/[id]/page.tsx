@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { fetchCoursesApi, type Course } from "@/lib/courses-api";
+import { fetchCoursesApi, type CourseDetail } from "@/lib/courses-api";
+import styles from "./course-detail.module.css";
+import { CourseQuizzes, type CourseQuiz } from "./course-quizzes";
 
 type Props = { params: Promise<{ id: string }> };
-type CourseDetail = Course & { lessons: { id: number; lesson_name: string }[] };
 
 async function CourseContent({ params }: Props) {
   const { id } = await params;
@@ -14,30 +15,43 @@ async function CourseContent({ params }: Props) {
   if (response?.status === 404) notFound();
   if (!response?.ok) return <p>Could not load this course.</p>;
 
-  const course: CourseDetail = await response.json();
+  const course: CourseDetail & { quizzes?: CourseQuiz[] } = await response.json();
+  const code = course.course_code.replace(/^ics\s*(\d+)$/i, "ICS $1");
+  const lessonCount = course.lessons.length;
 
   return (
-    <>
-      <h1>{course.course_code} — {course.course_name}</h1>
-      <h2>Lessons</h2>
-      {course.lessons.length === 0 ? (
-        <p>No lessons have been added yet.</p>
-      ) : (
-        <ul>
-          {course.lessons.map((lesson) => <li key={lesson.id}>{lesson.lesson_name}</li>)}
-        </ul>
-      )}
-    </>
+    <div className={styles.layout}>
+      <header className={styles.coursePanel}>
+        <Link href="/courses">← Courses</Link>
+        <h1>{code}<span>{course.course_name}</span></h1>
+        <p>{lessonCount} {lessonCount === 1 ? "lesson" : "lessons"}</p>
+      </header>
+      <section className={styles.content} aria-labelledby="lessons-heading">
+        <h2 id="lessons-heading">Lessons</h2>
+        {course.lessons.length === 0 ? (
+          <p>No lessons have been added yet.</p>
+        ) : (
+          <ul className={styles.lessons}>
+            {course.lessons.map((lesson, index) => (
+              <li key={lesson.id} className={styles.lessonRow}
+                style={{ animationDelay: `${Math.min(index, 12) * 80}ms` }}>
+                <Link className={styles.lesson} href={`/courses/${course.id}/lessons/${lesson.id}`}>
+                  {lesson.lesson_name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+      <CourseQuizzes quizzes={course.quizzes} lessonCount={lessonCount} />
+    </div>
   );
 }
 
 export default function CoursePage({ params }: Props) {
   return (
-    <section className="dashboard-card">
-      <Link href="/courses">Back to courses</Link>
-      <Suspense fallback={<p>Loading course…</p>}>
-        <CourseContent params={params} />
-      </Suspense>
-    </section>
+    <Suspense fallback={<p className={styles.loading}>Loading course…</p>}>
+      <CourseContent params={params} />
+    </Suspense>
   );
 }

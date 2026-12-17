@@ -13,7 +13,7 @@ class Post(models.Model):
         on_delete=models.CASCADE,
         related_name="forum_posts",
         )
-    tag = models.CharField(max_length=7, choices=Tag.choices, default=Tag.GENERAL)
+    tags = models.JSONField(default=list, blank=True)
     title = models.CharField(max_length=200)
     body = models.TextField()
     created_at = models.DateTimeField(auto_now_add=True)

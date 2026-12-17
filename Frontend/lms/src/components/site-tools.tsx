@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, type ReactNode } from "react";
 import { DashboardIcon } from "./dashboard-icon";
 
-export function SiteTools() {
+export function SiteTools({ children }: { children: ReactNode }) {
   useEffect(() => {
     const saved = localStorage.getItem("lms-appearance");
     if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved;
@@ -27,7 +27,7 @@ export function SiteTools() {
         <span className="theme-moon"><DashboardIcon name="moon" /></span>
         <span className="theme-sun"><DashboardIcon name="sun" /></span>
       </button>
-      <span className="site-profile-avatar" role="img" aria-label="Profile avatar placeholder" />
+      {children}
     </div>
   );
 }
