@@ -4,6 +4,9 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { fetchCoursesApi, type CourseDetail } from "@/lib/courses-api";
 import styles from "../../course-detail.module.css";
+import { SectionContent } from "./section-content";
+
+const quickReviewTitle = "Quick Review: Common Traps";
 
 type Props = { params: Promise<{ id: string; lessonId: string }> };
 
@@ -32,7 +35,17 @@ async function LessonContent({ params }: Props) {
   const lesson = course.lessons.find((item) => String(item.id) === lessonId);
   if (!lesson) notFound();
 
+  const lessonNumber = course.lessons.indexOf(lesson) + 1;
   const code = course.course_code.replace(/^ics\s*(\d+)$/i, "ICS $1");
+
+  const isIcs31 = code === "ICS 31";
+  const sections = lesson.sections.map((section) => {
+    const [text, review] = isIcs31
+      ? section.text.split(`\n\n## ${quickReviewTitle}\n\n`, 2)
+      : [section.text];
+    return { ...section, title: isIcs31 ? section.title.replace(/_+/g, " ") : section.title, text, review };
+  });
+  const review = sections.find((section) => section.review)?.review;
 
   return (
     <article className={styles.reader}>
@@ -41,17 +54,51 @@ async function LessonContent({ params }: Props) {
         <h1>{lesson.lesson_name}</h1>
         {progress && <p>{progress.percent}% complete</p>}
       </header>
-      {lesson.sections.length === 0 ? <p>No content has been added to this lesson yet.</p> : (
-        lesson.sections.map((section, index) => (
-          <section key={section.id} id={`section-${section.id}`} className={styles.readerSection}>
-            <h2>{index + 1} {section.title}</h2>
-            {progress?.completed_section_ids.includes(section.id) && (
-              <p className={styles.readerSectionStatus}>Completed</p>
-            )}
-            <p className={styles.sectionText}>{section.text || "This section has no content yet."}</p>
-          </section>
-        ))
-      )}
+      <div className={isIcs31 && sections.length > 0 ? styles.lessonWithOutline : undefined}>
+        {isIcs31 && sections.length > 0 && (
+          <details className={styles.sectionOutline}>
+            <summary>On this page</summary>
+            <nav aria-label="Sections in this lesson">
+              <ol>
+                {sections.map((section, index) => (
+                  <li key={section.id}>
+                    <a href={`#section-${section.id}`}>
+                      <span>{lessonNumber}.{index + 1}</span>
+                      {section.title}
+                    </a>
+                  </li>
+                ))}
+                {review && (
+                  <li><a className={styles.reviewLink} href="#quick-review">{quickReviewTitle}</a></li>
+                )}
+              </ol>
+            </nav>
+          </details>
+        )}
+        <div className={styles.lessonSections}>
+          {sections.length === 0 ? <p>No content has been added to this lesson yet.</p> : (
+            sections.map((section, index) => (
+              <section key={section.id} id={`section-${section.id}`} className={styles.readerSection} tabIndex={-1}>
+                <h2>{isIcs31 ? `${lessonNumber}.${index + 1}` : index + 1} {section.title}</h2>
+                {progress?.completed_section_ids.includes(section.id) && (
+                  <p className={styles.readerSectionStatus}>Completed</p>
+                )}
+                {isIcs31 && section.text ? (
+                  <SectionContent text={section.text} />
+                ) : (
+                  <p className={styles.sectionText}>{section.text || "This section has no content yet."}</p>
+                )}
+              </section>
+            ))
+          )}
+          {review && (
+            <section id="quick-review" className={`${styles.readerSection} ${styles.quickReview}`} tabIndex={-1}>
+              <h2>{quickReviewTitle}</h2>
+              <SectionContent text={review} />
+            </section>
+          )}
+        </div>
+      </div>
     </article>
   );
 }
