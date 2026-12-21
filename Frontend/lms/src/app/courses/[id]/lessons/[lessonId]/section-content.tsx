@@ -54,10 +54,10 @@ export function SectionContent({ text }: { text: string }) {
       const content = blocks[index + 1];
       if (block === "text") {
         return (
-          <figure key={index} className={styles.expectedOutput}>
-            <figcaption>Expected output</figcaption>
-            <pre><samp>{content}</samp></pre>
-          </figure>
+          <details key={index} className={styles.expectedOutput}>
+              <summary>Expected output</summary>
+              <pre><samp>{content}</samp></pre>
+            </details>
         );
       }
       return <CodeBlock key={index} language={block} code={content} />;
@@ -69,11 +69,21 @@ export function SectionContent({ text }: { text: string }) {
       if (lines.length === 1 && paragraph.startsWith("### ")) {
         return <h3 className={styles.sectionSubheading} key={`${index}-${paragraphIndex}`}>{inlineText(paragraph.slice(4))}</h3>;
       }
+      if (lines.length === 1 && paragraph.startsWith("#### ")) {
+        return <h4 className={styles.sectionMinorHeading} key={`${index}-${paragraphIndex}`}>{inlineText(paragraph.slice(5))}</h4>;
+      }
       if (lines.every((line) => line.startsWith("- "))) {
         return (
           <ul className={styles.sectionList} key={`${index}-${paragraphIndex}`}>
             {lines.map((line, lineIndex) => <li key={lineIndex}>{inlineText(line.slice(2))}</li>)}
           </ul>
+        );
+      }
+      if (lines.every((line) => /^\d+\. /.test(line))) {
+        return (
+          <ol className={styles.sectionOrderedList} key={`${index}-${paragraphIndex}`}>
+            {lines.map((line, lineIndex) => <li key={lineIndex}>{inlineText(line.replace(/^\d+\. /, ""))}</li>)}
+          </ol>
         );
       }
       return <p className={styles.sectionText} key={`${index}-${paragraphIndex}`}>{inlineText(paragraph)}</p>;

@@ -1,8 +1,39 @@
 # Python Fundamentals
 
+## Course Roadmap: Start Here
+
+### Who this course is for
+
+This course starts from zero. You do not need previous programming experience. Each lesson introduces vocabulary before using it and builds programs one small step at a time.
+
+### How to study each concept
+
+1. Read the definition and say it in your own words.
+2. Trace the example by hand before running it.
+3. Run the example and compare the result with your prediction.
+4. Change one value or one line and predict the new result.
+5. Complete the quick review before moving to the next lesson.
+
+### The first mental model
+
+- Python executes a script from top to bottom unless control-flow statements change the order.
+- An expression produces a value.
+- A variable is a name that refers to a value.
+- A function packages reusable instructions.
+- An error message is information about where Python could not continue.
+
+### When an example feels difficult
+
+Do not copy the entire example at once. Run the first line, inspect the variables, and then add one line at a time. The goal is to understand what Python does after each line—not merely to obtain the final output.
 ## Getting Started with Python
 
-### Concepts
+### Learning goals
+
+- Run Python interactively and from a saved script.
+- Distinguish source code, output, and an error message.
+- Explain what Python does with one line of code.
+
+### Key ideas
 
 **Machine code** contains instructions a CPU can execute. **Assembly** gives those instructions readable names. A **high-level language** such as Python lets you express an operation like adding two values without managing CPU registers. A **compiler** translates code before execution. Python is commonly run through an **interpreter**, and CPython translates source to bytecode internally.
 
@@ -13,6 +44,9 @@ Use the **interactive shell** to try one expression at a time. The shell display
 Save a one-line greeting in `hello.py` to see how a script runs from the terminal.
 
 ```python
+# Example: Getting Started with Python
+
+# Display the result so it can be checked.
 print("Hello, Python!")
 ```
 
@@ -25,6 +59,8 @@ Hello, Python!
 From the directory containing the file, run it in your terminal.
 
 ```bash
+# Example: Getting Started with Python
+
 python3 hello.py
 ```
 
@@ -36,7 +72,13 @@ Hello, Python!
 
 ## Expressions and Operators
 
-### Concepts
+### Learning goals
+
+- Identify the value and type produced by an expression.
+- Apply precedence and parentheses correctly.
+- Choose between `/`, `//`, and `%`.
+
+### Key ideas
 
 An **expression** evaluates to a value. Python evaluates **parentheses** first, then **exponentiation**, then multiplication and division operations, then addition and subtraction. Operations at the multiplication level associate left to right. Exponentiation groups from the right. Unary minus applies after a power on its right, so -2 ** 2 is -4.
 
@@ -47,7 +89,11 @@ An **expression** evaluates to a value. Python evaluates **parentheses** first, 
 ### Examples
 
 ```python
+# Example: Expressions and Operators
+
+# Display the result so it can be checked.
 print(2 + 3 * 4)
+# Display the result so it can be checked.
 print((2 + 3) * 4)
 print(17 / 5)
 print(17 // 5, 17 % 5)
@@ -65,9 +111,13 @@ print(2 ** 3 ** 2)
 **How it works.** Multiplication runs before addition on line 1. Parentheses make addition run first on line 2. The last line evaluates the inner power first.
 
 ```python
+# Example: Expressions and Operators
+
 dumplings = 17
 people = 5
+# Display the result so it can be checked.
 print(dumplings // people, "each")
+# Display the result so it can be checked.
 print(dumplings % people, "left over")
 ```
 
@@ -80,7 +130,13 @@ print(dumplings % people, "left over")
 
 ## Boolean Expressions
 
-### Concepts
+### Learning goals
+
+- Define the concept in plain language before using its syntax.
+- Trace a small example one operation at a time.
+- Recognize a common mistake and explain why it fails.
+
+### Key ideas
 
 **Comparisons** (<, <=, >, >=, ==, !=) produce True or False. Combine comparisons with not, and, and or. On **Boolean operands**, and requires both, or requires at least one, and not reverses the value. Python uses **short-circuit evaluation**. It stops evaluating `and` or `or` as soon as the outcome is known. Comparisons bind more tightly than not, followed by and and then or.
 
@@ -89,11 +145,15 @@ print(dumplings % people, "left over")
 A picnic goes ahead if the temperature is comfortable and there is no wind. A second check shows how a Boolean condition can guard an empty list.
 
 ```python
+# Example: Boolean Expressions
+
 temperature = 72
 is_windy = False
+# Display the result so it can be checked.
 print(65 <= temperature <= 80 and not is_windy)
 
 items = []
+# Display the result so it can be checked.
 print(len(items) > 0 and items[0] == "tea")
 ```
 
@@ -108,7 +168,13 @@ Try reversing the two conditions. Reading `items[0]` first raises `IndexError` b
 
 ## Variables and Assignment
 
-### Concepts
+### Learning goals
+
+- Trace the object a variable refers to after each assignment.
+- Distinguish assignment from equality.
+- Recognize `NameError` caused by using a name too early.
+
+### Key ideas
 
 **Assignment** evaluates the expression on the right, then binds the name on the left to its result. A later assignment can **rebind** that name. An expression using a name before it is assigned raises **NameError**. Use names such as ticket_count that start with a letter or underscore and can contain digits after the first character. Names are case-sensitive. Reserved words such as for cannot serve as variable names.
 
@@ -117,9 +183,12 @@ Try reversing the two conditions. Reading `items[0]` first raises `IndexError` b
 A box office sells three tickets, then two more. Update the tally and calculate the revenue.
 
 ```python
+# Example: Variables and Assignment
+
 ticket_count = 3
 ticket_count = ticket_count + 2
 ticket_price = 12
+# Display the result so it can be checked.
 print(ticket_count * ticket_price)
 ```
 
@@ -130,9 +199,12 @@ print(ticket_count * ticket_price)
 **How it works.** The right side reads the old count, adds 2, and stores 5 under the same name. That makes the final calculation `5 * 12`.
 
 ```python
+# Example: Variables and Assignment
+
 balance = 20
 original_balance = balance
 balance += 5
+# Display the result so it can be checked.
 print(original_balance, balance)
 ```
 
@@ -144,7 +216,13 @@ print(original_balance, balance)
 
 ## Strings and Indexing
 
-### Concepts
+### Learning goals
+
+- Read characters by positive and negative indexes.
+- Use slices without exceeding valid boundaries.
+- Remember that strings cannot be mutated.
+
+### Key ideas
 
 A string is an **immutable sequence** of characters. Use matching single or double quotes. Use + to concatenate, * to repeat, in to check for a substring, and len() to count characters. Strings compare **lexicographically**, so the first differing character determines the ordering.
 
@@ -155,8 +233,12 @@ The first character has **index 0**. **Index -1** means the last character. Inde
 Use `Irvine` to practice reading letters by position, then try extracting the number from a boarding gate.
 
 ```python
+# Example: Strings and Indexing
+
 label = "Irvine"
+# Display the result so it can be checked.
 print(label[0], label[-1], len(label))
+# Display the result so it can be checked.
 print("vine" in label)
 print("Go " + label + "!" * 2)
 ```
@@ -170,10 +252,14 @@ Go Irvine!!
 **How it works.** `label[0]` reads `I`, `label[-1]` reads `e`, and `in` finds the letters `vine` together. Multiplication repeats the exclamation mark before the pieces join.
 
 ```python
+# Example: Strings and Indexing
+
 gate = "B12"
+# Display the result so it can be checked.
 print(gate[-2:])
 
 try:
+    # Display the result so it can be checked.
     print(gate[3])
 except IndexError:
     print("IndexError: index 3 is outside a three-character string.")
@@ -188,7 +274,13 @@ IndexError: index 3 is outside a three-character string.
 
 ## Lists and List Methods
 
-### Concepts
+### Learning goals
+
+- Mutate a list deliberately.
+- Distinguish methods that return a value from methods that modify in place.
+- Predict the result of indexing, membership, and list operations.
+
+### Key ideas
 
 A list is an ordered, **mutable sequence**. It can hold items of different types, duplicate values, or other lists. Use indexing to read or replace items. Membership checks for a whole item. + combines lists and * repeats their elements. len(), min(), max(), and sum() work on appropriate lists of values.
 
@@ -201,11 +293,15 @@ A list is an ordered, **mutable sequence**. It can hold items of different types
 A shopper updates a list of prices as they compare stores. Watch what happens to the list after each change.
 
 ```python
+# Example: Lists and List Methods
+
 prices = [12, 8, 12]
 prices[0] = 10
+# Mutate the existing list by adding one item.
 prices.append(9)
 prices.remove(12)
 prices.sort()
+# Display the result so it can be checked.
 print(prices, sum(prices))
 print(prices.pop())
 print(prices.index(9))
@@ -220,9 +316,13 @@ print(prices.index(9))
 **How it works.** After replacing the first price, the code adds 9 and removes the remaining 12. Sorting gives `[8, 9, 10]`. Popping removes 10 and leaves 9 at index 1.
 
 ```python
+# Example: Lists and List Methods
+
 waitlist = ["Mina", "Eli", "Ada"]
 result = waitlist.sort()
+# Display the result so it can be checked.
 print(waitlist)
+# Display the result so it can be checked.
 print(result)
 ```
 
@@ -235,7 +335,13 @@ None
 
 ## Splitting Text, Reading Input, and Importing Modules
 
-### Concepts
+### Learning goals
+
+- Define the concept in plain language before using its syntax.
+- Trace a small example one operation at a time.
+- Recognize a common mistake and explain why it fails.
+
+### Key ideas
 
 **Tokenizing** means splitting text into pieces with a meaning to your program. split() with no argument separates text on runs of whitespace. Passing a **delimiter** such as "," splits at that exact character and can produce empty tokens. strip() removes whitespace from both ends. lstrip() and rstrip() apply at one end.
 
@@ -246,10 +352,14 @@ input() waits for a line and returns a string. Import a module before using func
 Break a campus address into its fields, then use an imported function to calculate a square root.
 
 ```python
+# Example: Splitting Text, Reading Input, and Importing Modules
+
 import math
 
 entry = "  Irvine, UCI, ICS 31 "
+# Display the result so it can be checked.
 print(entry.strip().split(", "))
+# Display the result so it can be checked.
 print(math.sqrt(49))
 
 # Try interactively:
@@ -273,10 +383,14 @@ print(math.sqrt(49))
 **Difference.** A **mutable** object can change in place. An **immutable** object keeps its value. A string method returns a new string you can save.
 
 ```python
+# Example: Mutable and immutable
+
 items = ["tea"]
+# Mutate the existing list by adding one item.
 items.append("milk")
 name = "tea"
 upper_name = name.upper()
+# Display the result so it can be checked.
 print(items)
 print(name, upper_name)
 ```
@@ -293,7 +407,11 @@ tea TEA
 **Difference.** True division keeps the fractional part. Floor division rounds the quotient down. The remainder is what remains after subtracting the divisor times that floored quotient.
 
 ```python
+# Example: Division, floor division, and remainder
+
+# Display the result so it can be checked.
 print(17 / 5, 17 // 5, 17 % 5)
+# Display the result so it can be checked.
 print(-7 // 3, -7 % 3)
 ```
 
@@ -309,9 +427,13 @@ print(-7 // 3, -7 % 3)
 **Difference.** **Assignment** binds a name to a value. An **equality comparison** returns `True` or `False`.
 
 ```python
+# Example: Assignment and equality
+
 seats = 4
+# Display the result so it can be checked.
 print(seats == 5)
 seats = 5
+# Display the result so it can be checked.
 print(seats == 5)
 ```
 
@@ -327,9 +449,13 @@ True
 **Difference.** **In-place sorting** changes the list and returns `None`. `sorted()` returns a new sorted list.
 
 ```python
+# Example: In-place sorting and a sorted copy
+
 prices = [8, 3, 5]
+# Display the result so it can be checked.
 print(sorted(prices), prices)
 result = prices.sort()
+# Display the result so it can be checked.
 print(prices, result)
 ```
 
@@ -342,7 +468,13 @@ print(prices, result)
 
 ## Introduction to Loops
 
-### Concepts
+### Learning goals
+
+- Define the concept in plain language before using its syntax.
+- Trace a small example one operation at a time.
+- Recognize a common mistake and explain why it fails.
+
+### Key ideas
 
 A for loop visits each item of an **iterable**. With a string, the loop variable receives one character at a time. With a list, it receives each item. The **indented body** runs once per item. range(stop), range(start, stop), and range(start, stop, step) generate integers up to the **exclusive stop**. A negative step counts down.
 
@@ -351,7 +483,11 @@ A for loop visits each item of an **iterable**. With a string, the loop variable
 Loop over the letters in `UCI`, then count backward from five, announcing every other number.
 
 ```python
+# Example: Introduction to Loops
+
+# Repeat the indented body for the values or condition below.
 for letter in "UCI":
+    # Display the result so it can be checked.
     print(letter)
 
 for number in range(5, 0, -2):
@@ -371,14 +507,24 @@ I
 
 ## Numbers and Booleans
 
-### Concepts
+### Learning goals
+
+- Define the concept in plain language before using its syntax.
+- Trace a small example one operation at a time.
+- Recognize a common mistake and explain why it fails.
+
+### Key ideas
 
 Every Python value is an object with a **type**. int represents **whole numbers**, float approximates real numbers, and bool represents True and False. Complex numbers use j for the imaginary part. Many operators work across numeric types. True division produces a float for real integer inputs. **Floating-point values** can round, so exact equality can surprise you.
 
 ### Example
 
 ```python
+# Example: Numbers and Booleans
+
+# Display the result so it can be checked.
 print(type(3), type(3.0), type(True))
+# Display the result so it can be checked.
 print(3 + 2.5)
 print((2 + 3j) + (1 - 3j))
 print(0.1 + 0.2)
@@ -395,7 +541,13 @@ print(0.1 + 0.2)
 
 ## Type Conversion
 
-### Concepts
+### Learning goals
+
+- Define the concept in plain language before using its syntax.
+- Trace a small example one operation at a time.
+- Recognize a common mistake and explain why it fails.
+
+### Key ideas
 
 **Constructors** such as int(), float(), str(), bool(), and list() create or convert values. int() **truncates** a float toward zero and accepts a string containing an integer. float() can parse a decimal string. A conversion such as int("3.5") raises **ValueError**. The numeric expression 3 + 0.5 handles conversion implicitly. String arithmetic requires compatible operand types.
 
@@ -404,9 +556,13 @@ print(0.1 + 0.2)
 A parking kiosk receives the number of hours as text. Convert a whole-number entry, then see what changes when the driver enters a fraction.
 
 ```python
+# Example: Type Conversion
+
 raw_hours = " 8 "
 hours = int(raw_hours)
+# Display the result so it can be checked.
 print(hours + 1)
+# Display the result so it can be checked.
 print(int(-3.9))
 print(str(hours) + " h")
 print(bool(""))
@@ -422,11 +578,15 @@ False
 **How it works.** `int(raw_hours)` reads the number 8 and ignores the surrounding whitespace. `str(hours)` converts it back to text for a label. A blank string is false when converted to `bool`.
 
 ```python
+# Example: Type Conversion
+
 text = "2.5"
 
 try:
+    # Display the result so it can be checked.
     print(int(text))
 except ValueError:
+    # Display the result so it can be checked.
     print("Read a decimal with float():", float(text))
 ```
 
@@ -438,7 +598,13 @@ Read a decimal with float(): 2.5
 
 ## Strings and Type Checking
 
-### Concepts
+### Learning goals
+
+- Define the concept in plain language before using its syntax.
+- Trace a small example one operation at a time.
+- Recognize a common mistake and explain why it fails.
+
+### Key ideas
 
 type() reveals the class of an object. A class describes the operations its instances support. **dot notation** calls a method associated with an object. For example, count() is a string method and append() is a list method. Built-in functions such as len() accept more than one kind of object.
 
@@ -449,10 +615,14 @@ The **standard library** extends the core language. math provides functions such
 Check the type of a course code, count a letter in it, and try a few functions from the standard library.
 
 ```python
+# Example: Strings and Type Checking
+
 import math
 
 course_code = "ICS 31"
+# Display the result so it can be checked.
 print(type(course_code) is str)
+# Display the result so it can be checked.
 print(course_code.count("I"))
 print(math.sqrt(25), math.cos(0))
 print(math.log(8, 2), math.pi)
@@ -469,7 +639,13 @@ True
 
 ## Printing and Conditionals
 
-### Concepts
+### Learning goals
+
+- Define the concept in plain language before using its syntax.
+- Trace a small example one operation at a time.
+- Recognize a common mistake and explain why it fails.
+
+### Key ideas
 
 In a script, statements typically run top to bottom. print() displays the objects it receives. input() returns text even when the user types digits, so convert a numeric response before comparing it with numeric values.
 
@@ -480,11 +656,15 @@ An if statement runs its **indented suite** when its **condition is true**. An e
 A restaurant chooses a table based on the number of guests. Then use a one-way condition to decide whether to bring a jacket.
 
 ```python
+# Example: Printing and Conditionals
+
 response = "12"  # To prompt instead, use input("How many seats? ").
 seats = int(response)
+# Display the result so it can be checked.
 print("Requested seats:", seats)
 
 if seats > 10:
+    # Display the result so it can be checked.
     print("Reserve a large table.")
 else:
     print("Reserve a standard table.")
@@ -500,9 +680,13 @@ Request recorded.
 **How it works.** The string `"12"` becomes the number 12. Since 12 is greater than 10, only the first branch runs. The final line is outside both branches, so it always prints.
 
 ```python
+# Example: Printing and Conditionals
+
 temperature = 68
 if temperature < 60:
+    # Display the result so it can be checked.
     print("Bring a jacket.")
+# Display the result so it can be checked.
 print("Ready to leave.")
 ```
 
@@ -521,9 +705,13 @@ Ready to leave.
 **Difference.** Reassigning a **loop variable** changes its binding. Assigning to `prices[index]` replaces an item in the original list.
 
 ```python
+# Example: Looping over values and indices
+
 prices = [4, 7]
+# Repeat the indented body for the values or condition below.
 for price in prices:
     price += 1
+# Display the result so it can be checked.
 print(prices)
 
 for index in range(len(prices)):
@@ -543,7 +731,11 @@ print(prices)
 **Difference.** A range includes its **start** when the range is nonempty. It excludes its **stop**.
 
 ```python
+# Example: Included start and excluded stop
+
+# Display the result so it can be checked.
 print(list(range(1, 4)))
+# Display the result so it can be checked.
 print(list(range(3, 0, -1)))
 ```
 
@@ -559,8 +751,12 @@ print(list(range(3, 0, -1)))
 **Difference.** `input()` returns a **string**. With strings, `+` joins text. With integers, it adds numbers.
 
 ```python
+# Example: Input as text and input as a number
+
 reply = "007"  # Simulates what input() reads.
+# Display the result so it can be checked.
 print(reply + "1")
+# Display the result so it can be checked.
 print(int(reply) + 1)
 ```
 
@@ -576,8 +772,12 @@ print(int(reply) + 1)
 **Difference.** Python uses **indentation** to decide which statements belong to a branch.
 
 ```python
+# Example: Code inside and after an if block
+
 if 2 > 3:
+    # Display the result so it can be checked.
     print("Large table needed.")
+# Display the result so it can be checked.
 print("Request received.")
 ```
 
@@ -589,7 +789,13 @@ Request received.
 
 ## Defining and Calling Functions
 
-### Concepts
+### Learning goals
+
+- Separate a function definition from a function call.
+- Trace arguments into parameters.
+- Distinguish `return` from `print`.
+
+### Key ideas
 
 A `def` statement defines a function. The indented body runs when you call it.
 
@@ -603,12 +809,16 @@ A `def` statement defines a function. The indented body runs when you call it.
 A checkout calculator assumes one item unless the buyer enters a quantity. A second function returns how many cookie trays to prepare.
 
 ```python
+# Example: Defining and Calling Functions
+
+# Define total_price; its body runs when the function is called.
 def total_price(price, quantity=1, tax_rate=0.08):
     """Return the price of quantity items including sales tax."""
     subtotal = price * quantity
     return subtotal * (1 + tax_rate)
 
 amount = total_price(10, quantity=2)
+# Display the result so it can be checked.
 print(round(amount, 2))
 print(total_price(10))
 ```
@@ -621,10 +831,14 @@ print(total_price(10))
 **How it works.** `price` gets 10 by position. The first call overrides `quantity` with 2 and uses the default tax rate, giving 21.60. The second call uses the defaults for both quantity and tax.
 
 ```python
+# Example: Defining and Calling Functions
+
+# Define trays_needed; its body runs when the function is called.
 def trays_needed(cookies):
     return (cookies + 11) // 12
 
 trays = trays_needed(25)
+# Display the result so it can be checked.
 print(trays, "trays")
 ```
 
@@ -636,7 +850,13 @@ print(trays, "trays")
 
 ## Tuples and Named Tuples
 
-### Concepts
+### Learning goals
+
+- Define the concept in plain language before using its syntax.
+- Trace a small example one operation at a time.
+- Recognize a common mistake and explain why it fails.
+
+### Key ideas
 
 A **tuple** groups related values in a fixed order. Index, slice, **unpack**, or measure it with len(). Tuple items cannot be replaced. A comma creates a one-item tuple, as in ("UCI",). Tuples compare **lexicographically**. Python 3 uses comparison operators in place of the older cmp() built-in.
 
@@ -647,13 +867,17 @@ Use a list of tuples for many records. sort(key=...) sorts the list in place by 
 A library catalog stores a title and year together. Sort the records so the oldest book appears first.
 
 ```python
+# Example: Tuples and Named Tuples
+
 from collections import namedtuple
 
 Book = namedtuple("Book", ["title", "year"])
 books = [Book("River", 2024), Book("Forest", 2020)]
 books.sort(key=lambda book: book.year)
 title, year = books[0]
+# Display the result so it can be checked.
 print(title, year)
+# Display the result so it can be checked.
 print(books[0].title)
 ```
 
@@ -666,7 +890,13 @@ Forest
 
 ## Passing Arguments
 
-### Concepts
+### Learning goals
+
+- Define the concept in plain language before using its syntax.
+- Trace a small example one operation at a time.
+- Recognize a common mistake and explain why it fails.
+
+### Key ideas
 
 Assignment binds names to objects. Two names can refer to the same list, so a **mutation** through one name is visible through the other. **Rebinding** one name does not change the other. Strings, numbers, and tuples are immutable. A tuple can still contain a mutable object, such as a list.
 
@@ -677,6 +907,9 @@ A call binds each parameter to the supplied object. Rebinding a parameter affect
 Two housemates share one grocery list. See how an edit made through one name affects the other, then compare that with changing a number inside a function.
 
 ```python
+# Example: Passing Arguments
+
+# Define swap_ends; its body runs when the function is called.
 def swap_ends(values):
     if len(values) >= 2:
         values[0], values[-1] = values[-1], values[0]
@@ -684,6 +917,7 @@ def swap_ends(values):
 original = [10, 20, 30]
 alias = original
 swap_ends(alias)
+# Display the result so it can be checked.
 print(original)
 alias = original[:]
 alias.append(40)
@@ -698,11 +932,15 @@ print(original)
 **How it works.** `alias` first refers to the original list, so swapping through it changes `original`. The slice then creates a new outer list, so adding 40 to that copy leaves `original` alone.
 
 ```python
+# Example: Passing Arguments
+
+# Define put_on_sale; its body runs when the function is called.
 def put_on_sale(price):
     price = price - 5
     return price
 
 original_price = 30
+# Display the result so it can be checked.
 print(put_on_sale(original_price))
 print(original_price)
 ```
@@ -716,7 +954,13 @@ print(original_price)
 
 ## Multiway Conditionals
 
-### Concepts
+### Learning goals
+
+- Define the concept in plain language before using its syntax.
+- Trace a small example one operation at a time.
+- Recognize a common mistake and explain why it fails.
+
+### Key ideas
 
 In an if / elif / else chain, Python tests conditions from top to bottom and runs the **first matching suite**. **Independent if statements** can all run. If a broader condition would also catch a narrower case, put the narrower one first. A range of values can also be partitioned with explicit lower and upper bounds.
 
@@ -725,6 +969,9 @@ In an if / elif / else chain, Python tests conditions from top to bottom and run
 A water-temperature checker assigns one label per reading. The readings near the boundaries show which branch wins.
 
 ```python
+# Example: Multiway Conditionals
+
+# Define water_temperature; its body runs when the function is called.
 def water_temperature(temp):
     if temp >= 90:
         return "hot"
@@ -733,6 +980,7 @@ def water_temperature(temp):
     else:
         return "cool"
 
+# Repeat the indented body for the values or condition below.
 for temp in [59, 60, 89, 90]:
     print(temp, water_temperature(temp))
 ```
@@ -750,7 +998,13 @@ Test threshold values and their neighbors. Consider what happens to 90 if you mo
 
 ## Common Loop Patterns
 
-### Concepts
+### Learning goals
+
+- Define the concept in plain language before using its syntax.
+- Trace a small example one operation at a time.
+- Recognize a common mistake and explain why it fails.
+
+### Key ideas
 
 - **While loop.** Test the condition before every iteration. Change the state that governs when the loop stops.
 - **For loop.** Visit items of a collection or range.
@@ -764,8 +1018,12 @@ Choose the **initial accumulator** based on the operation. A sum starts at 0 and
 Count the negative transactions in a budget, then compare how a product accumulator and a running minimum keep track of their results.
 
 ```python
+# Example: Common Loop Patterns
+
+# Define count_negative; its body runs when the function is called.
 def count_negative(values):
     count = 0
+    # Repeat the indented body for the values or condition below.
     for value in values:
         if value < 0:
             count += 1
@@ -790,10 +1048,14 @@ print(factorial(5), factorial(0))
 **How it works.** `count` increases only for negative values. In `factorial(5)`, `product` accumulates 5 × 4 × 3 × 2. The loop skips `factorial(0)`, leaving the initial product at 1.
 
 ```python
+# Example: Common Loop Patterns
+
+# Define smallest; its body runs when the function is called.
 def smallest(values):
     if len(values) == 0:
         return None
     best = values[0]
+    # Repeat the indented body for the values or condition below.
     for value in values:
         if value < best:
             best = value
@@ -810,7 +1072,13 @@ print(smallest([4, 1, 7]))
 
 ## Index-Based and Nested Loops
 
-### Concepts
+### Learning goals
+
+- Define the concept in plain language before using its syntax.
+- Trace a small example one operation at a time.
+- Recognize a common mistake and explain why it fails.
+
+### Key ideas
 
 Use range(len(values)) when you need positions, such as checking adjacent differences or assigning to individual list items. Assigning to the **loop variable** itself only changes that name. In a **nested loop**, the inner loop starts again for each iteration of the outer loop.
 
@@ -819,10 +1087,14 @@ Use range(len(values)) when you need positions, such as checking adjacent differ
 Check whether a sequence has equal gaps. Then use the same idea to compare the gaps between train arrivals.
 
 ```python
+# Example: Index-Based and Nested Loops
+
+# Define is_arithmetic; its body runs when the function is called.
 def is_arithmetic(values):
     if len(values) < 3:
         return True
     difference = values[1] - values[0]
+    # Repeat the indented body for the values or condition below.
     for index in range(2, len(values)):
         if values[index] - values[index - 1] != difference:
             return False
@@ -847,8 +1119,12 @@ True
 **How it works.** The first gap defines the expected difference. Each later pair is checked against it. The nested loops then print 2 × 3 coordinate pairs.
 
 ```python
+# Example: Index-Based and Nested Loops
+
 arrivals = [8, 18, 29]
+# Repeat the indented body for the values or condition below.
 for index in range(1, len(arrivals)):
+    # Display the result so it can be checked.
     print(arrivals[index] - arrivals[index - 1])
 ```
 
@@ -861,7 +1137,13 @@ for index in range(1, len(arrivals)):
 
 ## Two-Dimensional Lists
 
-### Concepts
+### Learning goals
+
+- Define the concept in plain language before using its syntax.
+- Trace a small example one operation at a time.
+- Recognize a common mistake and explain why it fails.
+
+### Key ideas
 
 A grid can be represented as a **list of rows**. Access a cell with grid[row][column]. When rows can have different lengths, use the current row's length. An increment can **mutate** cells through their indices. Build each row independently to avoid sharing one row object across the grid.
 
@@ -870,9 +1152,13 @@ A grid can be represented as a **list of rows**. Access a cell with grid[row][co
 A small display stores a brightness value at every row and column. Count the lit pixels and brighten each of them by one step.
 
 ```python
+# Example: Two-Dimensional Lists
+
 pixels = [[0, 2, 0], [3, 0, 5]]
 lit_count = 0
+# Repeat the indented body for the values or condition below.
 for row in pixels:
+    # Repeat the indented body for the values or condition below.
     for column in range(len(row)):
         if row[column] > 0:
             lit_count += 1
@@ -888,7 +1174,13 @@ print(lit_count, pixels)
 
 ## Sentinel Loops, Break, Continue, and Bubble Sort
 
-### Concepts
+### Learning goals
+
+- Define the concept in plain language before using its syntax.
+- Trace a small example one operation at a time.
+- Recognize a common mistake and explain why it fails.
+
+### Key ideas
 
 A continuous loop can repeatedly serve requests. Some loops discover whether to stop partway through an iteration, after reading a value. Use break to exit the **nearest loop** on that stop condition. continue skips the rest of the current iteration. A **sentinel** is a designated stop value.
 
@@ -899,8 +1191,12 @@ A continuous loop can repeatedly serve requests. Some loops discover whether to 
 Watch a loop skip empty words, sort a list of scores, and stop taking café orders when the last customer says “done.”
 
 ```python
+# Example: Sentinel Loops, Break, Continue, and Bubble Sort
+
+# Define words_before_stop; its body runs when the function is called.
 def words_before_stop(tokens):
     result = []
+    # Repeat the indented body for the values or condition below.
     for word in tokens:
         if word == "STOP":
             break
@@ -919,7 +1215,11 @@ print(words_before_stop(["hello", "", "uci", "STOP", "later"]))
 **How it works.** `continue` skips the empty string. `break` stops at `STOP`, so `later` never reaches the result.
 
 ```python
+# Example: Sentinel Loops, Break, Continue, and Bubble Sort
+
+# Define bubble_sort; its body runs when the function is called.
 def bubble_sort(values):
+    # Repeat the indented body for the values or condition below.
     for end in range(len(values) - 1, 0, -1):
         swapped = False
         for index in range(end):
@@ -941,11 +1241,15 @@ print(scores)
 **How it works.** Each pass compares neighbors. If a pair is out of order, it swaps them. A pass with zero swaps tells the function the remaining items are already sorted.
 
 ```python
+# Example: Sentinel Loops, Break, Continue, and Bubble Sort
+
 orders = iter(["tea", "coffee", "done", "milk"])
+# Repeat the indented body for the values or condition below.
 while True:
     order = next(orders)
     if order == "done":
         break
+    # Display the result so it can be checked.
     print("Make", order)
 ```
 
@@ -965,7 +1269,11 @@ Make coffee
 **Difference.** **Printing** writes text to the screen. **Returning** passes a value back. Reaching the end of a function without returning a value produces `None`.
 
 ```python
+# Example: Printing and returning
+
+# Define show_total; its body runs when the function is called.
 def show_total():
+    # Display the result so it can be checked.
     print(12)
 
 def get_total():
@@ -988,7 +1296,11 @@ None
 **Difference.** **Mutation** edits the shared object. **Rebinding** a parameter points only that local name at another object.
 
 ```python
+# Example: Mutation and rebinding in a function
+
+# Define edit; its body runs when the function is called.
 def edit(items):
+    # Mutate the existing list by adding one item.
     items.append("tea")
     items = ["coffee"]
     return items
@@ -1009,7 +1321,11 @@ print(order, new_order)
 **Difference.** The **comma** creates the one-item tuple. Parentheses by themselves can group an expression.
 
 ```python
+# Example: One-item tuple and parenthesized value
+
+# Display the result so it can be checked.
 print(type(("tea")).__name__)
+# Display the result so it can be checked.
 print(type(("tea",)).__name__)
 ```
 
@@ -1025,10 +1341,14 @@ tuple
 **Difference.** Separate **conditions** are all checked. An **if/elif chain** takes the first matching branch.
 
 ```python
+# Example: Separate if statements and if/elif
+
 score = 95
 if score >= 90:
+    # Display the result so it can be checked.
     print("A")
 if score >= 60:
+    # Display the result so it can be checked.
     print("Pass")
 
 if score >= 90:
@@ -1050,11 +1370,15 @@ A
 **Difference.** **Continue** skips the rest of the current iteration. **Break** exits the nearest loop.
 
 ```python
+# Example: Break and continue
+
+# Repeat the indented body for the values or condition below.
 for order in ["", "tea", "STOP", "coffee"]:
     if order == "":
         continue
     if order == "STOP":
         break
+    # Display the result so it can be checked.
     print(order)
 ```
 
@@ -1066,7 +1390,13 @@ tea
 
 ## When to Use Functions
 
-### Concepts
+### Learning goals
+
+- Define the concept in plain language before using its syntax.
+- Trace a small example one operation at a time.
+- Recognize a common mistake and explain why it fails.
+
+### Key ideas
 
 Extract a function when a group of steps has a clear purpose, makes a larger function easier to read, or is needed at more than one call site. Name it after what it does. Its **contract** describes the meaning and type of each input, expected constraints, and what it returns or changes. A caller can treat the function as a **black box**. A maintainer can inspect the implementation as a **white box**.
 
@@ -1077,10 +1407,14 @@ Extract a function when a group of steps has a clear purpose, makes a larger fun
 Three friends are splitting a bill. Put the calculation in a function they can reuse for the next meal.
 
 ```python
+# Example: When to Use Functions
+
+# Define share_cost; its body runs when the function is called.
 def share_cost(total: float, people: int) -> float:
     """Return each person's share. Requires people to be positive."""
     return total / people
 
+# Display the result so it can be checked.
 print(share_cost(36, 3))
 ```
 
@@ -1092,7 +1426,13 @@ print(share_cost(36, 3))
 
 ## Debugging
 
-### Concepts
+### Learning goals
+
+- Read a traceback from the final line upward.
+- Reproduce a failure with the smallest useful input.
+- Fix the cause rather than hiding the exception.
+
+### Key ideas
 
 A **traceback** lists the calls active when an exception occurred. Start at the bottom for the exception type and message, then use the lowest relevant file and line to inspect the failing expression. Read earlier frames to learn what input reached it. A **silent bug** finishes execution but produces an incorrect value. Reproduce it using a small input with a known answer.
 
@@ -1101,11 +1441,15 @@ A debugger pauses a running program so you can inspect the stack and local varia
 ### Examples
 
 ```python
+# Example: Debugging
+
+# Define spread; its body runs when the function is called.
 def spread(values):
     top = max(values)
     bottom = min(values)  # Inspect values, top, and bottom here.
     return top - bottom
 
+# Display the result so it can be checked.
 print(spread([2, 9, 4]))
 # Try spread([]) in a shell and read the traceback.
 ```
@@ -1117,10 +1461,14 @@ print(spread([2, 9, 4]))
 **How it works.** For `[2, 9, 4]`, inspect `top = 9` and `bottom = 2`, then verify the difference is 7. With an empty list, the traceback points to `max()`, the first operation that fails.
 
 ```python
+# Example: Debugging
+
 prices = [4, 6]
 wrong_total = prices[0] - prices[1]
 correct_total = sum(prices)
+# Display the result so it can be checked.
 print("Observed:", wrong_total)
+# Display the result so it can be checked.
 print("Expected:", correct_total)
 ```
 
@@ -1133,7 +1481,13 @@ Expected: 10
 
 ## Testing
 
-### Concepts
+### Learning goals
+
+- Choose normal, boundary, and invalid test categories.
+- Predict an expected result before running the test.
+- Keep tests independent and repeatable.
+
+### Key ideas
 
 - **Black-box tests.** Start from the **specification**. Calculate each expected result independently.
 - **White-box tests.** Read the implementation and choose inputs that exercise its decisions.
@@ -1147,6 +1501,9 @@ Test ordinary inputs, thresholds and their neighbors, empty containers, and inva
 Suppose 40 hours is the cutoff for a benefit. Check the answer immediately below, at, and above the cutoff.
 
 ```python
+# Example: Testing
+
+# Define qualifies; its body runs when the function is called.
 def qualifies(hours):
     return hours >= 40
 
@@ -1161,7 +1518,13 @@ assert qualifies(41) is True
 
 ## String Methods
 
-### Concepts
+### Learning goals
+
+- Define the concept in plain language before using its syntax.
+- Trace a small example one operation at a time.
+- Recognize a common mistake and explain why it fails.
+
+### Key ideas
 
 Use quotes and **escapes** to represent text with punctuation, tabs, backslashes, or newlines. Triple quotes allow **multiline literals**. A backslash escape such as \n is represented by one character at runtime. **Slice** a string or list with [start:stop:step]. The stop is excluded, omitted bounds use the ends of the sequence, and a negative step can reverse it.
 
@@ -1172,9 +1535,13 @@ String methods return new values. find() returns the first matching index or -1.
 A calendar app needs to split a pasted appointment into date, time, and AM or PM. Then clean up a room label without changing the original.
 
 ```python
+# Example: String Methods
+
 event = " 09/14 11:15 AM "
 date, time, period = event.strip().split()
+# Display the result so it can be checked.
 print(date[:2], time[-2:], period.lower())
+# Display the result so it can be checked.
 print(date.find("/"))
 print(date.translate(str.maketrans("/", "-")))
 ```
@@ -1188,9 +1555,13 @@ print(date.translate(str.maketrans("/", "-")))
 **How it works.** `strip()` trims the pasted entry and `split()` yields three parts. `date[:2]` selects the month. `find()` locates the slash and `translate()` changes it to a hyphen.
 
 ```python
+# Example: String Methods
+
 entry = "  Room 42  "
 clean = entry.strip()
+# Display the result so it can be checked.
 print(clean.lower())
+# Display the result so it can be checked.
 print(clean.replace("Room", "Lab"))
 print(clean)
 ```
@@ -1205,7 +1576,13 @@ Room 42
 
 ## Searching, Filtering, and Accumulating Sequences
 
-### Concepts
+### Learning goals
+
+- Define the concept in plain language before using its syntax.
+- Trace a small example one operation at a time.
+- Recognize a common mistake and explain why it fails.
+
+### Key ideas
 
 A **search** can stop after it finds the first match. A **filter** examines each item and keeps every match. An **accumulator** can compute a total, a count, or the concatenation of item values. For an average, decide what an empty collection means before dividing. When working with named tuples, read the relevant field in the condition or calculation and keep the original record when filtering.
 
@@ -1214,14 +1591,18 @@ A **search** can stop after it finds the first match. A **filter** examines each
 A venue pulls the adults from its guest list and works out their average age.
 
 ```python
+# Example: Searching, Filtering, and Accumulating Sequences
+
 from collections import namedtuple
 
 Person = namedtuple("Person", "name age")
 people = [Person("Mina", 19), Person("Sofia", 16), Person("Eli", 21)]
 adults = []
 total_age = 0
+# Repeat the indented body for the values or condition below.
 for person in people:
     if person.age >= 18:
+        # Mutate the existing list by adding one item.
         adults.append(person)
         total_age += person.age
 
@@ -1239,7 +1620,13 @@ if adults:
 
 ## Organizing a Program
 
-### Concepts
+### Learning goals
+
+- Define the concept in plain language before using its syntax.
+- Trace a small example one operation at a time.
+- Recognize a common mistake and explain why it fails.
+
+### Key ideas
 
 Break a movie tracker into a **command loop**, parsing, and operations such as add, delete, sort, and report. Use a named tuple for one movie and a list of those records for the collection. Design each function's **interface** before joining the parts. Start with a **stub** that exposes parsed arguments, test each function independently, and then test that commands reach the correct functions.
 
@@ -1250,10 +1637,13 @@ The first whitespace separates a command from its arguments. In this simple inpu
 A movie tracker turns one typed command into a record. The spaces in the movie title need to survive parsing.
 
 ```python
+# Example: Organizing a Program
+
 from collections import namedtuple
 
 Movie = namedtuple("Movie", "year title rating director")
 
+# Define parse_add; its body runs when the function is called.
 def parse_add(line):
     command, payload = line.strip().split(maxsplit=1)
     if command != "add":
@@ -1262,6 +1652,7 @@ def parse_add(line):
     return Movie(int(year), title, float(rating), director)
 
 movie = parse_add("add 2022, The Quiet Lake, 8.2, Sam Lee")
+# Display the result so it can be checked.
 print(movie.title)
 ```
 
@@ -1280,8 +1671,12 @@ The Quiet Lake
 **Difference.** An unhandled **exception** interrupts execution. A **silent bug** allows execution to finish with the wrong result.
 
 ```python
+# Example: Exceptions and silent bugs
+
+# Display the result so it can be checked.
 print("Observed:", 8 - 3, "Expected sum:", 11)
 try:
+    # Display the result so it can be checked.
     print(int("three"))
 except ValueError:
     print("ValueError: the text is not an integer.")
@@ -1299,11 +1694,15 @@ ValueError: the text is not an integer.
 **Difference.** **Black-box tests** come from required behavior. **White-box tests** come from how the code is written. A boundary input can help both.
 
 ```python
+# Example: Black-box and white-box tests
+
+# Define fare; its body runs when the function is called.
 def fare(age):
     if age >= 65:
         return 2
     return 4
 
+# Display the result so it can be checked.
 print(fare(64), fare(65), fare(66))
 ```
 
@@ -1318,9 +1717,13 @@ print(fare(64), fare(65), fare(66))
 **Difference.** An **index** selects one item and raises `IndexError` when out of range. A **slice** excludes its stop and clips to the available items.
 
 ```python
+# Example: Indexing and slicing
+
 label = "UCI"
+# Display the result so it can be checked.
 print(label[1], label[1:9])
 try:
+    # Display the result so it can be checked.
     print(label[9])
 except IndexError:
     print("IndexError")
@@ -1338,8 +1741,12 @@ IndexError
 **Difference.** **Searching** can stop after the first match. **Filtering** checks all items and retains the matches.
 
 ```python
+# Example: Searching and filtering
+
 orders = ["tea", "coffee", "tea"]
+# Display the result so it can be checked.
 print("tea" in orders)
+# Display the result so it can be checked.
 print([order for order in orders if order == "tea"])
 ```
 
@@ -1352,7 +1759,13 @@ True
 
 ## Reading and Writing Text Files
 
-### Concepts
+### Learning goals
+
+- Define the concept in plain language before using its syntax.
+- Trace a small example one operation at a time.
+- Recognize a common mistake and explain why it fails.
+
+### Key ideas
 
 A file system organizes files in directories. An **absolute path** starts from a file system root. A **relative path** is interpreted from the program's current working directory. open() returns a **file object**. Use a with block to close it even when processing fails. In text mode, specify the **encoding** when you know it.
 
@@ -1365,11 +1778,15 @@ Read the entire file when you need the full text at once. Count words by splitti
 Save two lines of study notes and reopen the file to find the longer line.
 
 ```python
+# Example: Reading and Writing Text Files
+
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+# Enter the context; cleanup is guaranteed when this block ends.
 with TemporaryDirectory() as folder:
     path = Path(folder) / "notes.txt"
+    # Enter the context; cleanup is guaranteed when this block ends.
     with path.open("w", encoding="utf-8") as output:
         output.write("Tea\nGreen tea\n")
 
@@ -1386,7 +1803,13 @@ Green tea
 
 ## Saving and Loading Python Objects
 
-### Concepts
+### Learning goals
+
+- Define the concept in plain language before using its syntax.
+- Trace a small example one operation at a time.
+- Recognize a common mistake and explain why it fails.
+
+### Key ideas
 
 **Serialization** stores the state of an object as data. pickle.dump() writes a Python object to an open **binary stream** and pickle.load() reads it back. Pickled bytes are designed for Python to read. Load pickles only from a trusted source, because loading a pickle can execute code.
 
@@ -1397,6 +1820,8 @@ For a file on disk, open a destination with "wb" and reopen it with "rb" to load
 A study tracker saves its section count so it can restore the same state later.
 
 ```python
+# Example: Saving and Loading Python Objects
+
 from io import BytesIO
 import pickle
 
@@ -1404,6 +1829,7 @@ stream = BytesIO()
 pickle.dump(["ICS 31", {"sections_done": 4}], stream)
 stream.seek(0)
 record = pickle.load(stream)
+# Display the result so it can be checked.
 print(record[1]["sections_done"])
 ```
 
@@ -1415,7 +1841,13 @@ print(record[1]["sections_done"])
 
 ## Dictionaries
 
-### Concepts
+### Learning goals
+
+- Define the concept in plain language before using its syntax.
+- Trace a small example one operation at a time.
+- Recognize a common mistake and explain why it fails.
+
+### Key ideas
 
 A dictionary associates unique, **hashable keys** with values. Strings, numbers, and tuples of hashable elements can be keys. A list cannot be a key. Look up values by key using brackets. Assign to a key to add or replace an entry. Modern Python dictionaries preserve **insertion order**. Membership with in checks keys, len() counts entries, and a missing bracket lookup raises **KeyError**.
 
@@ -1426,9 +1858,13 @@ keys(), values(), and items() expose the contents. items() yields key/value pair
 Look up a room by its campus purpose. Then ask a café menu for a drink it does not list.
 
 ```python
+# Example: Dictionaries
+
 rooms = {"lab": "ELH 100", "office": "DBH 3011"}
 rooms.update({"lab": "ICS 174", "help": "DBH 1412"})
+# Display the result so it can be checked.
 print(rooms["lab"])
+# Display the result so it can be checked.
 print("library" in rooms)
 for purpose, room in rooms.items():
     print(purpose, room)
@@ -1445,8 +1881,12 @@ help DBH 1412
 **How it works.** `update()` changes the lab’s room and adds a help desk. The membership check looks for a key, so it prints `False` for `"library"`. `items()` gives each purpose and corresponding room.
 
 ```python
+# Example: Dictionaries
+
 menu = {"tea": 3}
+# Display the result so it can be checked.
 print(menu.get("coffee", "unavailable"))
+# Display the result so it can be checked.
 print("coffee" in menu)
 ```
 
@@ -1459,7 +1899,13 @@ False
 
 ## Counting, Mapping, and Reducing
 
-### Concepts
+### Learning goals
+
+- Define the concept in plain language before using its syntax.
+- Trace a small example one operation at a time.
+- Recognize a common mistake and explain why it fails.
+
+### Key ideas
 
 To count tokens, build a dictionary keyed by token and increment the count each time a token appears. get(key, 0) gives an initial zero for unfamiliar tokens without inserting a key by itself. You can feed the counter by splitting a string or processing text from a file line by line.
 
@@ -1470,12 +1916,16 @@ map() applies a function to each item and returns an **iterator**. With multiple
 A café tally counts drink names, then combines the counts into a daily total.
 
 ```python
+# Example: Counting, Mapping, and Reducing
+
 from functools import reduce
 
+# Define normalize; its body runs when the function is called.
 def normalize(word):
     return word.lower().strip(".,!?")
 
 counts = {}
+# Repeat the indented body for the values or condition below.
 for word in map(normalize, "Tea, coffee, tea!".split()):
     if word:
         counts[word] = counts.get(word, 0) + 1
@@ -1501,12 +1951,16 @@ print(total)
 **Difference.** **Write mode** truncates an existing file on open. **Append mode** keeps existing content and writes at the end.
 
 ```python
+# Example: Write mode and append mode
+
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+# Enter the context; cleanup is guaranteed when this block ends.
 with TemporaryDirectory() as folder:
     path = Path(folder) / "log.txt"
     path.write_text("Monday\n", encoding="utf-8")  # Write mode.
+    # Enter the context; cleanup is guaranteed when this block ends.
     with path.open("a", encoding="utf-8") as log:
         log.write("Tuesday\n")
     print(path.read_text(encoding="utf-8"), end="")
@@ -1529,8 +1983,12 @@ Monday and Tuesday are printed before the rewrite. The final file contains only 
 **Difference.** A missing **bracket lookup** raises `KeyError`. `get()` returns the default without inserting the key.
 
 ```python
+# Example: Bracket lookup and get
+
 counts = {"tea": 2}
+# Display the result so it can be checked.
 print(counts.get("coffee", 0))
+# Display the result so it can be checked.
 print("coffee" in counts)
 try:
     print(counts["coffee"])
@@ -1551,8 +2009,12 @@ KeyError
 **Difference.** `in` on a dictionary checks its **keys**. `in` on `menu.values()` checks its **values**.
 
 ```python
+# Example: Dictionary keys and values
+
 menu = {"tea": 1, "coffee": 3}
+# Display the result so it can be checked.
 print("tea" in menu)
+# Display the result so it can be checked.
 print(1 in menu)
 print(1 in menu.values())
 ```
@@ -1570,10 +2032,14 @@ True
 **Difference.** **Map** gives an iterator of transformed items. **Reduce** returns one accumulated value.
 
 ```python
+# Example: Map and reduce
+
 from functools import reduce
 
 prices = [2, 3, 4]
+# Display the result so it can be checked.
 print(list(map(lambda price: price * 100, prices)))
+# Display the result so it can be checked.
 print(reduce(lambda total, price: total + price, prices, 0))
 ```
 
@@ -1586,7 +2052,13 @@ print(reduce(lambda total, price: total + price, prices, 0))
 
 ## Names and Scope
 
-### Concepts
+### Learning goals
+
+- Define the concept in plain language before using its syntax.
+- Trace a small example one operation at a time.
+- Recognize a common mistake and explain why it fails.
+
+### Key ideas
 
 A **namespace** associates names with objects. Each function call has its own **local namespace**. Parameters and names assigned in that function are normally local. The module has a **global namespace** that lives beyond a single call. Encapsulation through local variables lets a caller use a function without knowing the names it uses internally.
 
@@ -1597,11 +2069,15 @@ For a bare name, Python checks local, enclosing function, global, then built-in 
 A cashier tries a promotional rate for one quote. Compare it with the default rate that the other calls still use.
 
 ```python
+# Example: Names and Scope
+
 rate = 3
 
+# Define total; its body runs when the function is called.
 def total(units):
     return units * rate
 
+# Define preview; its body runs when the function is called.
 def preview(units):
     rate = 7
     return units * rate
@@ -1616,12 +2092,16 @@ print(total(4), preview(4), rate)
 **How it works.** `total()` reads the module’s `rate` of 3. `preview()` reads its own `rate` of 7. The third output confirms the module value is still 3.
 
 ```python
+# Example: Names and Scope
+
 balance = 20
 
+# Define read_balance; its body runs when the function is called.
 def read_balance():
     balance = 5
     return balance
 
+# Display the result so it can be checked.
 print(read_balance())
 print(balance)
 ```
@@ -1635,7 +2115,13 @@ print(balance)
 
 ## Modules and Imports
 
-### Concepts
+### Learning goals
+
+- Define the concept in plain language before using its syntax.
+- Trace a small example one operation at a time.
+- Recognize a common mistake and explain why it fails.
+
+### Key ideas
 
 A module groups definitions and statements in a Python file. Importing first locates the module, executes its **top-level code** if it is being loaded for the first time, and binds the requested name. The **module object's namespace** holds its attributes. Python checks the directories in sys.path when searching for ordinary module files.
 
@@ -1646,14 +2132,18 @@ import math binds the module. import math as geometry binds the same module unde
 Use three import forms to calculate a rectangle’s diagonal and access the same constant through two names.
 
 ```python
+# Example: Modules and Imports
+
 import math
 import math as geometry
 from math import sqrt
 
+# Define diagonal; its body runs when the function is called.
 def diagonal(width, height):
     return sqrt(width ** 2 + height ** 2)
 
 if __name__ == "__main__":
+    # Display the result so it can be checked.
     print(diagonal(3, 4))
     print(math.pi == geometry.pi)
 ```
@@ -1667,7 +2157,13 @@ True
 
 ## Defining Classes
 
-### Concepts
+### Learning goals
+
+- Define the concept in plain language before using its syntax.
+- Trace a small example one operation at a time.
+- Recognize a common mistake and explain why it fails.
+
+### Key ideas
 
 A class describes a kind of object and its operations. A call such as Point(2, 3) creates an **instance**. Python calls __init__ to initialize it. Each call to an instance method receives that instance as **self**. An **instance attribute** such as self.x belongs to one object. A **class attribute** is shared through the class unless an instance shadows it.
 
@@ -1678,11 +2174,15 @@ Put per-object mutable data on the instance. Use **default arguments** when a si
 A map pin and a delivery van each have coordinates. Move the van and check where the pin is afterward.
 
 ```python
+# Example: Defining Classes
+
+# Define a new type named Point.
 class Point:
     """Represent a point on a two-dimensional plane."""
 
     dimensions = 2
 
+    # Define __init__; its body runs when the function is called.
     def __init__(self, x=0, y=0):
         self.x = x
         self.y = y
@@ -1708,7 +2208,13 @@ print(origin.coordinates(), position.coordinates())
 
 ## Container Classes
 
-### Concepts
+### Learning goals
+
+- Define the concept in plain language before using its syntax.
+- Trace a small example one operation at a time.
+- Recognize a common mistake and explain why it fails.
+
+### Key ideas
 
 A container can represent a collection behind an **interface** of its own. A Deck contains Card objects with a rank and suit. Its operations can shuffle cards or deal one card. A queue is **first in, first out**. Enqueue adds at the rear and dequeue takes from the front. Hiding the storage behind those methods lets you change the implementation while keeping callers' code compatible.
 
@@ -1717,7 +2223,11 @@ A container can represent a collection behind an **interface** of its own. A Dec
 A café makes orders in the order customers placed them. Add two orders and serve the first.
 
 ```python
+# Example: Container Classes
+
+# Define a new type named Queue.
 class Queue:
+    # Define __init__; its body runs when the function is called.
     def __init__(self):
         self._items = []
 
@@ -1746,7 +2256,13 @@ On an empty queue, `pop()` raises `IndexError`. Section 6.8 shows how the class 
 
 ## Operator Methods and Object Representations
 
-### Concepts
+### Learning goals
+
+- Define the concept in plain language before using its syntax.
+- Trace a small example one operation at a time.
+- Recognize a common mistake and explain why it fails.
+
+### Key ideas
 
 Python uses **special methods** to implement operations on classes. Implement __add__ for +, __len__ for len(), and __eq__ for **value-based equality**. A comparison or binary operator can return NotImplemented for an unsupported operand type, letting Python apply its fallback. __repr__ should give a **developer-facing representation**, ideally unambiguous. __str__ supplies readable text for print() and str(). Without __str__, Python can use __repr__ for display.
 
@@ -1755,7 +2271,11 @@ Python uses **special methods** to implement operations on classes. Implement __
 Add two market orders by combining matching quantities. Then see how Python displays the resulting pair and compares it with an expected one.
 
 ```python
+# Example: Operator Methods and Object Representations
+
+# Define a new type named Pair.
 class Pair:
+    # Define __init__; its body runs when the function is called.
     def __init__(self, first, second):
         self.values = (first, second)
 
@@ -1792,7 +2312,13 @@ assert combined == Pair(4, 6)
 
 ## Inheritance, Overriding, and Extending
 
-### Concepts
+### Learning goals
+
+- Define the concept in plain language before using its syntax.
+- Trace a small example one operation at a time.
+- Recognize a common mistake and explain why it fails.
+
+### Key ideas
 
 A **subclass** inherits methods and attributes from a **base class**. Define a method with the same name to **override** it. Call super() when the new method should build on the inherited behavior. For example, a custom list can reuse list's indexing, length, and construction while changing just one operation. **Composition** is another option when you want to expose only a small subset of a container's operations.
 
@@ -1801,7 +2327,11 @@ A **subclass** inherits methods and attributes from a **base class**. Define a m
 A sign-up list ignores a duplicate when someone uses its custom `append()` method.
 
 ```python
+# Example: Inheritance, Overriding, and Extending
+
+# Define a new type named UniqueList.
 class UniqueList(list):
+    # Define append; its body runs when the function is called.
     def append(self, value):
         if value not in self:
             super().append(value)
@@ -1822,7 +2352,13 @@ This example customizes append() specifically. Other inherited construction and 
 
 ## Exceptions
 
-### Concepts
+### Learning goals
+
+- Define the concept in plain language before using its syntax.
+- Trace a small example one operation at a time.
+- Recognize a common mistake and explain why it fails.
+
+### Key ideas
 
 An error can raise an **exception object** and interrupt normal control flow. Python leaves the current block and searches outward through calling functions for a **matching handler**. If nothing catches the exception, the program displays a **traceback**. Common exceptions include ZeroDivisionError, IndexError, KeyError, TypeError, ValueError, and OSError.
 
@@ -1831,10 +2367,14 @@ Use a small try block around the operation you expect might fail. Use separate e
 ### Examples
 
 ```python
+# Example: Exceptions
+
+# Define display_ratio; its body runs when the function is called.
 def display_ratio(text):
     try:
         value = 100 / int(text)
     except ValueError:
+        # Display the result so it can be checked.
         print("Enter an integer.")
     except ZeroDivisionError:
         print("Enter a nonzero integer.")
@@ -1855,11 +2395,15 @@ Enter an integer.
 **How it works.** `"4"` produces 25.0 and reaches `else`. `"0"` is valid numeric input but triggers the division handler. `"four"` triggers the conversion handler before division starts.
 
 ```python
+# Example: Exceptions
+
 try:
     seats = int("three")
 except ValueError as error:
+    # Display the result so it can be checked.
     print(type(error).__name__)
 finally:
+    # Display the result so it can be checked.
     print("Reservation check finished.")
 ```
 
@@ -1872,7 +2416,13 @@ Reservation check finished.
 
 ## Raising and Defining Exceptions
 
-### Concepts
+### Learning goals
+
+- Define the concept in plain language before using its syntax.
+- Trace a small example one operation at a time.
+- Recognize a common mistake and explain why it fails.
+
+### Key ideas
 
 Use raise when a function cannot fulfill its **contract**. A **domain-specific exception** lets callers handle a failure without depending on an underlying data structure. Define one by subclassing Exception or a more suitable exception type. A **bare raise** inside a handler propagates the original exception.
 
@@ -1881,9 +2431,13 @@ Use raise when a function cannot fulfill its **contract**. A **domain-specific e
 A ticket counter needs a clear error when nobody is waiting. Give the queue its own exception type.
 
 ```python
+# Example: Raising and Defining Exceptions
+
+# Define a new type named EmptyQueueError.
 class EmptyQueueError(Exception):
     """An operation requires an item in the queue."""
 
+# Define a new type named Queue.
 class Queue:
     def __init__(self):
         self._items = []
@@ -1907,7 +2461,13 @@ the queue has no items
 
 ## Formatted Output and Regular Expressions
 
-### Concepts
+### Learning goals
+
+- Define the concept in plain language before using its syntax.
+- Trace a small example one operation at a time.
+- Recognize a common mistake and explain why it fails.
+
+### Key ideas
 
 print() uses sep between arguments and end after the final argument. Both are configurable. str.format() replaces fields inside braces with arguments. Fields can use automatic positions, explicit indices, or names. A **format specification** can set alignment, field width, number type, or decimal precision. A width is a minimum. Use `d` for decimal integers, `b` for binary, `x` for hexadecimal, `f` for fixed-point, `e` for scientific notation, or `%` for percentages. Double braces to print a literal brace in a format string.
 
@@ -1920,7 +2480,11 @@ re.search() looks throughout the string. re.match() checks the beginning. re.ful
 Format a course summary into aligned columns, then search a message for course codes.
 
 ```python
+# Example: Formatted Output and Regular Expressions
+
+# Display the result so it can be checked.
 print("Department", "Course", sep=" / ", end="\n\n")
+# Display the result so it can be checked.
 print("{title:<12} {units:>3d} {done:>7.1%}".format(
     title="ICS 31", units=4, done=0.725
 ))
@@ -1937,13 +2501,17 @@ ICS 31         4   72.5%
 **How it works.** The first call controls the separator and trailing line breaks. The named fields pad the title, right-align the units, and display 0.725 as 72.5%. The last call reorders its two inputs before zero-padding them.
 
 ```python
+# Example: Formatted Output and Regular Expressions
+
 import re
 
 course = re.compile(r"\b([A-Z]{2,4})\s*(\d{2,3})\b")
 text = "Try ICS 31 and CSE 90."
 match = course.search(text)
 if match:
+    # Display the result so it can be checked.
     print(match.group(1), match.group(2), match.span())
+# Display the result so it can be checked.
 print(course.findall(text))
 print(re.split(r"[,;]\s*", "A, B; C"))
 print(course.sub("[course]", text))
@@ -1960,7 +2528,13 @@ Try [course] and [course].
 
 ## Recursion
 
-### Concepts
+### Learning goals
+
+- Define the concept in plain language before using its syntax.
+- Trace a small example one operation at a time.
+- Recognize a common mistake and explain why it fails.
+
+### Key ideas
 
 A recursive function solves a problem by calling itself on a smaller version of the problem.
 
@@ -1973,6 +2547,9 @@ A recursive function solves a problem by calling itself on a smaller version of 
 Trace a factorial and print digits in reverse. Then count a stack of boxes by removing one box per call.
 
 ```python
+# Example: Recursion
+
+# Define factorial; its body runs when the function is called.
 def factorial(n):
     """Return n factorial for a nonnegative integer."""
     if n < 0:
@@ -1981,6 +2558,7 @@ def factorial(n):
         return 1
     return n * factorial(n - 1)
 
+# Define reverse_digits; its body runs when the function is called.
 def reverse_digits(n):
     """Print a nonnegative integer's digits from right to left."""
     print(n % 10)
@@ -2003,11 +2581,15 @@ reverse_digits(402)
 A countdown prints before the recursive call. Printing after the recursive call reverses the order. To print digits from left to right, recurse on n // 10 before printing n % 10.
 
 ```python
+# Example: Recursion
+
+# Define count_boxes; its body runs when the function is called.
 def count_boxes(boxes):
     if not boxes:
         return 0
     return 1 + count_boxes(boxes[1:])
 
+# Display the result so it can be checked.
 print(count_boxes(["large", "medium", "small"]))
 print(count_boxes([]))
 ```
@@ -2021,7 +2603,13 @@ print(count_boxes([]))
 
 ## Fibonacci, Call Stacks, and Recursion Costs
 
-### Concepts
+### Learning goals
+
+- Define the concept in plain language before using its syntax.
+- Trace a small example one operation at a time.
+- Recognize a common mistake and explain why it fails.
+
+### Key ideas
 
 The Fibonacci **recurrence** has two base cases, F(0) = 0 and F(1) = 1. Larger terms sum the two preceding terms. Direct recursion expresses the rule clearly, but calculating F(5) causes F(3) to be calculated more than once. The number of calls grows **exponentially**. An iterative solution carries just the two most recent values and makes a linear number of updates.
 
@@ -2030,11 +2618,15 @@ Each active call has a **stack frame** holding its parameters, locals, and the p
 ### Example
 
 ```python
+# Example: Fibonacci, Call Stacks, and Recursion Costs
+
+# Define recursive_fib; its body runs when the function is called.
 def recursive_fib(n):
     if n <= 1:
         return n
     return recursive_fib(n - 1) + recursive_fib(n - 2)
 
+# Define iterative_fib; its body runs when the function is called.
 def iterative_fib(n):
     previous, current = 0, 1
     for _ in range(n):
@@ -2057,12 +2649,16 @@ assert recursive_fib(8) == iterative_fib(8) == 21
 **Difference.** A **local name** belongs to a function call. A **global name** belongs to its module. A local name can shadow a global name.
 
 ```python
+# Example: Local and global names
+
 rate = 3
 
+# Define quote; its body runs when the function is called.
 def quote():
     rate = 5
     return rate
 
+# Display the result so it can be checked.
 print(quote(), rate)
 ```
 
@@ -2077,9 +2673,13 @@ print(quote(), rate)
 **Difference.** A **class attribute** can be read through multiple instances. An **instance attribute** belongs to one object.
 
 ```python
+# Example: Class and instance attributes
+
+# Define a new type named Cart.
 class Cart:
     currency = "USD"
 
+    # Define __init__; its body runs when the function is called.
     def __init__(self):
         self.items = []
 
@@ -2101,6 +2701,9 @@ USD USD
 **Difference.** **Raise** interrupts the normal path and sends an exception outward. A matching **except** block handles it.
 
 ```python
+# Example: Raising and catching exceptions
+
+# Define reserve; its body runs when the function is called.
 def reserve(seats):
     if seats <= 0:
         raise ValueError("Choose at least one seat.")
@@ -2109,6 +2712,7 @@ def reserve(seats):
 try:
     reserve(0)
 except ValueError as error:
+    # Display the result so it can be checked.
     print(error)
 ```
 
@@ -2123,9 +2727,13 @@ Choose at least one seat.
 **Difference.** Each returns a **match object** on success and `None` on failure. The methods differ in where the pattern must match.
 
 ```python
+# Example: Regex search, match, and full match
+
 import re
 
+# Display the result so it can be checked.
 print(bool(re.search(r"\d+", "Room 42")))
+# Display the result so it can be checked.
 print(bool(re.match(r"\d+", "Room 42")))
 print(bool(re.fullmatch(r"\d+", "42A")))
 print(bool(re.fullmatch(r"\d+", "42")))
@@ -2145,11 +2753,15 @@ True
 **Difference.** The **base case** stops the calls. The **recursive case** uses the smaller answer to build the current one.
 
 ```python
+# Example: Base case and recursive case
+
+# Define sum_to; its body runs when the function is called.
 def sum_to(n):
     if n == 0:
         return 0
     return n + sum_to(n - 1)
 
+# Display the result so it can be checked.
 print(sum_to(0), sum_to(3))
 ```
 

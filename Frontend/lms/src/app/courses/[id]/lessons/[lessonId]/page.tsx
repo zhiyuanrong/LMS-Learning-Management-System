@@ -38,7 +38,7 @@ async function LessonContent({ params }: Props) {
   const lessonNumber = course.lessons.indexOf(lesson) + 1;
   const code = course.course_code.replace(/^ics\s*(\d+)$/i, "ICS $1");
 
-  const isIcs31 = code === "ICS 31";
+  const isIcs31 = code === "ICS 31" || code === "ICS 32" || code === "ICS 33";
   const sections = lesson.sections.map((section) => {
     const [text, review] = isIcs31
       ? section.text.split(`\n\n## ${quickReviewTitle}\n\n`, 2)

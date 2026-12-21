@@ -163,6 +163,9 @@
 }
 .sectionList { list-style: disc; padding-inline-start: 1.4em; margin-top: .6rem; font-size: clamp(1.1rem, 2.7vw, 1.25rem); line-height: 1.55; }
 .sectionList li + li { margin-top: .22rem; }
+.sectionOrderedList { list-style: decimal; padding-inline-start: 1.6em; margin-top: .6rem; font-size: clamp(1.1rem, 2.7vw, 1.25rem); line-height: 1.55; }
+.sectionOrderedList li + li { margin-top: .28rem; }
+.sectionMinorHeading { margin-block: .8rem .25rem; color: var(--text); font: 700 1rem/1.4 system-ui, sans-serif; }
 .inlineCode { font-size: .85em; padding: .08em .28em; border: 1px solid var(--border); border-radius: .3rem; }
 .codeBlock {
   margin-block: .9rem 1.1rem;
@@ -225,9 +228,10 @@
   padding: .35rem .75rem .55rem;
   background: var(--surface);
 }
-.expectedOutput figcaption {
+.expectedOutput summary {
   color: var(--muted-text);
   font: 600 .8rem/1.4 system-ui, sans-serif;
+  cursor: pointer;
 }
 .expectedOutput pre {
   margin: .3rem 0 0;
