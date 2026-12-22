@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import { submitQuiz } from "./actions";
 import styles from "./quiz.module.css";
 import { CodeEditor } from "./code-editor";
+import { QuizReview } from "./quiz-review";
 
 export type QuizQuestion = {
   id: number;
@@ -17,18 +18,7 @@ export function QuizForm({ quizId, questions }: { quizId: number; questions: Qui
   const [result, action, pending] = useActionState(submitQuiz.bind(null, quizId), null);
   const [answers, setAnswers] = useState<Record<number, string>>({});
   if (result && "correct" in result && typeof result.correct === "number") {
-    return (
-      <section className={styles.results} role="status">
-        <h2>Quiz finished</h2>
-        <p>Score: {result.correct} / {result.total}</p>
-        {typeof result.unanswered === "number" && <p>Unanswered: {result.unanswered}</p>}
-        {typeof result.mc_total === "number" && <p>Multiple choice: {result.mc_correct} / {result.mc_total}</p>}
-        {typeof result.coding_total === "number" && <p>Coding: {result.coding_correct} / {result.coding_total}</p>}
-        {result.coding_results?.map((item) => (
-          <p key={item.id}>Question {questions.findIndex((q) => q.id === item.id) + 1}: {item.skipped ? "Unanswered" : item.passed ? "Passed" : "Not passed"}</p>
-        ))}
-      </section>
-    );
+    return <QuizReview questions={questions} result={result} />;
   }
 
   return (

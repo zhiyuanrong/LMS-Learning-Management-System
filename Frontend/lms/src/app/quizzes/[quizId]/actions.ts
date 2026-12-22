@@ -2,8 +2,9 @@
 
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
+import type { QuizResult } from "./quiz-result-types";
 
-export async function submitQuiz(quizId: number, _previous: unknown, form: FormData) {
+export async function submitQuiz(quizId: number, _previous: unknown, form: FormData): Promise<QuizResult | { error: string }> {
   if (!Number.isSafeInteger(quizId) || quizId < 1) return { error: "Quiz not found." };
   const session = (await cookies()).get("sessionid");
   if (!session) return { error: "Sign in to submit this quiz." };
@@ -32,12 +33,14 @@ export async function submitQuiz(quizId: number, _previous: unknown, form: FormD
   }).catch(() => null);
   const result = await response?.json().catch(() => null);
   if (!response?.ok || !result) return { error: result?.error ?? "Could not submit your quiz." };
+  if (!Array.isArray(result.question_results)) return { error: "Quiz review is unavailable. Restart the backend with the latest version." };
   revalidatePath("/");
+  revalidatePath("/quizzes");
   revalidatePath("/courses/[id]/lessons/[lessonId]", "page");
   return {
-    correct: result.correct as number, total: result.total as number, unanswered: result.unanswered as number | undefined,
+    correct: result.correct as number, total: result.total as number, unanswered: result.unanswered as number,
     mc_correct: result.mc_correct as number | undefined, mc_total: result.mc_total as number | undefined,
     coding_correct: result.coding_correct as number | undefined, coding_total: result.coding_total as number | undefined,
-    coding_results: result.coding_results as { id: number; passed: boolean; skipped?: boolean }[] | undefined,
+    question_results: result.question_results as QuizResult["question_results"],
   };
 }

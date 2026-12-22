@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, type CSSProperties } from "react"
 import { Card, CardHeader, CardTitle } from "@/components/dashboard-card"
 
 export type CourseProgressRow ={
@@ -39,6 +39,7 @@ function ProgressRing({ percent, size = 164, strokeWidth = 18 }: { percent: numb
           strokeOpacity={percent === 0 ? 0 : 1}
           strokeDasharray={circumference}
           strokeDashoffset={offset}
+          style={{ "--ring-circumference": circumference } as CSSProperties}
           className="progress-fill"
         />
       </svg>

@@ -362,3 +362,33 @@ h1, h2, h3, p, dl, dd { margin: 0; }
 @media (prefers-reduced-motion: no-preference) {
   .site-nav-tabs a { transition: background-color var(--motion-fast) var(--motion-ease), color var(--motion-fast) var(--motion-ease); }
 }
+
+.quiz-card-title-link { color: inherit; text-decoration: none; }
+.quiz-card-title-link:hover, .quiz-card-title-link:focus-visible { text-decoration: underline; }
+
+/* A registered percentage lets the quiz's conic-gradient animate continuously. */
+@property --lms-quiz-ring-progress {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+
+@keyframes quizOverviewBarFill {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@keyframes courseProgressRingFill {
+  from { stroke-dashoffset: var(--ring-circumference); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .quiz-overview .quiz-fill {
+    transform-origin: left center;
+    animation: quizOverviewBarFill .8s cubic-bezier(.22, 1, .36, 1) backwards;
+    transition: width .55s cubic-bezier(.22, 1, .36, 1);
+  }
+  .progress-fill {
+    animation: courseProgressRingFill .95s cubic-bezier(.22, 1, .36, 1) backwards;
+  }
+}

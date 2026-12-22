@@ -1,7 +1,7 @@
 from django.urls import path
 
 from .account_views import account_csrf, account_sign_in, account_sign_out, account_sign_up
-from .lesson_progress_views import lesson_quiz, lesson_status, recent_lessons
+from .lesson_progress_views import lesson_quiz, lesson_status, recent_lessons, record_lesson_reading
 from .views import (
     course_detail,
     course_list,
@@ -16,6 +16,7 @@ from .views import (
 urlpatterns = [
     path("quizzes/<int:quiz_id>/", lesson_quiz, name="lesson-quiz"),
     path("lessons/<int:lesson_id>/progress/", lesson_status, name="lesson-status"),
+    path("lessons/<int:lesson_id>/reading/", record_lesson_reading, name="lesson-reading"),
     path("dashboard/recent-lessons/", recent_lessons, name="recent-lessons"),
     path("account/csrf/", account_csrf, name="account-csrf"),
     path("account/sign-in/", account_sign_in, name="account-sign-in"),

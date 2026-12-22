@@ -121,3 +121,91 @@ class RunnerClientTests(TestCase):
         self.assertLessEqual(payload["memory_limit"], 128000)
         response.read.return_value = b'{"status":{"id":4}}'
         self.assertFalse(grade_source("def f(): return 0", "assert f() == 4"))
+
+    @patch.dict("os.environ", {"LMS_DOCKER_GRADER_URL": "http://127.0.0.1:8765",
+                               "LMS_GRADER_TOKEN": "a" * 64})
+    @patch("learning.code_grader.urllib.request.urlopen")
+    def test_docker_worker_authentication_and_response(self, urlopen):
+        from .code_grader import grade_source
+        response = urlopen.return_value.__enter__.return_value
+        response.read.return_value = b'{"passed":true}'
+        self.assertTrue(grade_source("def f(): return 4", "assert f() == 4"))
+        request = urlopen.call_args.args[0]
+        self.assertEqual(request.full_url, "http://127.0.0.1:8765/grade")
+        self.assertEqual(request.get_header("Authorization"), "Bearer " + "a" * 64)
+        self.assertIn("assert f() == 4", json.loads(request.data)["program"])
+        response.read.return_value = b'{"passed":false}'
+        self.assertFalse(grade_source("def f(): return 0", "assert f() == 4"))
+        response.read.return_value = b'{"passed":"true"}'
+        with self.assertRaises(GraderUnavailable):
+            grade_source("print(1)", "assert True")
+
+    @patch.dict("os.environ", {"LMS_DOCKER_GRADER_URL": "http://127.0.0.1:8765",
+                               "LMS_GRADER_TOKEN": ""})
+    @patch("learning.code_grader.urllib.request.urlopen")
+    def test_docker_fails_closed_without_token(self, urlopen):
+        from .code_grader import grade_source
+        with self.assertRaises(GraderUnavailable):
+            grade_source("print(1)", "assert True")
+        urlopen.assert_not_called()
+
+
+class QuizReviewTests(TestCase):
+    setUp = MixedQuizTests.setUp
+    post = MixedQuizTests.post
+    @patch("learning.lesson_progress_views.grade_source", return_value=False)
+    def test_review_contains_every_question_and_no_hidden_tests(self, remote):
+        self.client.force_login(self.user)
+        response = self.post(self.answers)
+        self.assertEqual(response.status_code, 200)
+        review = response.json()["question_results"]
+        self.assertEqual(len(review), 2)
+        self.assertEqual(review[0]["status"], "correct")
+        self.assertEqual(review[0]["selected_choice_id"], self.choice.pk)
+        self.assertEqual(review[0]["correct_choice_ids"], [self.choice.pk])
+        self.assertEqual(review[1]["status"], "incorrect")
+        self.assertEqual(review[1]["submitted_code"], self.answers[str(self.coding.pk)])
+        self.assertNotIn("test_code", review[1])
+        self.assertNotIn("reference_solution", review[1])
+
+    @patch("learning.lesson_progress_views.grade_source")
+    def test_review_wrong_choice_and_skipped_code(self, remote):
+        wrong = Choice.objects.create(question=self.choice.question, position=2, prompt="5", is_correct=False)
+        self.client.force_login(self.user)
+        response = self.post({str(self.choice.question_id): str(wrong.pk)})
+        review = response.json()["question_results"]
+        self.assertEqual(review[0]["status"], "incorrect")
+        self.assertEqual(review[0]["selected_choice_id"], wrong.pk)
+        self.assertEqual(review[0]["correct_choice_ids"], [self.choice.pk])
+        self.assertEqual(review[1]["status"], "unanswered")
+        self.assertIsNone(review[1]["submitted_code"])
+        remote.assert_not_called()
+
+    def test_explanation_only_in_graded_response(self):
+        question = self.choice.question
+        question.prompt = "What is 17 // 5?"
+        question.save()
+        self.choice.prompt = "3"
+        self.choice.save()
+        data = self.client.get(self.url).json()
+        self.assertNotIn("explanation", data["questions"][0])
+        self.assertNotIn("correct_choice_ids", data["questions"][0])
+        self.client.force_login(self.user)
+        review = self.post({str(question.pk): str(self.choice.pk)}).json()["question_results"]
+        self.assertIn("rounded down", review[0]["explanation"])
+
+    def test_all_seeded_mc_questions_have_matching_explanations(self):
+        from pathlib import Path
+        from .quiz_explanations import explanation_for, explanations
+        bank = json.loads((Path(__file__).parent / "course_content" / "lesson_quizzes.json").read_text())
+        count = 0
+        for lessons in bank.values():
+            for questions in lessons.values():
+                for question in questions:
+                    if question["kind"] == "mc":
+                        correct = question["choices"][question["correct"] - 1]
+                        self.assertTrue(explanation_for(question["prompt"], [correct]), question["prompt"])
+                        self.assertFalse(explanation_for(question["prompt"], ["edited answer"]))
+                        count += 1
+        self.assertEqual(count, 200)
+        self.assertEqual(len(explanations()), 200)

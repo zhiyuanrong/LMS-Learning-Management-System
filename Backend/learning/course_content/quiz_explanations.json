@@ -1,0 +1,802 @@
+{
+  "What does 2 ** 3 ** 2 evaluate to?": {
+    "answer": "512",
+    "explanation": "Exponentiation associates from the right, so Python first computes 3 ** 2 = 9, then 2 ** 9 = 512."
+  },
+  "What is 17 // 5?": {
+    "answer": "3",
+    "explanation": "Floor division returns the quotient rounded down: 17 divided by 5 is 3.4, so the result is 3."
+  },
+  "Which expression is True?": {
+    "answer": "3 < 4 and 4 != 5",
+    "explanation": "Both comparisons are true: 3 is less than 4, and 4 is not equal to 5. The and operator requires both."
+  },
+  "After x = 4; y = x; x = 7, what is y?": {
+    "answer": "4",
+    "explanation": "Assigning y = x binds y to the original integer 4. Rebinding x to 7 does not change y."
+  },
+  "What does \"Python\"[1:4] return?": {
+    "answer": "yth",
+    "explanation": "A slice starts at index 1 and excludes index 4, selecting characters at indices 1, 2 and 3."
+  },
+  "Which method adds each item of another list?": {
+    "answer": "extend",
+    "explanation": "extend appends each item of an iterable; append instead adds the entire argument as one item."
+  },
+  "What does \"a,,b\".split(\",\") return?": {
+    "answer": "['a', '', 'b']",
+    "explanation": "With an explicit separator, split preserves the empty field between consecutive commas."
+  },
+  "What does input() return?": {
+    "answer": "A string",
+    "explanation": "input reads a line as text. Convert it with int or float when numeric input is needed."
+  },
+  "What values are visited by range(2, 7, 2)?": {
+    "answer": "2, 4, 6",
+    "explanation": "range includes the start and excludes the stop; adding 2 repeatedly gives 2, 4 and 6."
+  },
+  "What is int(-3.9)?": {
+    "answer": "-3",
+    "explanation": "int truncates a floating-point number toward zero, whereas floor rounds toward negative infinity."
+  },
+  "What is the type of 4 / 2?": {
+    "answer": "float",
+    "explanation": "The / operator performs true division and returns a float even when the quotient is a whole number."
+  },
+  "What is bool(\"False\")?": {
+    "answer": "True",
+    "explanation": "A nonempty string is truthy regardless of its spelling. The string \"False\" is not the Boolean False."
+  },
+  "What does \"xyz\".upper() return?": {
+    "answer": "XYZ",
+    "explanation": "upper returns a new uppercase string; it does not change the original string."
+  },
+  "What does type(7).__name__ return?": {
+    "answer": "int",
+    "explanation": "type(7) is the int class, whose __name__ attribute is the string \"int\"."
+  },
+  "Which branch runs if a two-way if condition is False?": {
+    "answer": "else",
+    "explanation": "In a two-way conditional, the if suite runs only when its condition is truthy; otherwise else runs."
+  },
+  "Which operation raises ValueError?": {
+    "answer": "int(\"3.5\")",
+    "explanation": "int parses integer text, not decimal-point text. Convert to float first if decimals are intended."
+  },
+  "What does a function return if it reaches its end without return?": {
+    "answer": "None",
+    "explanation": "Python implicitly returns None when control reaches the end of a function without an explicit return value."
+  },
+  "Which notation creates a one-item tuple?": {
+    "answer": "(\"x\",)",
+    "explanation": "The trailing comma creates the tuple; parentheses alone around one value do not."
+  },
+  "If a function appends to a passed list, what happens?": {
+    "answer": "The caller sees the mutation",
+    "explanation": "Both caller and function refer to the same mutable list, so append changes the object visible to both."
+  },
+  "In an if/elif/else chain, which suite executes?": {
+    "answer": "The first matching suite",
+    "explanation": "The conditions are checked in order. Once one succeeds, Python skips the remaining branches."
+  },
+  "What is the initial value of a sum accumulator?": {
+    "answer": "0",
+    "explanation": "Zero is the additive identity: adding the first item to zero starts the sum correctly."
+  },
+  "How many iterations does a 2-row, 3-column nested loop execute in its inner body?": {
+    "answer": "6",
+    "explanation": "Each of the two outer iterations runs three inner iterations, giving 2 × 3 = 6."
+  },
+  "What does break do?": {
+    "answer": "Exits the nearest loop",
+    "explanation": "break terminates only the innermost enclosing loop, not every surrounding loop."
+  },
+  "What does [[0]*2]*3 share?": {
+    "answer": "The same row list",
+    "explanation": "List repetition repeats references to the same inner list, so mutating one row affects all three."
+  },
+  "A black-box test is based on what?": {
+    "answer": "The specified behavior",
+    "explanation": "Black-box tests use inputs and expected observable behavior without depending on implementation details."
+  },
+  "What does a breakpoint do?": {
+    "answer": "Pauses execution before a chosen statement",
+    "explanation": "A breakpoint pauses execution at a selected line so you can inspect variables and program state."
+  },
+  "What does step into do?": {
+    "answer": "Enters a called function when applicable",
+    "explanation": "Step into follows execution into a called function; step over runs the call without entering it."
+  },
+  "Which test is most useful for a condition score >= 80?": {
+    "answer": "79, 80, 81",
+    "explanation": "These scores exercise just below, exactly at, and just above the threshold, distinguishing >= from >."
+  },
+  "What does \"  ab  \".strip() return?": {
+    "answer": "ab",
+    "explanation": "strip removes leading and trailing whitespace, not characters in the middle of the string."
+  },
+  "When a filter keeps only matching records, what does it return?": {
+    "answer": "A subset of the input items",
+    "explanation": "Filtering retains existing items that satisfy a condition; it does not transform every item."
+  },
+  "Which parsing method splits off the first command before the rest of the line?": {
+    "answer": "partition(\" \")",
+    "explanation": "partition splits at the first delimiter and returns before, separator, and after, preserving later spaces."
+  },
+  "Why use a stub when building a command shell?": {
+    "answer": "Test the interface before implementing full behavior",
+    "explanation": "A stub provides provisional behavior so callers and interaction flow can be tested before the implementation is complete."
+  },
+  "Which open mode truncates an existing file?": {
+    "answer": "w",
+    "explanation": "Opening with w clears existing contents immediately; use a to append or r to read."
+  },
+  "What does file.readline() read?": {
+    "answer": "One line from the current position",
+    "explanation": "readline advances the current file position by one line and normally includes a trailing newline if present."
+  },
+  "Why use with open(...) as file?": {
+    "answer": "The file closes on leaving the block",
+    "explanation": "The context manager closes the file when execution leaves the with block, including ordinary exceptions."
+  },
+  "Which is a valid dictionary key?": {
+    "answer": "A tuple of integers",
+    "explanation": "Dictionary keys must be hashable. An integer tuple is hashable because its components are hashable."
+  },
+  "What does {\"x\": 3}.get(\"y\", 0) return?": {
+    "answer": "0",
+    "explanation": "get returns its provided default if a key is absent, without inserting it into the dictionary."
+  },
+  "Which dictionary method yields key-value pairs?": {
+    "answer": "items()",
+    "explanation": "items exposes pairs of the form (key, value), allowing both to be unpacked during iteration."
+  },
+  "What does map do?": {
+    "answer": "Applies a function to each supplied item",
+    "explanation": "map lazily applies the supplied function to each item as the resulting iterator is consumed."
+  },
+  "Why avoid unpickling untrusted data?": {
+    "answer": "It can execute arbitrary code",
+    "explanation": "Pickle deserialization can invoke code during reconstruction, so data from untrusted sources is unsafe to load."
+  },
+  "An assignment inside a function normally creates what?": {
+    "answer": "A local binding",
+    "explanation": "Without a global or nonlocal declaration, assignment binds a name in the function's local scope."
+  },
+  "What is self in an instance method?": {
+    "answer": "The receiver instance",
+    "explanation": "When an instance method is called through an instance, Python supplies that instance as self."
+  },
+  "Which method initializes an instance?": {
+    "answer": "__init__",
+    "explanation": "__init__ initializes an already-created instance by setting its starting state."
+  },
+  "What does super() help access?": {
+    "answer": "An implementation along the inheritance hierarchy",
+    "explanation": "super delegates according to the method resolution order rather than hard-coding a parent class."
+  },
+  "Which method is used for == on custom instances?": {
+    "answer": "__eq__",
+    "explanation": "Python dispatches equality comparisons through __eq__, permitting classes to define value equality."
+  },
+  "What happens when an exception matches an except handler?": {
+    "answer": "The handler runs",
+    "explanation": "The matching except suite handles the exception and can allow execution to continue after the try statement."
+  },
+  "Which re operation requires the entire string to match?": {
+    "answer": "fullmatch",
+    "explanation": "fullmatch requires the pattern to cover the complete string; search can find a substring."
+  },
+  "What prevents an ordinary recursive function from calling itself forever?": {
+    "answer": "A reachable base case",
+    "explanation": "A base case stops recursion without another recursive call, and recursive steps must eventually reach it."
+  },
+  "What does pathlib.Path / \"name.txt\" do?": {
+    "answer": "Builds a child path",
+    "explanation": "The slash operator on Path combines path components without manually constructing separators."
+  },
+  "What does Path.exists() check?": {
+    "answer": "Whether a filesystem entry exists",
+    "explanation": "exists checks whether the target exists; is_file and is_dir answer more specific questions."
+  },
+  "Where is a relative path resolved from by default?": {
+    "answer": "The current working directory",
+    "explanation": "Relative paths are interpreted against the process's current working directory, not necessarily the script directory."
+  },
+  "Which mode opens a text file for reading?": {
+    "answer": "r",
+    "explanation": "r opens an existing text file for reading without truncating it."
+  },
+  "What does with open guarantee on ordinary exit?": {
+    "answer": "The file is closed",
+    "explanation": "A file's context manager calls its cleanup when the block exits; explicit close is unnecessary in normal use."
+  },
+  "What does a type annotation normally do?": {
+    "answer": "Communicates expected types without runtime enforcement",
+    "explanation": "Annotations document intent and support type checkers; ordinary Python does not automatically enforce them."
+  },
+  "Which exception signals an absent file?": {
+    "answer": "FileNotFoundError",
+    "explanation": "Opening a nonexistent file for reading raises FileNotFoundError, a specific subclass of OSError."
+  },
+  "Why catch except ValueError instead of a bare except when parsing an integer?": {
+    "answer": "Handle only the expected conversion error",
+    "explanation": "Catching ValueError handles invalid integer text without concealing unrelated programming errors."
+  },
+  "What does import some_module bind?": {
+    "answer": "A module namespace",
+    "explanation": "import binds the module object; its attributes can then be accessed through that namespace."
+  },
+  "What condition distinguishes an imported module from the main script?": {
+    "answer": "__name__ == \"__main__\"",
+    "explanation": "For the entry-point script, __name__ is \"__main__\"; an imported module normally has its module name."
+  },
+  "Why use unittest.TestCase?": {
+    "answer": "Organize repeatable assertions about behavior",
+    "explanation": "TestCase groups assertions into independent tests that a test runner can discover and execute repeatedly."
+  },
+  "What does assertEqual(a, b) test?": {
+    "answer": "Equality of a and b",
+    "explanation": "assertEqual checks value equality rather than object identity and reports a failure when values differ."
+  },
+  "What is a recursive base case?": {
+    "answer": "The case needing no further recursive calls",
+    "explanation": "A base case returns or otherwise completes directly, ending the chain of recursive calls."
+  },
+  "What makes a recursive function terminate?": {
+    "answer": "Progress toward a reachable base case",
+    "explanation": "Each recursive step needs to reduce the remaining problem so a terminating case is reached."
+  },
+  "What does a function's unit test check?": {
+    "answer": "A small unit's expected behavior",
+    "explanation": "A unit test checks one small component against its contract without requiring the entire application to run."
+  },
+  "What is a benefit of keeping import-time logic minimal?": {
+    "answer": "Importing definitions needn't trigger app startup",
+    "explanation": "Putting startup code behind a main guard allows tests and other modules to import definitions safely."
+  },
+  "What does TCP provide to applications?": {
+    "answer": "A reliable ordered byte stream",
+    "explanation": "TCP delivers bytes reliably and in sequence, but does not preserve application message boundaries."
+  },
+  "What does socket.recv(n) return?": {
+    "answer": "Up to n bytes, potentially fewer",
+    "explanation": "A receive call may return part of a message or fewer bytes than requested; the application must handle framing."
+  },
+  "Why encode a text message before sending?": {
+    "answer": "Sockets transmit bytes",
+    "explanation": "The socket interface accepts bytes, so strings must be encoded consistently with the receiver."
+  },
+  "Why use an application protocol over TCP?": {
+    "answer": "Agree on framing and meaning of messages",
+    "explanation": "A protocol defines how messages are delimited, interpreted and answered on top of the byte stream."
+  },
+  "What does an empty bytes result from recv indicate on a blocking connected TCP socket?": {
+    "answer": "Peer has closed its sending side",
+    "explanation": "On a blocking connected TCP socket, a zero-length read means end of stream from the peer, not merely a temporary absence of data."
+  },
+  "Which structure holds unique elements?": {
+    "answer": "set",
+    "explanation": "A set keeps unique hashable elements and provides efficient membership testing."
+  },
+  "What does namedtuple provide?": {
+    "answer": "Tuple fields accessible by name",
+    "explanation": "namedtuple supports tuple indexing and unpacking while giving each field an attribute name."
+  },
+  "Which dictionary operation can provide a default for missing keys without inserting them?": {
+    "answer": "get",
+    "explanation": "get(key, default) returns a default for an absent key without modifying the dictionary."
+  },
+  "What does self refer to?": {
+    "answer": "The receiver instance",
+    "explanation": "self is the instance on which the method was invoked; accessing self.field reads that object's state."
+  },
+  "Where should per-instance mutable state normally be initialized?": {
+    "answer": "__init__",
+    "explanation": "Creating a mutable value in __init__ gives each instance its own value instead of a shared class attribute."
+  },
+  "What is an interface?": {
+    "answer": "The supported operations and their expected behavior",
+    "explanation": "An interface is the contract callers rely on: operations, inputs, outputs and expected behavior."
+  },
+  "What is duck typing?": {
+    "answer": "Using an object's supported behavior rather than requiring an exact type",
+    "explanation": "Duck typing relies on what operations an object supports rather than insisting on a particular concrete class."
+  },
+  "Which function checks the class or subclass relationship of an object?": {
+    "answer": "isinstance",
+    "explanation": "isinstance recognizes both instances of a class and instances of subclasses."
+  },
+  "What does a method normally access to read instance state?": {
+    "answer": "self",
+    "explanation": "self links a method invocation to the specific object's attributes."
+  },
+  "Why hide internal storage behind methods?": {
+    "answer": "Implementations can change while callers use the same contract",
+    "explanation": "Encapsulation lets implementation details change without requiring changes to all callers."
+  },
+  "What happens when a required method is absent?": {
+    "answer": "An attribute lookup may raise AttributeError",
+    "explanation": "Python resolves methods through attribute lookup; if the requested method does not exist, lookup can fail."
+  },
+  "What does an HTTP GET request normally retrieve?": {
+    "answer": "A representation of a resource",
+    "explanation": "GET asks for a representation of the target resource and is intended to be safe rather than change server state."
+  },
+  "What does a typical 404 status mean?": {
+    "answer": "Resource not found",
+    "explanation": "404 means the server could not find the requested resource, not that the client's internet connection is down."
+  },
+  "Which class of HTTP status usually indicates server-side failures?": {
+    "answer": "5xx",
+    "explanation": "5xx responses indicate that the server failed to fulfill an apparently valid request."
+  },
+  "What does URL query encoding help do?": {
+    "answer": "Represent parameters safely in a URL",
+    "explanation": "Encoding query parameters avoids treating spaces, ampersands or other data characters as URL syntax."
+  },
+  "What does json.loads parse?": {
+    "answer": "JSON text into Python values",
+    "explanation": "loads decodes a JSON string into corresponding Python objects; dumps performs the inverse."
+  },
+  "Which JSON value becomes Python None?": {
+    "answer": "null",
+    "explanation": "JSON null represents an absent value and is decoded as Python None."
+  },
+  "Why set a request timeout?": {
+    "answer": "Avoid waiting indefinitely for a response",
+    "explanation": "A timeout places a bound on how long an unresponsive network operation may block."
+  },
+  "What should a program check before assuming response data has an expected shape?": {
+    "answer": "Status and response structure",
+    "explanation": "Even valid JSON can have the wrong shape; check the response status and required fields before using them."
+  },
+  "How do you access row r, column c of a grid?": {
+    "answer": "grid[r][c]",
+    "explanation": "Index the outer list to obtain the row, then index that row to obtain the column."
+  },
+  "How do you avoid sharing one mutable row across a grid?": {
+    "answer": "Build each row separately",
+    "explanation": "Construct a fresh inner list for every row so one row mutation does not change all rows."
+  },
+  "What does a negative Python list index do?": {
+    "answer": "Counts from the end",
+    "explanation": "Index -1 is the final element, -2 the preceding one, and so on."
+  },
+  "Which bounds condition is correct for grid[r][c]?": {
+    "answer": "0 <= r < len(grid) and 0 <= c < len(grid[r])",
+    "explanation": "Check the row first and use that row's actual length for the column, including uneven grids."
+  },
+  "In red-green-refactor, what happens first?": {
+    "answer": "Write a failing test",
+    "explanation": "TDD begins with a test that fails because the desired behavior has not yet been implemented."
+  },
+  "What is refactoring intended to preserve?": {
+    "answer": "Observable behavior",
+    "explanation": "Refactoring improves internal structure while keeping behavior visible to callers unchanged."
+  },
+  "What is a useful board edge test?": {
+    "answer": "A corner cell with fewer neighbors",
+    "explanation": "Corners have fewer valid neighboring positions, exposing incorrect boundary checks."
+  },
+  "What does an empty grid require checking before grid[0]?": {
+    "answer": "Whether it has at least one row",
+    "explanation": "An empty grid has no first row, so indexing grid[0] immediately would raise IndexError."
+  },
+  "Why use a virtual environment?": {
+    "answer": "Isolate project dependencies",
+    "explanation": "A virtual environment keeps installed packages and versions separate from other projects and system Python."
+  },
+  "Which command installs a package into the current interpreter environment?": {
+    "answer": "python -m pip install PACKAGE",
+    "explanation": "python -m pip runs pip using the specified Python interpreter, reducing interpreter mismatch problems."
+  },
+  "What is the role of the Pygame event queue?": {
+    "answer": "Provide input and window events",
+    "explanation": "The event queue holds keyboard, mouse, window and other events for the application to process."
+  },
+  "What event often indicates the window close request?": {
+    "answer": "pygame.QUIT",
+    "explanation": "pygame.QUIT is the window-close event; handling it lets the application stop its loop and clean up."
+  },
+  "What does pygame.display.flip() do?": {
+    "answer": "Updates the display with rendered changes",
+    "explanation": "flip presents the rendered display surface to the window so drawing changes become visible."
+  },
+  "What does Clock.tick(fps) help regulate?": {
+    "answer": "Frame rate",
+    "explanation": "tick helps cap update frequency and can report elapsed time for time-based movement."
+  },
+  "Where is origin in ordinary Pygame screen coordinates?": {
+    "answer": "Top-left",
+    "explanation": "Pygame screen coordinates start at the top-left, with x increasing right and y increasing down."
+  },
+  "Why separate game logic from drawing?": {
+    "answer": "Test state changes independently of rendering",
+    "explanation": "Separating updates from rendering allows tests to check game rules without creating a graphical window."
+  },
+  "What does root.mainloop() do?": {
+    "answer": "Processes GUI events until the window closes",
+    "explanation": "mainloop waits for and dispatches GUI events, including callbacks and redraws, until the application exits."
+  },
+  "What is a widget?": {
+    "answer": "A GUI element such as a button or label",
+    "explanation": "Widgets are interface components such as buttons, labels, entries and frames."
+  },
+  "What should command=handler supply to a button?": {
+    "answer": "A callable to invoke later",
+    "explanation": "Pass the function itself rather than calling it immediately with parentheses; Tkinter invokes it on the event."
+  },
+  "Which layout manager places widgets in rows and columns?": {
+    "answer": "grid",
+    "explanation": "grid arranges widgets by row and column, while pack and place use different layout strategies."
+  },
+  "Why avoid a long blocking operation in a GUI callback?": {
+    "answer": "It prevents the event loop from handling other events",
+    "explanation": "A blocking callback holds up the event loop, preventing redraws and interaction until it returns."
+  },
+  "What does StringVar offer?": {
+    "answer": "A Tkinter variable that can synchronize text with widgets",
+    "explanation": "StringVar can be linked to widgets via textvariable so changes stay synchronized."
+  },
+  "What is bind used for?": {
+    "answer": "Connect an event pattern to a callback",
+    "explanation": "bind registers a callback for a specific event pattern such as a key press or mouse click."
+  },
+  "Why keep validation outside widget-specific logic?": {
+    "answer": "It can be tested without opening the GUI",
+    "explanation": "Plain validation functions are independent of Tkinter and can be tested with ordinary unit tests."
+  },
+  "What is a namespace?": {
+    "answer": "A mapping of names to objects",
+    "explanation": "A namespace associates identifiers with objects; different namespaces can bind the same name differently."
+  },
+  "Which scope does LEGB search first inside an ordinary function?": {
+    "answer": "Local",
+    "explanation": "LEGB searches Local, Enclosing, Global and Builtins in that order."
+  },
+  "What does nonlocal allow?": {
+    "answer": "Rebinding a name in an enclosing function scope",
+    "explanation": "nonlocal permits rebinding a name already defined in an enclosing function, rather than making a new local."
+  },
+  "If a function assigns x and reads x before that assignment, what happens without global/nonlocal?": {
+    "answer": "UnboundLocalError",
+    "explanation": "Assignment marks x as local throughout the function; reading that local before it receives a value raises UnboundLocalError."
+  },
+  "What does import math as m bind?": {
+    "answer": "The module object to m",
+    "explanation": "The as clause changes the name bound in the importing namespace, not the module's actual name."
+  },
+  "Where are loaded modules cached?": {
+    "answer": "sys.modules",
+    "explanation": "sys.modules caches loaded modules so ordinary subsequent imports can reuse them."
+  },
+  "What is __name__ for a script executed directly?": {
+    "answer": "__main__",
+    "explanation": "The directly executed script runs with the special module name __main__, which supports a main guard."
+  },
+  "If you import an integer attribute directly and the source module rebinds it, what happens to your imported binding?": {
+    "answer": "It retains the original integer",
+    "explanation": "A direct import binds the current object locally. Rebinding the source module's attribute later does not update that binding."
+  },
+  "Where is an ordinary per-instance attribute commonly stored?": {
+    "answer": "The instance dictionary",
+    "explanation": "Ordinary instance attributes are commonly stored in the instance's __dict__, unless a design such as slots changes storage."
+  },
+  "What implicit argument does classmethod receive?": {
+    "answer": "The class",
+    "explanation": "A classmethod is bound to the class and automatically receives it as its first argument, conventionally cls."
+  },
+  "What does *args collect?": {
+    "answer": "Extra positional arguments as a tuple",
+    "explanation": "*args gathers additional positional arguments in order into a tuple."
+  },
+  "What does **kwargs collect?": {
+    "answer": "Extra keyword arguments as a dictionary",
+    "explanation": "**kwargs gathers additional named arguments into a dictionary keyed by parameter name."
+  },
+  "When is a default argument expression evaluated?": {
+    "answer": "When def executes",
+    "explanation": "Defaults are evaluated when the definition runs, explaining why a mutable default can be shared between calls."
+  },
+  "What does a slash in a parameter signature indicate?": {
+    "answer": "Parameters before it are positional-only",
+    "explanation": "The slash separates positional-only parameters from parameters that may be supplied by keyword."
+  },
+  "What value is assigned after as in a with statement?": {
+    "answer": "The return value of __enter__",
+    "explanation": "The with statement binds the result of __enter__ to the target after as."
+  },
+  "What does a truthy __exit__ return do when an exception occurs?": {
+    "answer": "Suppresses the exception",
+    "explanation": "If __exit__ returns a truthy value for an active exception, the context manager suppresses that exception."
+  },
+  "What is the tight growth of 4n² + 9n + 1?": {
+    "answer": "Θ(n²)",
+    "explanation": "The highest-order term dominates as n grows, so this polynomial has tight quadratic growth."
+  },
+  "Which case represents asymptotic worst-case linear search?": {
+    "answer": "Target absent from an n-item list",
+    "explanation": "If the target is absent, linear search must inspect all n items before concluding it is missing."
+  },
+  "What is the worst-case time of binary search on a sorted list?": {
+    "answer": "O(log n)",
+    "explanation": "Binary search halves the remaining candidate range at each step, requiring logarithmically many comparisons."
+  },
+  "What prerequisite does ordinary binary search require?": {
+    "answer": "Items ordered consistently with comparison",
+    "explanation": "Without a consistent sorted order, comparing with the midpoint cannot justify discarding half the items."
+  },
+  "What is the amortized cost of list append?": {
+    "answer": "O(1)",
+    "explanation": "Occasional resizing costs more, but averaged over many appends the cost per append is constant."
+  },
+  "How many pairs are visited by for i in range(n): for j in range(i)?": {
+    "answer": "n(n-1)/2",
+    "explanation": "The inner loop runs i times for each i, summing 0 + 1 + ... + (n−1)."
+  },
+  "What does getsizeof(list) generally measure?": {
+    "answer": "Shallow size of the list object",
+    "explanation": "getsizeof reports the object's own shallow storage, not the total recursively retained size of all referenced elements."
+  },
+  "Why can sorting then binary searching be worse for a single lookup?": {
+    "answer": "Sorting can cost more than one linear scan",
+    "explanation": "One linear scan is O(n), whereas comparison sorting first may take O(n log n) before the lookup."
+  },
+  "What identifies a row uniquely?": {
+    "answer": "Primary key",
+    "explanation": "A primary key uniquely identifies a record and cannot be duplicated across rows."
+  },
+  "What models a many-to-many relationship?": {
+    "answer": "A junction table with foreign keys",
+    "explanation": "A junction table records one association per row, using foreign keys to refer to each related entity."
+  },
+  "Which SQL condition finds missing values?": {
+    "answer": "IS NULL",
+    "explanation": "SQL NULL represents missing or unknown values and requires IS NULL rather than = NULL."
+  },
+  "What does DELETE FROM item without WHERE do?": {
+    "answer": "Deletes every row in item",
+    "explanation": "Without a WHERE filter, every row qualifies for deletion; the table definition itself remains."
+  },
+  "Which join includes unmatched rows from the left table?": {
+    "answer": "LEFT JOIN",
+    "explanation": "A LEFT JOIN retains unmatched rows from the left and fills missing right-side columns with NULL."
+  },
+  "Why use ? placeholders in sqlite3?": {
+    "answer": "Bind values safely rather than concatenate SQL",
+    "explanation": "Parameter binding separates SQL structure from data values and avoids accidental SQL injection via those values."
+  },
+  "What does a connection context manager do on ordinary successful transaction exit?": {
+    "answer": "Commits pending changes",
+    "explanation": "On normal successful exit, the SQLite connection context manager commits pending transactions; on exception it rolls back."
+  },
+  "What does COUNT(column) exclude?": {
+    "answer": "NULL values",
+    "explanation": "COUNT(column) counts non-NULL column values; COUNT(*) counts rows."
+  },
+  "What is [x*2 for x in [1,2,3] if x > 1]?": {
+    "answer": "[4, 6]",
+    "explanation": "The condition excludes 1, then the expression doubles the remaining 2 and 3 in order."
+  },
+  "Which comprehension produces a dictionary?": {
+    "answer": "{x: x*x for x in range(3)}",
+    "explanation": "A key-value expression separated by a colon inside braces builds a dictionary comprehension."
+  },
+  "Which object can be a set element?": {
+    "answer": "A tuple of integers",
+    "explanation": "Set elements must be hashable; a tuple of integers satisfies this requirement."
+  },
+  "What does iter(iterable) return?": {
+    "answer": "An iterator",
+    "explanation": "iter obtains an iterator that maintains traversal state and supplies values on demand."
+  },
+  "Which method yields the next element?": {
+    "answer": "__next__",
+    "explanation": "__next__ advances the iterator and returns one element; the built-in next invokes it."
+  },
+  "Which exception signals iterator exhaustion?": {
+    "answer": "StopIteration",
+    "explanation": "StopIteration marks the end of iteration and tells a for loop to stop."
+  },
+  "What should iter(iterator) return for a conventional iterator?": {
+    "answer": "The same iterator",
+    "explanation": "An iterator already represents a traversal, so its __iter__ returns itself rather than resetting."
+  },
+  "What happens to the iteration variable of a Python 3 comprehension?": {
+    "answer": "It does not leak into the surrounding scope",
+    "explanation": "Python 3 comprehensions use a separate scope for their iteration variable."
+  },
+  "When does a generator function's body first run?": {
+    "answer": "When the generator is resumed",
+    "explanation": "Calling a generator function constructs a generator object. Execution starts when next or another consumer resumes it."
+  },
+  "What does yield do?": {
+    "answer": "Produces one value and suspends execution",
+    "explanation": "yield sends a value to the caller and saves local state and execution position for the next resume."
+  },
+  "What happens after an exhausted generator is iterated again?": {
+    "answer": "It yields no values",
+    "explanation": "A generator is a one-shot iterator; after exhaustion it remains exhausted unless a fresh generator is created."
+  },
+  "Which syntax creates a generator expression?": {
+    "answer": "(x*x for x in values)",
+    "explanation": "Parentheses around a comprehension-style expression produce a lazy generator rather than building a list."
+  },
+  "What does yield from values do?": {
+    "answer": "Delegates to iteration over values",
+    "explanation": "yield from forwards the values of another iterable without writing an explicit yield loop."
+  },
+  "Which tool can consume just the first five values of an infinite iterator?": {
+    "answer": "itertools.islice",
+    "explanation": "islice can stop after five values without evaluating the rest of an infinite iterator."
+  },
+  "When does ordinary zip stop?": {
+    "answer": "At the shortest input",
+    "explanation": "Ordinary zip ends as soon as any input iterator is exhausted, rather than padding missing values."
+  },
+  "How does takewhile differ from filter?": {
+    "answer": "It stops at the first false predicate",
+    "explanation": "takewhile stops permanently at the first false result; filter may continue and select later matching items."
+  },
+  "Which method implements len(x)?": {
+    "answer": "__len__",
+    "explanation": "len invokes __len__ to obtain a nonnegative integer length from a custom object."
+  },
+  "What type must __bool__ return?": {
+    "answer": "bool",
+    "explanation": "__bool__ must return an actual Boolean; returning another truthy object raises TypeError."
+  },
+  "What object is passed to __getitem__ for x[1:4]?": {
+    "answer": "slice",
+    "explanation": "Slice syntax constructs a slice object containing start, stop and step, which __getitem__ receives."
+  },
+  "What does NotImplemented signal in an operator method?": {
+    "answer": "Allow Python to try compatible alternative dispatch",
+    "explanation": "NotImplemented is a special signal that allows reflected or other compatible operator handling to be tried."
+  },
+  "What must hold if two hashable objects compare equal?": {
+    "answer": "Their hashes are equal",
+    "explanation": "Equal hashable objects must have equal hashes so sets and dictionaries can locate them consistently."
+  },
+  "What does super() follow in multiple inheritance?": {
+    "answer": "The method resolution order",
+    "explanation": "super searches the next class in the method resolution order, which is important for cooperative multiple inheritance."
+  },
+  "Which expression tests identity?": {
+    "answer": "a is b",
+    "explanation": "is compares whether both references designate the identical object; == compares equality."
+  },
+  "What method implements membership if provided?": {
+    "answer": "__contains__",
+    "explanation": "Python uses __contains__ for membership when implemented, otherwise falls back to iteration or sequence access."
+  },
+  "What is the base case?": {
+    "answer": "A case whose answer is computed without another recursive call",
+    "explanation": "A base case computes the answer directly, preventing another recursive descent."
+  },
+  "What happens to the caller during a recursive call?": {
+    "answer": "Its frame remains suspended until the result returns",
+    "explanation": "The caller retains its local variables and return location on the stack while waiting for the recursive result."
+  },
+  "Does Python generally eliminate tail-recursive stack frames?": {
+    "answer": "No",
+    "explanation": "Python does not normally optimize tail calls away, so deeply recursive tail calls can hit the recursion limit."
+  },
+  "What causes the naive Fibonacci recursion's exponential call growth?": {
+    "answer": "Repeated overlapping subproblems",
+    "explanation": "Naive Fibonacci repeatedly computes the same smaller Fibonacci numbers along different branches."
+  },
+  "What does memoization store?": {
+    "answer": "Results keyed by relevant arguments",
+    "explanation": "Memoization associates a subproblem's inputs with its computed result to reuse it on later calls."
+  },
+  "What property is important for lru_cache arguments?": {
+    "answer": "Hashability",
+    "explanation": "lru_cache stores argument-based keys in a mapping, so those arguments need to be hashable."
+  },
+  "What is stack depth for a binary recursion of height h?": {
+    "answer": "O(h)",
+    "explanation": "The maximum number of active calls follows one root-to-leaf path, proportional to height rather than total nodes."
+  },
+  "What is the typical benefit of caching overlapping pure subproblems?": {
+    "answer": "Trades memory for reduced repeated computation",
+    "explanation": "Caching avoids recalculating previously solved subproblems at the cost of remembering their results."
+  },
+  "What is a higher-order function?": {
+    "answer": "A function that accepts or returns a function",
+    "explanation": "Functions are objects in Python, so they can be passed as arguments or returned from other functions."
+  },
+  "What is a lambda body?": {
+    "answer": "One expression",
+    "explanation": "lambda creates a function from one expression whose value becomes its implicit return value."
+  },
+  "What does a closure capture?": {
+    "answer": "Bindings from an enclosing scope",
+    "explanation": "A closure retains access to enclosing bindings even after the enclosing function has finished."
+  },
+  "What does map(f, xs) do?": {
+    "answer": "Produces f(x) for each x",
+    "explanation": "map applies f to each successive input and returns an iterator of transformed results."
+  },
+  "What does filter(predicate, xs) retain?": {
+    "answer": "Items for which the predicate is truthy",
+    "explanation": "filter retains original items whose predicate returns a truthy value; it does not transform those items."
+  },
+  "What does partial(func, x) produce?": {
+    "answer": "A callable with an argument pre-filled",
+    "explanation": "partial returns a callable with some positional or keyword arguments already supplied."
+  },
+  "What does reduce(f, xs, initial) do?": {
+    "answer": "Combines a running result with each item",
+    "explanation": "reduce repeatedly calls f with the accumulated value and the next input, beginning with initial."
+  },
+  "What is a pure function?": {
+    "answer": "One whose result depends on inputs without externally visible effects",
+    "explanation": "A pure function produces its result from inputs and does not mutate externally observable state or perform visible effects."
+  },
+  "When is a decorator applied to a function?": {
+    "answer": "When the def statement executes",
+    "explanation": "The decorator runs when the function definition executes, not each time the original function is called."
+  },
+  "What is @d above def f equivalent to after definition?": {
+    "answer": "f = d(f)",
+    "explanation": "Decorator syntax passes the defined function to d and rebinds f to the returned object."
+  },
+  "In @outer then @inner above f, which decorator is applied first?": {
+    "answer": "inner",
+    "explanation": "The decorator closest to the definition is applied first: outer(inner(f))."
+  },
+  "What is the purpose of functools.wraps?": {
+    "answer": "Preserve metadata of the wrapped function",
+    "explanation": "wraps copies useful metadata such as __name__ and __doc__ and sets __wrapped__ for inspection."
+  },
+  "What must a wrapper do to preserve a return value?": {
+    "answer": "Return the original function's result",
+    "explanation": "A wrapper needs to return the result it obtains from the wrapped function; otherwise it implicitly returns None."
+  },
+  "What makes an instance callable?": {
+    "answer": "__call__",
+    "explanation": "Defining __call__ lets an instance be invoked with function-call syntax."
+  },
+  "What does a parameterized decorator factory return?": {
+    "answer": "A decorator configured with those arguments",
+    "explanation": "Calling the factory first produces a configured decorator that will next receive the function being defined."
+  },
+  "Which method enables a callable object stored in a class to customize attribute binding?": {
+    "answer": "__get__",
+    "explanation": "A descriptor's __get__ controls what is returned when the object is accessed as a class or instance attribute."
+  },
+  "What is a property used for?": {
+    "answer": "Expose attribute-style access with computed values or validation",
+    "explanation": "A property allows callers to use normal attribute syntax while the class implements computation or validation behind it."
+  },
+  "Why assign self._value inside a value setter?": {
+    "answer": "Avoid recursively invoking the same setter",
+    "explanation": "Assigning self.value inside the value setter would invoke that setter again; a separate backing field avoids recursion."
+  },
+  "What does an underscore prefix usually convey?": {
+    "answer": "Non-public implementation convention",
+    "explanation": "A leading underscore communicates an internal implementation convention, not enforced access control."
+  },
+  "What does dataclass field(default_factory=list) ensure?": {
+    "answer": "A fresh list per instance",
+    "explanation": "default_factory calls list for each new instance so mutable defaults are not accidentally shared."
+  },
+  "What does frozen=True guarantee for ordinary dataclass assignment?": {
+    "answer": "Ordinary field rebinding is blocked",
+    "explanation": "A frozen dataclass blocks normal attribute reassignment, but does not automatically make contained mutable objects immutable."
+  },
+  "Where can a dataclass validate initialized fields?": {
+    "answer": "__post_init__",
+    "explanation": "The generated dataclass initializer invokes __post_init__, where additional validation can check initialized fields."
+  },
+  "What prevents instantiating a class with unimplemented required operations?": {
+    "answer": "ABC with abstractmethod",
+    "explanation": "An abstract base class with abstract methods prevents normal instantiation while required abstract methods remain unimplemented."
+  },
+  "What does a Protocol primarily describe?": {
+    "answer": "Expected structural behavior for type checking",
+    "explanation": "Protocols describe required attributes and methods structurally for static type checking, without requiring explicit inheritance."
+  }
+}

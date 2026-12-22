@@ -1,4 +1,4 @@
-"""Send untrusted submissions to a dedicated, configured Judge0 worker service.
+"""Send untrusted submissions to a dedicated, configured worker service.
 
 Student code is NEVER executed by the Django process.
 """
@@ -61,7 +61,30 @@ def build_program(source, tests):
     return f"STUDENT_CODE = {source!r}\nTEST_CODE = {tests!r}\n" + HARNESS
 
 
+def grade_docker(source, tests, base):
+    token = os.environ.get("LMS_GRADER_TOKEN", "")
+    if len(token) < 32:
+        raise GraderUnavailable("Docker grader authentication is not configured.")
+    request = urllib.request.Request(
+        base + "/grade",
+        data=json.dumps({"program": build_program(source, tests)}).encode("utf-8"),
+        headers={"Content-Type": "application/json", "Authorization": "Bearer " + token},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=25) as response:
+            passed = json.loads(response.read(4096))["passed"]
+        if type(passed) is not bool:
+            raise ValueError("Invalid grading response")
+        return passed
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        raise GraderUnavailable("Docker grading service unavailable. Try again later.") from exc
+
+
 def grade_source(source, tests):
+    docker_url = os.environ.get("LMS_DOCKER_GRADER_URL", "").rstrip("/")
+    if docker_url:
+        return grade_docker(source, tests, docker_url)
     base = os.environ.get("JUDGE0_URL", "").rstrip("/")
     if not base:
         raise GraderUnavailable("Code grading is not configured.")

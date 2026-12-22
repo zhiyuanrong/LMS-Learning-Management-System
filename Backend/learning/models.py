@@ -145,8 +145,21 @@ class QuizCompletion(models.Model):
     quiz = models.ForeignKey(Quiz, on_delete=models.CASCADE, related_name="completions")
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     completed_at = models.DateTimeField(auto_now_add=True)
+    # Nullable for completions recorded before grading scores were persisted.
+    score_correct = models.PositiveIntegerField(null=True, blank=True)
+    score_total = models.PositiveIntegerField(null=True, blank=True)
+    graded_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         constraints = [
             models.UniqueConstraint(fields=["quiz", "user"], name="one_completion_per_user_quiz"),
+            models.CheckConstraint(
+                condition=(
+                    models.Q(score_correct__isnull=True, score_total__isnull=True, graded_at__isnull=True)
+                    | models.Q(score_correct__isnull=False, score_total__isnull=False,
+                               graded_at__isnull=False, score_total__gt=0,
+                               score_correct__lte=models.F("score_total"))
+                ),
+                name="valid_latest_quiz_score",
+            ),
         ]

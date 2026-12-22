@@ -8,10 +8,11 @@ from django.http import JsonResponse
 from django.utils import timezone
 from django.shortcuts import get_object_or_404
 from django.views.decorators.cache import never_cache
-from django.views.decorators.http import require_GET, require_http_methods
+from django.views.decorators.http import require_GET, require_POST, require_http_methods
 
 from .code_grader import MAX_CODE_LENGTH, GraderUnavailable, grade_source
 from .quiz_starters import starter_for
+from .quiz_explanations import explanation_for
 from .models import Lesson, LessonProgress, Quiz, QuizCompletion, StudyDay
 
 
@@ -37,6 +38,22 @@ def lesson_status(request, lesson_id):
         "quiz_finished": quiz_finished,
         "percent": percent,
     })
+
+
+def record_study_day(user):
+    return StudyDay.objects.get_or_create(user=user, study_date=timezone.localdate())
+
+
+@never_cache
+@require_POST
+def record_lesson_reading(request, lesson_id):
+    if not request.user.is_authenticated:
+        return JsonResponse({"error": "Sign in to record reading activity."}, status=401)
+    lesson = get_object_or_404(Lesson, pk=lesson_id)
+    if not lesson.sections.exists():
+        return JsonResponse({"error": "This lesson has no reading content."}, status=400)
+    _, created = record_study_day(request.user)
+    return JsonResponse({"recorded": True, "new_study_day": created})
 
 
 @never_cache
@@ -144,10 +161,42 @@ def lesson_quiz(request, quiz_id):
     ordered_ids = {q.pk: i for i, q in enumerate(questions)}
     coding_results.sort(key=lambda result: ordered_ids[result["id"]])
     coding_correct = sum(item["passed"] for item in coding_results)
+    coding_by_id = {item["id"]: item for item in coding_results}
+    question_results = []
+    for question in questions:
+        answer = answers.get(str(question.pk))
+        if question.kind == "coding":
+            item = coding_by_id[question.pk]
+            status = "unanswered" if item["skipped"] else "correct" if item["passed"] else "incorrect"
+            question_results.append({
+                "id": question.pk, "status": status,
+                "submitted_code": None if item["skipped"] else answer,
+            })
+        else:
+            choices = list(question.choices.all())
+            correct_choices = [choice for choice in choices if choice.is_correct]
+            selected = next((choice for choice in choices if str(choice.pk) == answer), None)
+            status = "unanswered" if selected is None else "correct" if selected.is_correct else "incorrect"
+            question_results.append({
+                "id": question.pk, "status": status,
+                "selected_choice_id": selected.pk if selected else None,
+                "correct_choice_ids": [choice.pk for choice in correct_choices],
+                "explanation": explanation_for(question.prompt, [choice.prompt for choice in correct_choices]),
+            })
+
     with transaction.atomic():
-        QuizCompletion.objects.get_or_create(user=request.user, quiz=quiz)
-        StudyDay.objects.get_or_create(user=request.user, study_date=timezone.localdate())
-    result = {"correct": correct + coding_correct, "total": len(questions), "unanswered": skipped}
+        QuizCompletion.objects.update_or_create(
+            user=request.user, quiz=quiz,
+            defaults={
+                "score_correct": correct + coding_correct,
+                "score_total": len(questions),
+                "graded_at": timezone.now(),
+            },
+        )
+        if skipped < len(questions):
+            record_study_day(request.user)
+    result = {"correct": correct + coding_correct, "total": len(questions), "unanswered": skipped,
+              "question_results": question_results}
     if coding_results:
         result.update(mc_correct=correct, mc_total=multiple_choice_total,
                       coding_correct=coding_correct, coding_total=len(coding_results),

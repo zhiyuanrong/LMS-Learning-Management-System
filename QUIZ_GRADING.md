@@ -37,3 +37,65 @@ The language ID is installation-specific: verify it is Python 3 and supports the
 The backend forwards code and the private test harness to the runner; no student identity or login information is forwarded. Tests execute in the worker with constrained runtime and memory. The quiz shows separate MC and coding scores. An unavailable runner fails closed and leaves the quiz unfinished. All three coding questions must be graded before completion is recorded; a wrong answer earns zero points, not a network error. Existing completion semantics mark a submitted graded quiz finished regardless of score.
 
 The harness is for learning-oriented grading, not tamper-proof exam proctoring: a determined student could attempt to inspect or interfere with in-sandbox tests. Do not expose the runner directly to students. Configure a shared Django cache for concurrent-submission locks and a production gateway with rate limits/quotas before enabling public access. Run an integration smoke test with the actual runner, then verify one passing, one failing, one timeout and one network-disabled submission. The checked-in reference solutions and mock-based endpoint tests do not establish the security of a particular runner deployment.
+
+## Local Docker grading (alternative to Judge0)
+
+For development on your Mac, start Docker Desktop and run `docker pull python:3.13-slim`.
+From the project root, generate a development token once and copy it into both
+terminals (never commit it):
+
+```sh
+python3 -c 'import secrets; print(secrets.token_hex(32))'
+```
+
+Terminal 1, from the project root:
+
+```sh
+export LMS_GRADER_TOKEN="PASTE_YOUR_GENERATED_TOKEN"
+python3 Grader/server.py
+```
+
+Terminal 2, restart Django with the same exact token:
+
+```sh
+cd Backend
+source .venv/bin/activate
+export LMS_GRADER_TOKEN="PASTE_YOUR_GENERATED_TOKEN"
+export LMS_DOCKER_GRADER_URL="http://127.0.0.1:8765"
+python manage.py runserver
+```
+
+No database migration or re-seed is required. The frontend is unchanged. The
+Docker worker receives only the program and private test harness, creates a
+fresh unprivileged container with no network, no host mounts, disabled logging,
+a read-only root filesystem, a bounded temporary filesystem, CPU/memory/process
+limits, a five-second execution deadline and bounded output. It removes the
+container after each attempt. A missing worker fails closed; the existing
+Judge0 configuration remains supported when LMS_DOCKER_GRADER_URL is unset.
+
+Run `python3 -m unittest discover -s Grader -p 'test_*.py'` from the repo root.
+To test actual Docker execution after Docker Desktop starts:
+
+```sh
+python3 Grader/smoke.py
+```
+
+The smoke script runs trusted examples and all existing reference solutions. A
+passing smoke test verifies compatibility, not security.
+
+**Local development only:** Docker Desktop with runc is not our production
+security boundary. Do not open this worker to the internet, submit untrusted
+public code on the development Mac, bind the Docker socket into Django or
+disable sandbox restrictions. The worker intentionally listens only on
+127.0.0.1, handles one job at a time, and requires a shared secret.
+
+For production, use a dedicated disposable Linux worker host, not the Django
+or database host; install and verify gVisor and launch with
+`LMS_GRADER_RUNTIME=runsc` (no fallback). A private authenticated encrypted
+connection or tunnel to the loopback worker, deployment supervision, resource
+quotas/rate limits, a patched and pinned image, container cleanup monitoring,
+and security testing are still required. Restrict worker cloud permissions and
+network access. Do not use this local prototype as a production public service.
+The existing test harness shares a Python process with student code, so test
+contents and the success marker can potentially be inspected or spoofed by
+malicious submissions. This is learning-oriented grading, not secure exams.

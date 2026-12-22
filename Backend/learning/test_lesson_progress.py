@@ -25,11 +25,15 @@ class LessonCompletionTests(TestCase):
         self.assertEqual(self.client.get(progress).json()["percent"], 45)
         self.assertNotIn("is_correct", self.client.get(url).json()["questions"][0]["choices"][0])
         self.assertEqual(self.client.post(url, {"invalid": "answer"}, content_type="application/json").status_code, 400)
-        self.assertEqual(self.client.post(url, {}, content_type="application/json").json(), {"correct": 0, "total": 1, "unanswered": 1})
+        blank = self.client.post(url, {}, content_type="application/json").json()
+        self.assertEqual({k: blank[k] for k in ("correct", "total", "unanswered")}, {"correct": 0, "total": 1, "unanswered": 1})
+        self.assertEqual(blank["question_results"][0]["status"], "unanswered")
         answers = {str(question.pk): str(choice.pk)}
         for _ in range(2):
             response = self.client.post(url, answers, content_type="application/json")
-            self.assertEqual(response.json(), {"correct": 1, "total": 1, "unanswered": 0})
+            data = response.json()
+            self.assertEqual({k: data[k] for k in ("correct", "total", "unanswered")}, {"correct": 1, "total": 1, "unanswered": 0})
+            self.assertEqual(data["question_results"][0]["status"], "correct")
         self.assertEqual(QuizCompletion.objects.count(), 1)
         self.assertEqual(self.client.get(progress).json()["percent"], 100)
 

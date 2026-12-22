@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { fetchCoursesApi, type CourseDetail } from "@/lib/courses-api";
 import styles from "../../course-detail.module.css";
 import { SectionContent } from "./section-content";
+import { ReadingActivity } from "./reading-activity";
 
 const quickReviewTitle = "Quick Review: Common Traps";
 
@@ -75,7 +76,7 @@ async function LessonContent({ params }: Props) {
             </nav>
           </details>
         )}
-        <div className={styles.lessonSections}>
+        <ReadingActivity key={lesson.id} lessonId={lesson.id} enabled={progress !== null && sections.length > 0} className={styles.lessonSections}>
           {sections.length === 0 ? <p>No content has been added to this lesson yet.</p> : (
             sections.map((section, index) => (
               <section key={section.id} id={`section-${section.id}`} className={styles.readerSection} tabIndex={-1}>
@@ -97,7 +98,7 @@ async function LessonContent({ params }: Props) {
               <SectionContent text={review} />
             </section>
           )}
-        </div>
+        </ReadingActivity>
       </div>
     </article>
   );

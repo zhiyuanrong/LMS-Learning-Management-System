@@ -4,7 +4,7 @@ from django.shortcuts import get_object_or_404
 from django.http import JsonResponse
 from django.utils import timezone
 from django.views.decorators.http import require_GET
-from .models import Course, Lesson, LessonProgress, LessonSection, Quiz, StudyDay
+from .models import Course, Lesson, LessonProgress, LessonSection, Quiz, QuizCompletion, StudyDay
 from django.db.models import Prefetch, Count, F, OuterRef, Q, Subquery, Value
 from django.db.models.functions import Lower, Replace
 from django.views.decorators.cache import never_cache
@@ -128,19 +128,27 @@ def quiz_overview(request):
 
     if not request.user.is_authenticated:
         quizzes = quizzes.filter(ICS31_COURSE_FILTER).order_by("lesson_id", "id")[:3]
+        rows = list(quizzes.values("id", "title", "lesson__course__course_code", "question_count"))
+        for row in rows:
+            row.update(completed=False, score_correct=None, score_total=None,
+                       graded_at=None, completed_at=None)
     else:
-        quizzes = quizzes.order_by(
-            "lesson__course__course_code", "lesson_id", "id"
-        )
-
-    return JsonResponse({
-        "quizzes": list(quizzes.values(
-            "id",
-            "title",
-            "lesson__course__course_code",
-            "question_count",
-        ))
-    })
+        quizzes = quizzes.order_by("lesson__course__course_code", "lesson_id", "id")
+        rows = list(quizzes.values("id", "title", "lesson__course__course_code", "question_count"))
+        completions = {
+            completion.quiz_id: completion
+            for completion in QuizCompletion.objects.filter(user=request.user)
+        }
+        for row in rows:
+            completion = completions.get(row["id"])
+            row.update(
+                completed=completion is not None,
+                score_correct=completion.score_correct if completion else None,
+                score_total=completion.score_total if completion else None,
+                graded_at=completion.graded_at if completion else None,
+                completed_at=completion.completed_at if completion else None,
+            )
+    return JsonResponse({"quizzes": rows})
 
 
 def ics31_preview_sections():
