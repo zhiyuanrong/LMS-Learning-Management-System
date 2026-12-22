@@ -24,11 +24,12 @@ class LessonCompletionTests(TestCase):
         LessonProgress.objects.create(user=self.user, section=first)
         self.assertEqual(self.client.get(progress).json()["percent"], 45)
         self.assertNotIn("is_correct", self.client.get(url).json()["questions"][0]["choices"][0])
-        self.assertEqual(self.client.post(url, {}, content_type="application/json").status_code, 400)
+        self.assertEqual(self.client.post(url, {"invalid": "answer"}, content_type="application/json").status_code, 400)
+        self.assertEqual(self.client.post(url, {}, content_type="application/json").json(), {"correct": 0, "total": 1, "unanswered": 1})
         answers = {str(question.pk): str(choice.pk)}
         for _ in range(2):
             response = self.client.post(url, answers, content_type="application/json")
-            self.assertEqual(response.json(), {"correct": 1, "total": 1})
+            self.assertEqual(response.json(), {"correct": 1, "total": 1, "unanswered": 0})
         self.assertEqual(QuizCompletion.objects.count(), 1)
         self.assertEqual(self.client.get(progress).json()["percent"], 100)
 

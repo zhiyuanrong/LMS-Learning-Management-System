@@ -1,0 +1,2783 @@
+{
+  "31": {
+    "Python Fundamentals": [
+      {
+        "prompt": "What does 2 ** 3 ** 2 evaluate to?",
+        "kind": "mc",
+        "choices": [
+          "64",
+          "36",
+          "12",
+          "512"
+        ],
+        "correct": 4
+      },
+      {
+        "prompt": "What is 17 // 5?",
+        "kind": "mc",
+        "choices": [
+          "3",
+          "3.4",
+          "2",
+          "4"
+        ],
+        "correct": 1
+      },
+      {
+        "prompt": "Which expression is True?",
+        "kind": "mc",
+        "choices": [
+          "False and True",
+          "3 < 4 and 4 != 5",
+          "3 == 4",
+          "not True"
+        ],
+        "correct": 2
+      },
+      {
+        "prompt": "After x = 4; y = x; x = 7, what is y?",
+        "kind": "mc",
+        "choices": [
+          "None",
+          "NameError",
+          "4",
+          "7"
+        ],
+        "correct": 3
+      },
+      {
+        "prompt": "What does \"Python\"[1:4] return?",
+        "kind": "mc",
+        "choices": [
+          "Pyt",
+          "ytho",
+          "tho",
+          "yth"
+        ],
+        "correct": 4
+      },
+      {
+        "prompt": "Which method adds each item of another list?",
+        "kind": "mc",
+        "choices": [
+          "extend",
+          "append",
+          "pop",
+          "remove"
+        ],
+        "correct": 1
+      },
+      {
+        "prompt": "What does \"a,,b\".split(\",\") return?",
+        "kind": "mc",
+        "choices": [
+          "('a', 'b')",
+          "['a', '', 'b']",
+          "['a', 'b']",
+          "['a,,b']"
+        ],
+        "correct": 2
+      },
+      {
+        "prompt": "What does input() return?",
+        "kind": "mc",
+        "choices": [
+          "A float",
+          "A list",
+          "A string",
+          "An integer when digits are entered"
+        ],
+        "correct": 3
+      },
+      {
+        "prompt": "Calculate the area of a rectangle with width 7 and height 4, and print the result.",
+        "kind": "coding",
+        "solution": "width = 7\nheight = 4\nprint(width * height)  # 28",
+        "tests": "assert output.split() == [\"28\"]",
+        "starter_code": "width = 7\nheight = 4\n\n# Write your code here"
+      },
+      {
+        "prompt": "Given words = [\"cat\", \"dog\"], append \"bird\" and print the last word and the length.",
+        "kind": "coding",
+        "solution": "words = [\"cat\", \"dog\"]\nwords.append(\"bird\")\nprint(words[-1], len(words))  # bird 3",
+        "tests": "assert output.split() == [\"bird\", \"3\"]",
+        "starter_code": "words = [\"cat\", \"dog\"]\n\n# Write your code here"
+      },
+      {
+        "prompt": "Given text = \"  Maya,95  \", extract the name and score using string methods; convert the score to int and print score + 5.",
+        "kind": "coding",
+        "solution": "text = \"  Maya,95  \"\nname, score = text.strip().split(\",\")\nprint(name, int(score) + 5)  # Maya 100",
+        "tests": "assert output.split() == [\"Maya\", \"100\"]",
+        "starter_code": "text = \"  Maya,95  \"\n\n# Write your code here"
+      }
+    ],
+    "Loops, Data Types, and Conditionals": [
+      {
+        "prompt": "What values are visited by range(2, 7, 2)?",
+        "kind": "mc",
+        "choices": [
+          "2, 3, 4, 5, 6",
+          "2, 7",
+          "2, 4, 6",
+          "2, 4, 6, 8"
+        ],
+        "correct": 3
+      },
+      {
+        "prompt": "What is int(-3.9)?",
+        "kind": "mc",
+        "choices": [
+          "-4",
+          "3",
+          "ValueError",
+          "-3"
+        ],
+        "correct": 4
+      },
+      {
+        "prompt": "What is the type of 4 / 2?",
+        "kind": "mc",
+        "choices": [
+          "float",
+          "int",
+          "bool",
+          "str"
+        ],
+        "correct": 1
+      },
+      {
+        "prompt": "What is bool(\"False\")?",
+        "kind": "mc",
+        "choices": [
+          "ValueError",
+          "True",
+          "False",
+          "None"
+        ],
+        "correct": 2
+      },
+      {
+        "prompt": "What does \"xyz\".upper() return?",
+        "kind": "mc",
+        "choices": [
+          "None",
+          "Xyz",
+          "XYZ",
+          "xyz"
+        ],
+        "correct": 3
+      },
+      {
+        "prompt": "What does type(7).__name__ return?",
+        "kind": "mc",
+        "choices": [
+          "float",
+          "int 7",
+          "number",
+          "int"
+        ],
+        "correct": 4
+      },
+      {
+        "prompt": "Which branch runs if a two-way if condition is False?",
+        "kind": "mc",
+        "choices": [
+          "else",
+          "if",
+          "both",
+          "neither"
+        ],
+        "correct": 1
+      },
+      {
+        "prompt": "Which operation raises ValueError?",
+        "kind": "mc",
+        "choices": [
+          "str(3.5)",
+          "int(\"3.5\")",
+          "float(\"3.5\")",
+          "int(3.5)"
+        ],
+        "correct": 2
+      },
+      {
+        "prompt": "Use a for loop to print the multiples of three from 3 through 15 inclusive.",
+        "kind": "coding",
+        "solution": "for n in range(3, 16, 3):\n    print(n)",
+        "tests": "assert output.split() == [\"3\", \"6\", \"9\", \"12\", \"15\"]",
+        "starter_code": "# Write your code here"
+      },
+      {
+        "prompt": "Given a text value age = \"17\", convert it to an integer and print Adult if it is at least 18, otherwise Minor.",
+        "kind": "coding",
+        "solution": "age = \"17\"\nif int(age) >= 18:\n    print(\"Adult\")\nelse:\n    print(\"Minor\")",
+        "tests": "assert output.strip() == \"Minor\"",
+        "starter_code": "age = \"17\"\n\n# Write your code here"
+      },
+      {
+        "prompt": "Use a loop to print only uppercase letters from \"aBcD\" (one per line).",
+        "kind": "coding",
+        "solution": "for character in \"aBcD\":\n    if character.isupper():\n        print(character)  # B then D",
+        "tests": "assert output.split() == [\"B\", \"D\"]",
+        "starter_code": "# Write your code here"
+      }
+    ],
+    "Functions, Tuples, and Control Flow": [
+      {
+        "prompt": "What does a function return if it reaches its end without return?",
+        "kind": "mc",
+        "choices": [
+          "Its last printed value",
+          "None",
+          "0",
+          "False"
+        ],
+        "correct": 2
+      },
+      {
+        "prompt": "Which notation creates a one-item tuple?",
+        "kind": "mc",
+        "choices": [
+          "[\"x\"]",
+          "{\"x\"}",
+          "(\"x\",)",
+          "(\"x\")"
+        ],
+        "correct": 3
+      },
+      {
+        "prompt": "If a function appends to a passed list, what happens?",
+        "kind": "mc",
+        "choices": [
+          "The caller's list is copied automatically",
+          "The argument becomes a tuple",
+          "Nothing changes",
+          "The caller sees the mutation"
+        ],
+        "correct": 4
+      },
+      {
+        "prompt": "In an if/elif/else chain, which suite executes?",
+        "kind": "mc",
+        "choices": [
+          "The first matching suite",
+          "Every true suite",
+          "Always else",
+          "All suites"
+        ],
+        "correct": 1
+      },
+      {
+        "prompt": "What is the initial value of a sum accumulator?",
+        "kind": "mc",
+        "choices": [
+          "The maximum item",
+          "0",
+          "1",
+          "None"
+        ],
+        "correct": 2
+      },
+      {
+        "prompt": "How many iterations does a 2-row, 3-column nested loop execute in its inner body?",
+        "kind": "mc",
+        "choices": [
+          "2",
+          "3",
+          "6",
+          "5"
+        ],
+        "correct": 3
+      },
+      {
+        "prompt": "What does break do?",
+        "kind": "mc",
+        "choices": [
+          "Skips only the rest of this iteration",
+          "Exits the Python program",
+          "Restarts the loop",
+          "Exits the nearest loop"
+        ],
+        "correct": 4
+      },
+      {
+        "prompt": "What does [[0]*2]*3 share?",
+        "kind": "mc",
+        "choices": [
+          "The same row list",
+          "Three independent rows",
+          "One integer index only",
+          "No objects"
+        ],
+        "correct": 1
+      },
+      {
+        "prompt": "Write first_even(values), returning the first even value's index or -1 if none exists.",
+        "kind": "coding",
+        "solution": "def first_even(values):\n    for i in range(len(values)):\n        if values[i] % 2 == 0:\n            return i\n    return -1\nassert first_even([3, 8, 4]) == 1\nassert first_even([]) == -1",
+        "tests": "assert first_even([3,8,4]) == 1; assert first_even([1,3]) == -1; assert first_even([]) == -1; assert first_even([-2,1]) == 0",
+        "starter_code": "def first_even(values):\n    # Write your code here\n    pass"
+      },
+      {
+        "prompt": "Write count_positive(values) using a loop and a counter.",
+        "kind": "coding",
+        "solution": "def count_positive(values):\n    count = 0\n    for value in values:\n        if value > 0:\n            count += 1\n    return count\nassert count_positive([-2, 0, 5, 7]) == 2",
+        "tests": "assert count_positive([-2,0,5,7]) == 2; assert count_positive([]) == 0; assert count_positive([-1,0]) == 0",
+        "starter_code": "def count_positive(values):\n    # Write your code here\n    pass"
+      },
+      {
+        "prompt": "Write row_totals(grid) returning a list containing the sum of each row, using nested loops.",
+        "kind": "coding",
+        "solution": "def row_totals(grid):\n    result = []\n    for row in grid:\n        total = 0\n        for value in row:\n            total += value\n        result.append(total)\n    return result\nassert row_totals([[2, 3], [], [4]]) == [5, 0, 4]",
+        "tests": "assert row_totals([[2,3],[],[4]]) == [5,0,4]; assert row_totals([]) == []; assert row_totals([[-1,1]]) == [0]",
+        "starter_code": "def row_totals(grid):\n    # Write your code here\n    pass"
+      }
+    ],
+    "Designing, Debugging, and Testing Programs": [
+      {
+        "prompt": "A black-box test is based on what?",
+        "kind": "mc",
+        "choices": [
+          "The specified behavior",
+          "The implementation's branch structure only",
+          "The variable names",
+          "The number of source lines"
+        ],
+        "correct": 1
+      },
+      {
+        "prompt": "What does a breakpoint do?",
+        "kind": "mc",
+        "choices": [
+          "Terminates every function",
+          "Pauses execution before a chosen statement",
+          "Deletes that statement",
+          "Automatically fixes a bug"
+        ],
+        "correct": 2
+      },
+      {
+        "prompt": "What does step into do?",
+        "kind": "mc",
+        "choices": [
+          "Runs until the process exits",
+          "Changes variable types",
+          "Enters a called function when applicable",
+          "Skips all functions"
+        ],
+        "correct": 3
+      },
+      {
+        "prompt": "Which test is most useful for a condition score >= 80?",
+        "kind": "mc",
+        "choices": [
+          "100 only",
+          "0 only",
+          "80 only",
+          "79, 80, 81"
+        ],
+        "correct": 4
+      },
+      {
+        "prompt": "What does \"  ab  \".strip() return?",
+        "kind": "mc",
+        "choices": [
+          "ab",
+          "  ab",
+          "a b",
+          "None"
+        ],
+        "correct": 1
+      },
+      {
+        "prompt": "When a filter keeps only matching records, what does it return?",
+        "kind": "mc",
+        "choices": [
+          "A function",
+          "A subset of the input items",
+          "A single accumulated number",
+          "The unchanged input always"
+        ],
+        "correct": 2
+      },
+      {
+        "prompt": "Which parsing method splits off the first command before the rest of the line?",
+        "kind": "mc",
+        "choices": [
+          "upper()",
+          "replace(\" \", \"\")",
+          "partition(\" \")",
+          "split(\"\")"
+        ],
+        "correct": 3
+      },
+      {
+        "prompt": "Why use a stub when building a command shell?",
+        "kind": "mc",
+        "choices": [
+          "Skip testing permanently",
+          "Delete the database",
+          "Make all functions return True",
+          "Test the interface before implementing full behavior"
+        ],
+        "correct": 4
+      },
+      {
+        "prompt": "Write clean_words(words), returning a list of nonempty stripped lowercase strings.",
+        "kind": "coding",
+        "solution": "def clean_words(words):\n    result = []\n    for word in words:\n        clean = word.strip().lower()\n        if clean:\n            result.append(clean)\n    return result\nassert clean_words([\" A \", \"\", \" B\"]) == [\"a\", \"b\"]",
+        "tests": "assert clean_words([\" A \",\"\",\" B\"]) == [\"a\",\"b\"]; assert clean_words([\" \",\"  CA T \"]) == [\"ca t\"]; assert clean_words([]) == []",
+        "starter_code": "def clean_words(words):\n    # Write your code here\n    pass"
+      },
+      {
+        "prompt": "Write a function above_limit(values, limit) and three assertions testing below, equal, and above the boundary. Keep values strictly greater than limit.",
+        "kind": "coding",
+        "solution": "def above_limit(values, limit):\n    return [v for v in values if v > limit]\nassert above_limit([4], 5) == []\nassert above_limit([5], 5) == []\nassert above_limit([6], 5) == [6]",
+        "tests": "assert above_limit([4,5,6],5) == [6]; assert above_limit([-1,0,1],-1) == [0,1]; assert above_limit([],0) == []",
+        "starter_code": "def above_limit(values, limit):\n    # Write your code here\n    pass"
+      },
+      {
+        "prompt": "Write parse(line) to parse the command \"addmovie Star Night, 2024, 8.5\" into a title, integer year, and float rating. Do not split the title at its space.",
+        "kind": "coding",
+        "solution": "def parse(line):\n    command, _, payload = line.partition(\" \")\n    title, year, rating = payload.split(\",\")\n    return title.strip(), int(year), float(rating)\nassert parse(\"addmovie Star Night, 2024, 8.5\") == (\"Star Night\", 2024, 8.5)",
+        "tests": "assert parse(\"addmovie Star Night, 2024, 8.5\") == (\"Star Night\",2024,8.5); assert parse(\"addmovie New Day, 2000, 6\") == (\"New Day\",2000,6.0)",
+        "starter_code": "def parse(line):\n    # Write your code here\n    pass"
+      }
+    ],
+    "Files and Dictionaries": [
+      {
+        "prompt": "Which open mode truncates an existing file?",
+        "kind": "mc",
+        "choices": [
+          "r",
+          "a",
+          "rb",
+          "w"
+        ],
+        "correct": 4
+      },
+      {
+        "prompt": "What does file.readline() read?",
+        "kind": "mc",
+        "choices": [
+          "One line from the current position",
+          "The entire file always",
+          "The last line only",
+          "A filename"
+        ],
+        "correct": 1
+      },
+      {
+        "prompt": "Why use with open(...) as file?",
+        "kind": "mc",
+        "choices": [
+          "It makes lines integers",
+          "The file closes on leaving the block",
+          "It encrypts the file",
+          "It makes the file read-only"
+        ],
+        "correct": 2
+      },
+      {
+        "prompt": "Which is a valid dictionary key?",
+        "kind": "mc",
+        "choices": [
+          "A dictionary",
+          "A set",
+          "A tuple of integers",
+          "A list"
+        ],
+        "correct": 3
+      },
+      {
+        "prompt": "What does {\"x\": 3}.get(\"y\", 0) return?",
+        "kind": "mc",
+        "choices": [
+          "None",
+          "3",
+          "KeyError",
+          "0"
+        ],
+        "correct": 4
+      },
+      {
+        "prompt": "Which dictionary method yields key-value pairs?",
+        "kind": "mc",
+        "choices": [
+          "items()",
+          "values()",
+          "keys()",
+          "append()"
+        ],
+        "correct": 1
+      },
+      {
+        "prompt": "What does map do?",
+        "kind": "mc",
+        "choices": [
+          "Writes a file",
+          "Applies a function to each supplied item",
+          "Counts distinct keys",
+          "Sorts a list"
+        ],
+        "correct": 2
+      },
+      {
+        "prompt": "Why avoid unpickling untrusted data?",
+        "kind": "mc",
+        "choices": [
+          "It cannot read a list",
+          "It deletes files by definition",
+          "It can execute arbitrary code",
+          "It always converts to a string"
+        ],
+        "correct": 3
+      },
+      {
+        "prompt": "Write count_words(text) returning each word's frequency as a dictionary, assuming whitespace-separated words.",
+        "kind": "coding",
+        "solution": "def count_words(text):\n    counts = {}\n    for word in text.split():\n        counts[word] = counts.get(word, 0) + 1\n    return counts\nassert count_words(\"a b a\") == {\"a\": 2, \"b\": 1}",
+        "tests": "assert count_words(\"a b a\") == {\"a\":2,\"b\":1}; assert count_words(\"\") == {}; assert count_words(\"hi hi\\nthere\") == {\"hi\":2,\"there\":1}",
+        "starter_code": "def count_words(text):\n    # Write your code here\n    pass"
+      },
+      {
+        "prompt": "Write longest_line(path) returning the longest line (ignore newline characters), or \"\" for empty files.",
+        "kind": "coding",
+        "solution": "def longest_line(path):\n    longest = \"\"\n    with open(path, encoding=\"utf-8\") as f:\n        for raw in f:\n            line = raw.rstrip(\"\\n\\r\")\n            if len(line) > len(longest):\n                longest = line\n    return longest",
+        "tests": "p=make_file(\"one\\nlongest\\nx\\n\"); assert longest_line(p) == \"longest\"; assert longest_line(make_file(\"\")) == \"\"",
+        "starter_code": "def longest_line(path):\n    # Write your code here\n    pass"
+      },
+      {
+        "prompt": "Write merge_counts(first, second) returning a new dictionary with counts added for shared keys, without changing either input.",
+        "kind": "coding",
+        "solution": "def merge_counts(first, second):\n    result = first.copy()\n    for key, value in second.items():\n        result[key] = result.get(key, 0) + value\n    return result\nassert merge_counts({\"a\": 2}, {\"a\": 3, \"b\": 1}) == {\"a\": 5, \"b\": 1}",
+        "tests": "a={\"a\":2}; b={\"a\":3,\"b\":1}; assert merge_counts(a,b) == {\"a\":5,\"b\":1}; assert a == {\"a\":2} and b == {\"a\":3,\"b\":1}; assert merge_counts({}, {}) == {}",
+        "starter_code": "def merge_counts(first, second):\n    # Write your code here\n    pass"
+      }
+    ],
+    "Namespaces, Classes, and Advanced Topics": [
+      {
+        "prompt": "An assignment inside a function normally creates what?",
+        "kind": "mc",
+        "choices": [
+          "A class attribute",
+          "A module",
+          "A local binding",
+          "A global variable"
+        ],
+        "correct": 3
+      },
+      {
+        "prompt": "What is self in an instance method?",
+        "kind": "mc",
+        "choices": [
+          "A reference to every instance",
+          "The class name always",
+          "A built-in keyword",
+          "The receiver instance"
+        ],
+        "correct": 4
+      },
+      {
+        "prompt": "Which method initializes an instance?",
+        "kind": "mc",
+        "choices": [
+          "__init__",
+          "__repr__",
+          "__len__",
+          "__eq__"
+        ],
+        "correct": 1
+      },
+      {
+        "prompt": "What does super() help access?",
+        "kind": "mc",
+        "choices": [
+          "The caller's local variables",
+          "An implementation along the inheritance hierarchy",
+          "The global namespace",
+          "A file handle"
+        ],
+        "correct": 2
+      },
+      {
+        "prompt": "Which method is used for == on custom instances?",
+        "kind": "mc",
+        "choices": [
+          "__repr__",
+          "__len__",
+          "__eq__",
+          "__add__"
+        ],
+        "correct": 3
+      },
+      {
+        "prompt": "What happens when an exception matches an except handler?",
+        "kind": "mc",
+        "choices": [
+          "Every earlier statement reruns",
+          "The program must terminate",
+          "All handlers run",
+          "The handler runs"
+        ],
+        "correct": 4
+      },
+      {
+        "prompt": "Which re operation requires the entire string to match?",
+        "kind": "mc",
+        "choices": [
+          "fullmatch",
+          "search",
+          "findall",
+          "sub"
+        ],
+        "correct": 1
+      },
+      {
+        "prompt": "What prevents an ordinary recursive function from calling itself forever?",
+        "kind": "mc",
+        "choices": [
+          "A docstring",
+          "A reachable base case",
+          "A global variable",
+          "A class method"
+        ],
+        "correct": 2
+      },
+      {
+        "prompt": "Create a Rectangle class with width, height, and area() returning the product.",
+        "kind": "coding",
+        "solution": "class Rectangle:\n    def __init__(self, width, height):\n        self.width = width\n        self.height = height\n    def area(self):\n        return self.width * self.height\nassert Rectangle(3, 4).area() == 12",
+        "tests": "assert Rectangle(3,4).area() == 12; assert Rectangle(0,4).area() == 0; assert Rectangle(2,5).area() == 10",
+        "starter_code": "class Rectangle:\n    def __init__(self, width, height):\n        # Write your code here\n        pass\n\n    def area(self):\n        # Write your code here\n        pass"
+      },
+      {
+        "prompt": "Define EmptyQueueError and a Queue class whose dequeue raises it if empty.",
+        "kind": "coding",
+        "solution": "class EmptyQueueError(Exception):\n    pass\nclass Queue:\n    def __init__(self):\n        self.items = []\n    def enqueue(self, value):\n        self.items.append(value)\n    def dequeue(self):\n        if not self.items:\n            raise EmptyQueueError(\"empty\")\n        return self.items.pop(0)",
+        "tests": "q=Queue(); raises(EmptyQueueError,q.dequeue); q.enqueue(3); q.enqueue(4); assert q.dequeue() == 3 and q.dequeue() == 4; raises(EmptyQueueError,q.dequeue)",
+        "starter_code": "class EmptyQueueError(Exception):\n    pass\n\nclass Queue:\n    def __init__(self):\n        # Write your code here\n        pass\n\n    def enqueue(self, value):\n        # Write your code here\n        pass\n\n    def dequeue(self):\n        # Write your code here\n        pass"
+      },
+      {
+        "prompt": "Write sum_digits(n) recursively for nonnegative integers, returning the sum of decimal digits.",
+        "kind": "coding",
+        "solution": "def sum_digits(n):\n    if n < 10:\n        return n\n    return n % 10 + sum_digits(n // 10)\nassert sum_digits(3124) == 10",
+        "tests": "assert sum_digits(3124) == 10; assert sum_digits(0) == 0; assert sum_digits(999) == 27",
+        "starter_code": "def sum_digits(n):\n    # Write your code here\n    pass"
+      }
+    ]
+  },
+  "32": {
+    "Files, Paths, and Exceptions": [
+      {
+        "prompt": "What does pathlib.Path / \"name.txt\" do?",
+        "kind": "mc",
+        "choices": [
+          "Builds a child path",
+          "Opens a file",
+          "Deletes a directory",
+          "Divides numbers"
+        ],
+        "correct": 1
+      },
+      {
+        "prompt": "What does Path.exists() check?",
+        "kind": "mc",
+        "choices": [
+          "Whether it can be decoded as JSON",
+          "Whether a filesystem entry exists",
+          "Whether a file contains text",
+          "Whether a path is absolute"
+        ],
+        "correct": 2
+      },
+      {
+        "prompt": "Where is a relative path resolved from by default?",
+        "kind": "mc",
+        "choices": [
+          "The user's home always",
+          "The first imported module",
+          "The current working directory",
+          "The disk root always"
+        ],
+        "correct": 3
+      },
+      {
+        "prompt": "Which mode opens a text file for reading?",
+        "kind": "mc",
+        "choices": [
+          "w",
+          "a",
+          "wb",
+          "r"
+        ],
+        "correct": 4
+      },
+      {
+        "prompt": "What does with open guarantee on ordinary exit?",
+        "kind": "mc",
+        "choices": [
+          "The file is closed",
+          "The file is deleted",
+          "The path becomes absolute",
+          "The file is empty"
+        ],
+        "correct": 1
+      },
+      {
+        "prompt": "What does a type annotation normally do?",
+        "kind": "mc",
+        "choices": [
+          "Makes variables immutable",
+          "Communicates expected types without runtime enforcement",
+          "Automatically converts arguments",
+          "Rejects all incorrect values at runtime"
+        ],
+        "correct": 2
+      },
+      {
+        "prompt": "Which exception signals an absent file?",
+        "kind": "mc",
+        "choices": [
+          "IndexError",
+          "StopIteration",
+          "FileNotFoundError",
+          "ZeroDivisionError"
+        ],
+        "correct": 3
+      },
+      {
+        "prompt": "Why catch except ValueError instead of a bare except when parsing an integer?",
+        "kind": "mc",
+        "choices": [
+          "Catch every possible failure",
+          "Automatically retry",
+          "Convert any text to zero",
+          "Handle only the expected conversion error"
+        ],
+        "correct": 4
+      },
+      {
+        "prompt": "Write text_files(directory) returning a sorted list of immediate .txt file names, not directories.",
+        "kind": "coding",
+        "solution": "from pathlib import Path\ndef text_files(directory):\n    return sorted(p.name for p in Path(directory).iterdir() if p.is_file() and p.suffix == \".txt\")",
+        "tests": "d=make_dir(); (d/\"a.txt\").write_text(\"\"); (d/\"z.txt\").write_text(\"\"); (d/\"folder.txt\").mkdir(); (d/\"a.py\").write_text(\"\"); assert text_files(d) == [\"a.txt\",\"z.txt\"]; assert text_files(make_dir()) == []",
+        "starter_code": "def text_files(directory):\n    # Write your code here\n    pass"
+      },
+      {
+        "prompt": "Write read_or_empty(path) returning the UTF-8 contents or \"\" only when the file is missing.",
+        "kind": "coding",
+        "solution": "from pathlib import Path\ndef read_or_empty(path):\n    try:\n        return Path(path).read_text(encoding=\"utf-8\")\n    except FileNotFoundError:\n        return \"\"",
+        "tests": "assert read_or_empty(make_file(\"hi\\n\")) == \"hi\\n\"; assert read_or_empty(make_dir()/\"missing\") == \"\"",
+        "starter_code": "def read_or_empty(path):\n    # Write your code here\n    pass"
+      },
+      {
+        "prompt": "Write parse_numbers(lines) returning successfully parsed integers and skipping lines that raise ValueError.",
+        "kind": "coding",
+        "solution": "def parse_numbers(lines):\n    result = []\n    for line in lines:\n        try:\n            result.append(int(line))\n        except ValueError:\n            pass\n    return result\nassert parse_numbers([\"2\",\"bad\",\"-1\"]) == [2,-1]",
+        "tests": "assert parse_numbers([\"2\",\"bad\",\"-1\"]) == [2,-1]; assert parse_numbers([\"\", \"3.4\"]) == []; assert parse_numbers([]) == []",
+        "starter_code": "def parse_numbers(lines):\n    # Write your code here\n    pass"
+      }
+    ],
+    "Modules, Testing, and Recursion": [
+      {
+        "prompt": "What does import some_module bind?",
+        "kind": "mc",
+        "choices": [
+          "All its globals individually",
+          "Its filename only",
+          "A class instance",
+          "A module namespace"
+        ],
+        "correct": 4
+      },
+      {
+        "prompt": "What condition distinguishes an imported module from the main script?",
+        "kind": "mc",
+        "choices": [
+          "__name__ == \"__main__\"",
+          "__name__ == None",
+          "__file__ == \"Python\"",
+          "__init__ == True"
+        ],
+        "correct": 1
+      },
+      {
+        "prompt": "Why use unittest.TestCase?",
+        "kind": "mc",
+        "choices": [
+          "Start network requests",
+          "Organize repeatable assertions about behavior",
+          "Automatically repair code",
+          "Compile modules"
+        ],
+        "correct": 2
+      },
+      {
+        "prompt": "What does assertEqual(a, b) test?",
+        "kind": "mc",
+        "choices": [
+          "Whether a is a string",
+          "Whether b is callable",
+          "Equality of a and b",
+          "Identity always"
+        ],
+        "correct": 3
+      },
+      {
+        "prompt": "What is a recursive base case?",
+        "kind": "mc",
+        "choices": [
+          "The deepest exception handler",
+          "A test mock",
+          "A constructor",
+          "The case needing no further recursive calls"
+        ],
+        "correct": 4
+      },
+      {
+        "prompt": "What makes a recursive function terminate?",
+        "kind": "mc",
+        "choices": [
+          "Progress toward a reachable base case",
+          "A loop always",
+          "Calling itself with the same input",
+          "Using imports"
+        ],
+        "correct": 1
+      },
+      {
+        "prompt": "What does a function's unit test check?",
+        "kind": "mc",
+        "choices": [
+          "All possible inputs exhaustively",
+          "A small unit's expected behavior",
+          "Only network latency",
+          "Only the program's line count"
+        ],
+        "correct": 2
+      },
+      {
+        "prompt": "What is a benefit of keeping import-time logic minimal?",
+        "kind": "mc",
+        "choices": [
+          "Modules become immutable",
+          "All errors disappear",
+          "Importing definitions needn't trigger app startup",
+          "Imports run twice"
+        ],
+        "correct": 3
+      },
+      {
+        "prompt": "Implement factorial(n) recursively for nonnegative integers.",
+        "kind": "coding",
+        "solution": "def factorial(n):\n    if n == 0:\n        return 1\n    return n * factorial(n - 1)\nassert factorial(4) == 24",
+        "tests": "assert factorial(0) == 1; assert factorial(5) == 120; assert factorial(3) == 6",
+        "starter_code": "def factorial(n):\n    # Write your code here\n    pass"
+      },
+      {
+        "prompt": "Define add(a,b) and a unittest.TestCase named AddTests with at least one test verifying add(2,3) equals 5.",
+        "kind": "coding",
+        "solution": "import unittest\ndef add(a,b):\n    return a+b\nclass AddTests(unittest.TestCase):\n    def test_add(self):\n        self.assertEqual(add(2,3), 5)",
+        "tests": "import unittest; suite=unittest.defaultTestLoader.loadTestsFromTestCase(AddTests); assert suite.countTestCases() > 0; assert unittest.TextTestRunner(stream=io.StringIO()).run(suite).wasSuccessful(); assert add(9,-4) == 5",
+        "starter_code": "import unittest\n\ndef add(a, b):\n    # Write your code here\n    pass\n\nclass AddTests(unittest.TestCase):\n    def test_add(self):\n        # Write your code here\n        pass"
+      },
+      {
+        "prompt": "Define main() printing \"ready\" and call it only when the file is executed directly.",
+        "kind": "coding",
+        "solution": "def main():\n    print(\"ready\")\nif __name__ == \"__main__\":\n    main()",
+        "tests": "assert output.strip() == \"ready\"; assert callable(main)",
+        "starter_code": "def main():\n    # Write your code here\n    pass"
+      }
+    ],
+    "Networks and Protocols": [
+      {
+        "prompt": "What does TCP provide to applications?",
+        "kind": "mc",
+        "choices": [
+          "A list of dictionaries",
+          "A GUI event loop",
+          "A reliable ordered byte stream",
+          "Preserved application messages"
+        ],
+        "correct": 3
+      },
+      {
+        "prompt": "What does socket.recv(n) return?",
+        "kind": "mc",
+        "choices": [
+          "Always exactly n bytes",
+          "A Python string automatically",
+          "An entire response guaranteed",
+          "Up to n bytes, potentially fewer"
+        ],
+        "correct": 4
+      },
+      {
+        "prompt": "Why encode a text message before sending?",
+        "kind": "mc",
+        "choices": [
+          "Sockets transmit bytes",
+          "Encoding encrypts it",
+          "TCP accepts only tuples",
+          "Encoding adds a database key"
+        ],
+        "correct": 1
+      },
+      {
+        "prompt": "Why use an application protocol over TCP?",
+        "kind": "mc",
+        "choices": [
+          "Replace sockets with lists",
+          "Agree on framing and meaning of messages",
+          "Make IP addresses unnecessary",
+          "Prevent all timeouts"
+        ],
+        "correct": 2
+      },
+      {
+        "prompt": "What does an empty bytes result from recv indicate on a blocking connected TCP socket?",
+        "kind": "mc",
+        "choices": [
+          "The connection is new",
+          "The buffer is full",
+          "Peer has closed its sending side",
+          "Always an empty application message"
+        ],
+        "correct": 3
+      },
+      {
+        "prompt": "Which structure holds unique elements?",
+        "kind": "mc",
+        "choices": [
+          "list",
+          "tuple",
+          "str",
+          "set"
+        ],
+        "correct": 4
+      },
+      {
+        "prompt": "What does namedtuple provide?",
+        "kind": "mc",
+        "choices": [
+          "Tuple fields accessible by name",
+          "A mutable dictionary",
+          "A TCP socket",
+          "A file handle"
+        ],
+        "correct": 1
+      },
+      {
+        "prompt": "Which dictionary operation can provide a default for missing keys without inserting them?",
+        "kind": "mc",
+        "choices": [
+          "split",
+          "get",
+          "append",
+          "index"
+        ],
+        "correct": 2
+      },
+      {
+        "prompt": "Write encode_line(message) returning UTF-8 bytes terminated by a newline.",
+        "kind": "coding",
+        "solution": "def encode_line(message):\n    return (message + \"\\n\").encode(\"utf-8\")\nassert encode_line(\"hi\") == b\"hi\\n\"",
+        "tests": "assert encode_line(\"hi\") == b\"hi\\n\"; assert encode_line(\"é\") == \"é\\n\".encode(\"utf-8\")",
+        "starter_code": "def encode_line(message):\n    # Write your code here\n    pass"
+      },
+      {
+        "prompt": "Write read_line(stream) that uses the stream's readline() method, raises EOFError on b\"\", decodes UTF-8, and strips a trailing CR/LF.",
+        "kind": "coding",
+        "solution": "def read_line(stream):\n    raw = stream.readline()\n    if raw == b\"\":\n        raise EOFError()\n    return raw.decode(\"utf-8\").rstrip(\"\\r\\n\")",
+        "tests": "assert read_line(io.BytesIO(b\"abc\\r\\n\")) == \"abc\"; assert read_line(io.BytesIO(b\"\\n\")) == \"\"; raises(EOFError, lambda:read_line(io.BytesIO(b\"\")))",
+        "starter_code": "def read_line(stream):\n    # Write your code here\n    pass"
+      },
+      {
+        "prompt": "Write parse_message(line) returning the command and the rest of the line, separated by the first space; return \"\" as the payload when absent.",
+        "kind": "coding",
+        "solution": "def parse_message(line):\n    command, _, payload = line.partition(\" \")\n    return command, payload\nassert parse_message(\"SEND hello world\") == (\"SEND\", \"hello world\")",
+        "tests": "assert parse_message(\"SEND hello world\") == (\"SEND\",\"hello world\"); assert parse_message(\"QUIT\") == (\"QUIT\",\"\")",
+        "starter_code": "def parse_message(line):\n    # Write your code here\n    pass"
+      }
+    ],
+    "Classes and Interfaces": [
+      {
+        "prompt": "What does self refer to?",
+        "kind": "mc",
+        "choices": [
+          "Every instance",
+          "The receiver instance",
+          "The current module",
+          "A global variable"
+        ],
+        "correct": 2
+      },
+      {
+        "prompt": "Where should per-instance mutable state normally be initialized?",
+        "kind": "mc",
+        "choices": [
+          "A global variable",
+          "__repr__",
+          "__init__",
+          "A shared class-level list always"
+        ],
+        "correct": 3
+      },
+      {
+        "prompt": "What is an interface?",
+        "kind": "mc",
+        "choices": [
+          "A particular implementation's private storage",
+          "A network address",
+          "A list of all globals",
+          "The supported operations and their expected behavior"
+        ],
+        "correct": 4
+      },
+      {
+        "prompt": "What is duck typing?",
+        "kind": "mc",
+        "choices": [
+          "Using an object's supported behavior rather than requiring an exact type",
+          "Converting all values to strings",
+          "Only using class inheritance",
+          "Annotating every expression"
+        ],
+        "correct": 1
+      },
+      {
+        "prompt": "Which function checks the class or subclass relationship of an object?",
+        "kind": "mc",
+        "choices": [
+          "dir only",
+          "isinstance",
+          "type only",
+          "len"
+        ],
+        "correct": 2
+      },
+      {
+        "prompt": "What does a method normally access to read instance state?",
+        "kind": "mc",
+        "choices": [
+          "A new global variable",
+          "__name__",
+          "self",
+          "sys.modules"
+        ],
+        "correct": 3
+      },
+      {
+        "prompt": "Why hide internal storage behind methods?",
+        "kind": "mc",
+        "choices": [
+          "Clients must know all internals",
+          "To avoid testing",
+          "To prevent all errors",
+          "Implementations can change while callers use the same contract"
+        ],
+        "correct": 4
+      },
+      {
+        "prompt": "What happens when a required method is absent?",
+        "kind": "mc",
+        "choices": [
+          "An attribute lookup may raise AttributeError",
+          "Python always creates it automatically",
+          "The call becomes None",
+          "All methods are skipped"
+        ],
+        "correct": 1
+      },
+      {
+        "prompt": "Write a Counter class with increment() and value(), starting at zero.",
+        "kind": "coding",
+        "solution": "class Counter:\n    def __init__(self):\n        self._count = 0\n    def increment(self):\n        self._count += 1\n    def value(self):\n        return self._count",
+        "tests": "a,b=Counter(),Counter(); assert a.value() == 0; a.increment(); a.increment(); assert a.value() == 2 and b.value() == 0",
+        "starter_code": "class Counter:\n    def __init__(self):\n        # Write your code here\n        pass\n\n    def increment(self):\n        # Write your code here\n        pass\n\n    def value(self):\n        # Write your code here\n        pass"
+      },
+      {
+        "prompt": "Write use_speaker(speaker) returning the result of speaker.speak(), without checking its concrete class.",
+        "kind": "coding",
+        "solution": "def use_speaker(speaker):\n    return speaker.speak()",
+        "tests": "s=type(\"Speaker\",(),{})(); s.speak=lambda:\"test\"; assert use_speaker(s) == \"test\"",
+        "starter_code": "def use_speaker(speaker):\n    # Write your code here\n    pass"
+      },
+      {
+        "prompt": "Define a Wallet class supporting deposit(amount) and balance(), with an initial balance of zero.",
+        "kind": "coding",
+        "solution": "class Wallet:\n    def __init__(self):\n        self._balance = 0\n    def deposit(self, amount):\n        self._balance += amount\n    def balance(self):\n        return self._balance",
+        "tests": "a,b=Wallet(),Wallet(); a.deposit(4); a.deposit(7); assert a.balance() == 11 and b.balance() == 0",
+        "starter_code": "class Wallet:\n    def __init__(self):\n        # Write your code here\n        pass\n\n    def deposit(self, amount):\n        # Write your code here\n        pass\n\n    def balance(self):\n        # Write your code here\n        pass"
+      }
+    ],
+    "HTTP and Web APIs": [
+      {
+        "prompt": "What does an HTTP GET request normally retrieve?",
+        "kind": "mc",
+        "choices": [
+          "A representation of a resource",
+          "A local Python module",
+          "A GUI widget",
+          "An exception always"
+        ],
+        "correct": 1
+      },
+      {
+        "prompt": "What does a typical 404 status mean?",
+        "kind": "mc",
+        "choices": [
+          "Unexpected server success",
+          "Resource not found",
+          "Request succeeded",
+          "Redirect permanently"
+        ],
+        "correct": 2
+      },
+      {
+        "prompt": "Which class of HTTP status usually indicates server-side failures?",
+        "kind": "mc",
+        "choices": [
+          "1xx",
+          "3xx",
+          "5xx",
+          "2xx"
+        ],
+        "correct": 3
+      },
+      {
+        "prompt": "What does URL query encoding help do?",
+        "kind": "mc",
+        "choices": [
+          "Encrypt the server's files",
+          "Write JSON into a database",
+          "Install dependencies",
+          "Represent parameters safely in a URL"
+        ],
+        "correct": 4
+      },
+      {
+        "prompt": "What does json.loads parse?",
+        "kind": "mc",
+        "choices": [
+          "JSON text into Python values",
+          "A Python module into bytecode",
+          "A URL into DNS records",
+          "An image into a list"
+        ],
+        "correct": 1
+      },
+      {
+        "prompt": "Which JSON value becomes Python None?",
+        "kind": "mc",
+        "choices": [
+          "{}",
+          "null",
+          "false",
+          "0"
+        ],
+        "correct": 2
+      },
+      {
+        "prompt": "Why set a request timeout?",
+        "kind": "mc",
+        "choices": [
+          "Never return errors",
+          "Make every request synchronous",
+          "Avoid waiting indefinitely for a response",
+          "Automatically fix invalid data"
+        ],
+        "correct": 3
+      },
+      {
+        "prompt": "What should a program check before assuming response data has an expected shape?",
+        "kind": "mc",
+        "choices": [
+          "Only URL length",
+          "Only variable names",
+          "Nothing",
+          "Status and response structure"
+        ],
+        "correct": 4
+      },
+      {
+        "prompt": "Write build_query(city) returning \"/weather?\" followed by URL-encoded city=<city>.",
+        "kind": "coding",
+        "solution": "from urllib.parse import urlencode\ndef build_query(city):\n    return \"/weather?\" + urlencode({\"city\": city})\nassert build_query(\"New York\") == \"/weather?city=New+York\"",
+        "tests": "assert build_query(\"New York\") == \"/weather?city=New+York\"; assert build_query(\"A&B\") == \"/weather?city=A%26B\"",
+        "starter_code": "def build_query(city):\n    # Write your code here\n    pass"
+      },
+      {
+        "prompt": "Write temperatures(payload) parsing JSON text {\"days\":[{\"temp\":20},...]} and returning the temperature list.",
+        "kind": "coding",
+        "solution": "import json\ndef temperatures(payload):\n    return [day[\"temp\"] for day in json.loads(payload)[\"days\"]]\nassert temperatures('{\"days\":[{\"temp\":20}]}') == [20]",
+        "tests": "assert temperatures('{\"days\":[{\"temp\":20},{\"temp\":-2}]}') == [20,-2]; assert temperatures('{\"days\":[]}') == []",
+        "starter_code": "def temperatures(payload):\n    # Write your code here\n    pass"
+      },
+      {
+        "prompt": "Write is_success(status) testing whether an HTTP status code is in the 2xx range.",
+        "kind": "coding",
+        "solution": "def is_success(status):\n    return 200 <= status < 300\nassert is_success(204) and not is_success(404)",
+        "tests": "assert is_success(200) and is_success(299) and not is_success(199) and not is_success(300)",
+        "starter_code": "def is_success(status):\n    # Write your code here\n    pass"
+      }
+    ],
+    "Two-Dimensional Lists and Test-Driven Development": [
+      {
+        "prompt": "How do you access row r, column c of a grid?",
+        "kind": "mc",
+        "choices": [
+          "grid[c][r] always",
+          "grid[r,c] for ordinary lists",
+          "grid(r,c)",
+          "grid[r][c]"
+        ],
+        "correct": 4
+      },
+      {
+        "prompt": "How do you avoid sharing one mutable row across a grid?",
+        "kind": "mc",
+        "choices": [
+          "Build each row separately",
+          "Multiply one nested row list",
+          "Assign every row to the same variable",
+          "Use only a dictionary"
+        ],
+        "correct": 1
+      },
+      {
+        "prompt": "What does a negative Python list index do?",
+        "kind": "mc",
+        "choices": [
+          "Stops the loop",
+          "Counts from the end",
+          "Always raises IndexError",
+          "Returns zero"
+        ],
+        "correct": 2
+      },
+      {
+        "prompt": "Which bounds condition is correct for grid[r][c]?",
+        "kind": "mc",
+        "choices": [
+          "r >= 0 only",
+          "c < len(grid) only",
+          "0 <= r < len(grid) and 0 <= c < len(grid[r])",
+          "r <= len(grid) and c <= len(grid[r])"
+        ],
+        "correct": 3
+      },
+      {
+        "prompt": "In red-green-refactor, what happens first?",
+        "kind": "mc",
+        "choices": [
+          "Rewrite all code",
+          "Deploy the feature",
+          "Delete tests",
+          "Write a failing test"
+        ],
+        "correct": 4
+      },
+      {
+        "prompt": "What is refactoring intended to preserve?",
+        "kind": "mc",
+        "choices": [
+          "Observable behavior",
+          "Every line of the original implementation",
+          "All variable names",
+          "All bugs"
+        ],
+        "correct": 1
+      },
+      {
+        "prompt": "What is a useful board edge test?",
+        "kind": "mc",
+        "choices": [
+          "Only negative coordinates",
+          "A corner cell with fewer neighbors",
+          "Only a center cell",
+          "Only a huge random board"
+        ],
+        "correct": 2
+      },
+      {
+        "prompt": "What does an empty grid require checking before grid[0]?",
+        "kind": "mc",
+        "choices": [
+          "Whether all numbers are positive",
+          "Whether rows are sorted",
+          "Whether it has at least one row",
+          "Whether it contains strings"
+        ],
+        "correct": 3
+      },
+      {
+        "prompt": "Write make_grid(rows,cols) returning independent rows of zeros.",
+        "kind": "coding",
+        "solution": "def make_grid(rows, cols):\n    return [[0 for _ in range(cols)] for _ in range(rows)]\ng = make_grid(2,2)\ng[0][0] = 1\nassert g[1][0] == 0",
+        "tests": "g=make_grid(3,2); assert g == [[0,0],[0,0],[0,0]]; g[0][0]=1; assert g[1][0] == 0; assert make_grid(0,3) == []",
+        "starter_code": "def make_grid(rows, cols):\n    # Write your code here\n    pass"
+      },
+      {
+        "prompt": "Write in_bounds(grid,r,c) supporting ragged rows and empty grids.",
+        "kind": "coding",
+        "solution": "def in_bounds(grid,r,c):\n    return 0 <= r < len(grid) and 0 <= c < len(grid[r])\nassert not in_bounds([],0,0)\nassert in_bounds([[1]],0,0)",
+        "tests": "assert in_bounds([[1,2],[]],0,1); assert not in_bounds([[1]],0,-1); assert not in_bounds([],0,0); assert not in_bounds([[1],[]],1,0)",
+        "starter_code": "def in_bounds(grid, r, c):\n    # Write your code here\n    pass"
+      },
+      {
+        "prompt": "Write neighbors(grid,r,c) returning valid up/down/left/right neighbor coordinates in that order.",
+        "kind": "coding",
+        "solution": "def neighbors(grid,r,c):\n    result = []\n    for dr, dc in [(-1,0),(1,0),(0,-1),(0,1)]:\n        rr, cc = r+dr,c+dc\n        if 0 <= rr < len(grid) and 0 <= cc < len(grid[rr]):\n            result.append((rr,cc))\n    return result\nassert neighbors([[0,0],[0,0]],0,0) == [(1,0),(0,1)]",
+        "tests": "assert neighbors([[0,0],[0,0]],0,0) == [(1,0),(0,1)]; assert neighbors([[0]],0,0) == []",
+        "starter_code": "def neighbors(grid, r, c):\n    # Write your code here\n    pass"
+      }
+    ],
+    "Third-Party Libraries and Pygame": [
+      {
+        "prompt": "Why use a virtual environment?",
+        "kind": "mc",
+        "choices": [
+          "Make imports global to every project",
+          "Avoid all testing",
+          "Isolate project dependencies",
+          "Improve monitor resolution"
+        ],
+        "correct": 3
+      },
+      {
+        "prompt": "Which command installs a package into the current interpreter environment?",
+        "kind": "mc",
+        "choices": [
+          "python PACKAGE",
+          "import pip install PACKAGE",
+          "git push PACKAGE",
+          "python -m pip install PACKAGE"
+        ],
+        "correct": 4
+      },
+      {
+        "prompt": "What is the role of the Pygame event queue?",
+        "kind": "mc",
+        "choices": [
+          "Provide input and window events",
+          "Store all saved files",
+          "Compute SQL joins",
+          "Automatically draw every sprite"
+        ],
+        "correct": 1
+      },
+      {
+        "prompt": "What event often indicates the window close request?",
+        "kind": "mc",
+        "choices": [
+          "pygame.SOUND",
+          "pygame.QUIT",
+          "pygame.KEYDOWN always",
+          "pygame.MOUSEBUTTONUP always"
+        ],
+        "correct": 2
+      },
+      {
+        "prompt": "What does pygame.display.flip() do?",
+        "kind": "mc",
+        "choices": [
+          "Checks collision",
+          "Exits the app",
+          "Updates the display with rendered changes",
+          "Installs Pygame"
+        ],
+        "correct": 3
+      },
+      {
+        "prompt": "What does Clock.tick(fps) help regulate?",
+        "kind": "mc",
+        "choices": [
+          "Network packet sizes",
+          "Screen resolution",
+          "Audio file format",
+          "Frame rate"
+        ],
+        "correct": 4
+      },
+      {
+        "prompt": "Where is origin in ordinary Pygame screen coordinates?",
+        "kind": "mc",
+        "choices": [
+          "Top-left",
+          "Bottom-left",
+          "Center",
+          "Top-right"
+        ],
+        "correct": 1
+      },
+      {
+        "prompt": "Why separate game logic from drawing?",
+        "kind": "mc",
+        "choices": [
+          "Never use classes",
+          "Test state changes independently of rendering",
+          "Avoid all event handling",
+          "Make positions immutable"
+        ],
+        "correct": 2
+      },
+      {
+        "prompt": "Write move(position, dx, dy) returning a new x,y tuple, where down increases y.",
+        "kind": "coding",
+        "solution": "def move(position, dx, dy):\n    x,y = position\n    return x+dx,y+dy\nassert move((5,6),-1,2) == (4,8)",
+        "tests": "assert move((5,6),-1,2) == (4,8); assert move((0,0),0,0) == (0,0)",
+        "starter_code": "def move(position, dx, dy):\n    # Write your code here\n    pass"
+      },
+      {
+        "prompt": "Write clamp_x(x,width,object_width) keeping the left edge of an object inside a screen, assuming object_width <= width.",
+        "kind": "coding",
+        "solution": "def clamp_x(x,width,object_width):\n    return max(0,min(x,width-object_width))\nassert clamp_x(95,100,20) == 80",
+        "tests": "assert clamp_x(95,100,20) == 80; assert clamp_x(-5,100,20) == 0; assert clamp_x(15,100,20) == 15",
+        "starter_code": "def clamp_x(x, width, object_width):\n    # Write your code here\n    pass"
+      },
+      {
+        "prompt": "Write update_position(position, velocity, dt) returning a new position for time dt using x,y tuples.",
+        "kind": "coding",
+        "solution": "def update_position(position,velocity,dt):\n    return position[0]+velocity[0]*dt,position[1]+velocity[1]*dt\nassert update_position((1,2),(3,-2),2) == (7,-2)",
+        "tests": "assert update_position((1,2),(3,-2),2) == (7,-2); assert update_position((2,3),(1,2),0) == (2,3)",
+        "starter_code": "def update_position(position, velocity, dt):\n    # Write your code here\n    pass"
+      }
+    ],
+    "GUI Programming with Tkinter": [
+      {
+        "prompt": "What does root.mainloop() do?",
+        "kind": "mc",
+        "choices": [
+          "Starts a TCP server",
+          "Processes GUI events until the window closes",
+          "Repeats imports",
+          "Writes a file"
+        ],
+        "correct": 2
+      },
+      {
+        "prompt": "What is a widget?",
+        "kind": "mc",
+        "choices": [
+          "A database row",
+          "A Python exception",
+          "A GUI element such as a button or label",
+          "A module cache"
+        ],
+        "correct": 3
+      },
+      {
+        "prompt": "What should command=handler supply to a button?",
+        "kind": "mc",
+        "choices": [
+          "The result of calling handler now",
+          "An integer index",
+          "An input string only",
+          "A callable to invoke later"
+        ],
+        "correct": 4
+      },
+      {
+        "prompt": "Which layout manager places widgets in rows and columns?",
+        "kind": "mc",
+        "choices": [
+          "grid",
+          "pack only",
+          "after",
+          "bind"
+        ],
+        "correct": 1
+      },
+      {
+        "prompt": "Why avoid a long blocking operation in a GUI callback?",
+        "kind": "mc",
+        "choices": [
+          "It disables type annotations",
+          "It prevents the event loop from handling other events",
+          "It automatically deletes the widget",
+          "It makes all variables global"
+        ],
+        "correct": 2
+      },
+      {
+        "prompt": "What does StringVar offer?",
+        "kind": "mc",
+        "choices": [
+          "A network packet",
+          "A static class",
+          "A Tkinter variable that can synchronize text with widgets",
+          "A file descriptor"
+        ],
+        "correct": 3
+      },
+      {
+        "prompt": "What is bind used for?",
+        "kind": "mc",
+        "choices": [
+          "Write JSON",
+          "Run mainloop twice",
+          "Install Tkinter",
+          "Connect an event pattern to a callback"
+        ],
+        "correct": 4
+      },
+      {
+        "prompt": "Why keep validation outside widget-specific logic?",
+        "kind": "mc",
+        "choices": [
+          "It can be tested without opening the GUI",
+          "It removes all callbacks",
+          "It automatically saves input",
+          "It makes all inputs valid"
+        ],
+        "correct": 1
+      },
+      {
+        "prompt": "Write a function parse_age(text) returning an int when valid and nonnegative, otherwise None, suitable for a GUI form.",
+        "kind": "coding",
+        "solution": "def parse_age(text):\n    try:\n        age=int(text)\n        return age if age>=0 else None\n    except ValueError:\n        return None\nassert parse_age(\"21\")==21 and parse_age(\"bad\") is None",
+        "tests": "assert parse_age(\"21\") == 21; assert parse_age(\"-1\") is None; assert parse_age(\"bad\") is None; assert parse_age(\"0\") == 0",
+        "starter_code": "def parse_age(text):\n    # Write your code here\n    pass"
+      },
+      {
+        "prompt": "Write make_label(name, score) returning a string suitable for a Tkinter Label, formatted \"Maya: 95\".",
+        "kind": "coding",
+        "solution": "def make_label(name,score):\n    return f\"{name}: {score}\"\nassert make_label(\"Maya\",95) == \"Maya: 95\"",
+        "tests": "assert make_label(\"Maya\",95) == \"Maya: 95\"; assert make_label(\"Leo\",2) == \"Leo: 2\"",
+        "starter_code": "def make_label(name, score):\n    # Write your code here\n    pass"
+      },
+      {
+        "prompt": "Define CounterState with click() incrementing count and returning the new count, so a GUI callback can update a label independently.",
+        "kind": "coding",
+        "solution": "class CounterState:\n    def __init__(self):\n        self.count=0\n    def click(self):\n        self.count+=1\n        return self.count\ns=CounterState()\nassert s.click()==1 and s.click()==2",
+        "tests": "a,b=CounterState(),CounterState(); assert a.click() == 1 and a.click() == 2 and b.click() == 1",
+        "starter_code": "class CounterState:\n    def __init__(self):\n        # Write your code here\n        pass\n\n    def click(self):\n        # Write your code here\n        pass"
+      }
+    ]
+  },
+  "33": {
+    "Modules and Namespaces": [
+      {
+        "prompt": "What is a namespace?",
+        "kind": "mc",
+        "choices": [
+          "A numeric data type",
+          "A mapping of names to objects",
+          "A copy of every object",
+          "A file extension"
+        ],
+        "correct": 2
+      },
+      {
+        "prompt": "Which scope does LEGB search first inside an ordinary function?",
+        "kind": "mc",
+        "choices": [
+          "Built-in",
+          "Enclosing",
+          "Local",
+          "Global"
+        ],
+        "correct": 3
+      },
+      {
+        "prompt": "What does nonlocal allow?",
+        "kind": "mc",
+        "choices": [
+          "Creating a new global module",
+          "Changing every same-named variable",
+          "Importing a package",
+          "Rebinding a name in an enclosing function scope"
+        ],
+        "correct": 4
+      },
+      {
+        "prompt": "If a function assigns x and reads x before that assignment, what happens without global/nonlocal?",
+        "kind": "mc",
+        "choices": [
+          "UnboundLocalError",
+          "Python automatically reads global x",
+          "The value is zero",
+          "Nothing"
+        ],
+        "correct": 1
+      },
+      {
+        "prompt": "What does import math as m bind?",
+        "kind": "mc",
+        "choices": [
+          "The string \"math\"",
+          "The module object to m",
+          "A copy of every math function",
+          "A local file named m.py"
+        ],
+        "correct": 2
+      },
+      {
+        "prompt": "Where are loaded modules cached?",
+        "kind": "mc",
+        "choices": [
+          "sys.argv",
+          "builtins",
+          "sys.modules",
+          "globals only"
+        ],
+        "correct": 3
+      },
+      {
+        "prompt": "What is __name__ for a script executed directly?",
+        "kind": "mc",
+        "choices": [
+          "None",
+          "__file__",
+          "__module__",
+          "__main__"
+        ],
+        "correct": 4
+      },
+      {
+        "prompt": "If you import an integer attribute directly and the source module rebinds it, what happens to your imported binding?",
+        "kind": "mc",
+        "choices": [
+          "It retains the original integer",
+          "It automatically updates",
+          "It is deleted",
+          "It becomes a module"
+        ],
+        "correct": 1
+      },
+      {
+        "prompt": "Write make_counter() returning a function that increases its own counter by one on each call. Two returned counters must be independent.",
+        "kind": "coding",
+        "solution": "def make_counter():\n    count = 0\n    def increment():\n        nonlocal count\n        count += 1\n        return count\n    return increment\na, b = make_counter(), make_counter()\nassert (a(), a(), b()) == (1, 2, 1)",
+        "tests": "a,b=make_counter(),make_counter(); assert (a(),a(),b(),a()) == (1,2,1,3)",
+        "starter_code": "def make_counter():\n    # Write your code here\n    pass"
+      },
+      {
+        "prompt": "Write a module defining multiply(a,b) and a main guard that prints 12 only when the module is directly executed.",
+        "kind": "coding",
+        "solution": "def multiply(a, b):\n    return a * b\nif __name__ == \"__main__\":\n    print(multiply(3, 4))",
+        "tests": "assert output.strip() == \"12\"; assert multiply(4,5) == 20",
+        "starter_code": "def multiply(a, b):\n    # Write your code here\n    pass"
+      },
+      {
+        "prompt": "Define a module variable count = 0 and a function reset_count() that rebinds it to 10.",
+        "kind": "coding",
+        "solution": "count = 0\ndef reset_count():\n    global count\n    count = 10\nreset_count()\nassert count == 10",
+        "tests": "assert callable(reset_count); ns[\"count\"]=4; reset_count(); assert ns[\"count\"] == 10",
+        "starter_code": "count = 0\n\ndef reset_count():\n    # Write your code here\n    pass"
+      }
+    ],
+    "Objects, Function Parameters, and Context Managers": [
+      {
+        "prompt": "Where is an ordinary per-instance attribute commonly stored?",
+        "kind": "mc",
+        "choices": [
+          "The instance dictionary",
+          "A shared global variable",
+          "The local scope of every method",
+          "The module cache"
+        ],
+        "correct": 1
+      },
+      {
+        "prompt": "What implicit argument does classmethod receive?",
+        "kind": "mc",
+        "choices": [
+          "None",
+          "The class",
+          "The current instance",
+          "The module"
+        ],
+        "correct": 2
+      },
+      {
+        "prompt": "What does *args collect?",
+        "kind": "mc",
+        "choices": [
+          "All arguments as strings",
+          "Only the last argument",
+          "Extra positional arguments as a tuple",
+          "Extra keyword arguments as a dict"
+        ],
+        "correct": 3
+      },
+      {
+        "prompt": "What does **kwargs collect?",
+        "kind": "mc",
+        "choices": [
+          "Extra positional arguments as a list",
+          "All arguments as a tuple",
+          "No arguments",
+          "Extra keyword arguments as a dictionary"
+        ],
+        "correct": 4
+      },
+      {
+        "prompt": "When is a default argument expression evaluated?",
+        "kind": "mc",
+        "choices": [
+          "When def executes",
+          "Every time the function is called",
+          "Only on a failed call",
+          "After the function returns"
+        ],
+        "correct": 1
+      },
+      {
+        "prompt": "What does a slash in a parameter signature indicate?",
+        "kind": "mc",
+        "choices": [
+          "All arguments are optional",
+          "Parameters before it are positional-only",
+          "Parameters after it are positional-only",
+          "Division of argument counts"
+        ],
+        "correct": 2
+      },
+      {
+        "prompt": "What value is assigned after as in a with statement?",
+        "kind": "mc",
+        "choices": [
+          "The return of __exit__",
+          "The exception type",
+          "The return value of __enter__",
+          "Always the manager itself"
+        ],
+        "correct": 3
+      },
+      {
+        "prompt": "What does a truthy __exit__ return do when an exception occurs?",
+        "kind": "mc",
+        "choices": [
+          "Raises it again",
+          "Re-executes the body",
+          "Prevents cleanup",
+          "Suppresses the exception"
+        ],
+        "correct": 4
+      },
+      {
+        "prompt": "Implement a class Point with an instance x and a classmethod from_double(x) that constructs a Point with twice x.",
+        "kind": "coding",
+        "solution": "class Point:\n    def __init__(self, x):\n        self.x = x\n    @classmethod\n    def from_double(cls, x):\n        return cls(x * 2)\nassert Point.from_double(3).x == 6",
+        "tests": "assert Point.from_double(4).x == 8; assert Point(3).x == 3; S=type(\"S\",(Point,),{}); assert isinstance(S.from_double(2),S)",
+        "starter_code": "class Point:\n    def __init__(self, x):\n        # Write your code here\n        pass\n\n    def from_double(cls, x):\n        # Write your code here\n        pass"
+      },
+      {
+        "prompt": "Write combine(first, /, *rest, label=\"result\") returning (label, sum of the positional values).",
+        "kind": "coding",
+        "solution": "def combine(first, /, *rest, label=\"result\"):\n    return label, first + sum(rest)\nassert combine(2, 3, label=\"sum\") == (\"sum\", 5)",
+        "tests": "assert combine(2,3,label=\"sum\") == (\"sum\",5); assert combine(4) == (\"result\",4); raises(TypeError,lambda:combine(first=4))",
+        "starter_code": "def combine(first, /, *rest, label='result'):\n    # Write your code here\n    pass"
+      },
+      {
+        "prompt": "Implement a context manager Flag that sets active=True on enter, returns itself, and restores active=False on exit without suppressing exceptions.",
+        "kind": "coding",
+        "solution": "class Flag:\n    def __init__(self):\n        self.active = False\n    def __enter__(self):\n        self.active = True\n        return self\n    def __exit__(self, exc_type, exc, tb):\n        self.active = False\n        return False\nf = Flag()\nwith f:\n    assert f.active\nassert not f.active",
+        "tests": "f=Flag(); assert not f.active; assert f.__enter__() is f and f.active; f.__exit__(None,None,None); assert not f.active; raises(ValueError,lambda:fail_with(f)); assert not f.active",
+        "starter_code": "class Flag:\n    def __init__(self):\n        # Write your code here\n        pass\n\n    def __enter__(self):\n        # Write your code here\n        pass\n\n    def __exit__(self, exc_type, exc, tb):\n        # Write your code here\n        pass"
+      }
+    ],
+    "Asymptotic Analysis and Searching": [
+      {
+        "prompt": "What is the tight growth of 4n² + 9n + 1?",
+        "kind": "mc",
+        "choices": [
+          "Θ(n)",
+          "Θ(log n)",
+          "Θ(1)",
+          "Θ(n²)"
+        ],
+        "correct": 4
+      },
+      {
+        "prompt": "Which case represents asymptotic worst-case linear search?",
+        "kind": "mc",
+        "choices": [
+          "Target absent from an n-item list",
+          "Target first",
+          "List size always zero",
+          "Target always second"
+        ],
+        "correct": 1
+      },
+      {
+        "prompt": "What is the worst-case time of binary search on a sorted list?",
+        "kind": "mc",
+        "choices": [
+          "O(1)",
+          "O(log n)",
+          "O(n)",
+          "O(n²)"
+        ],
+        "correct": 2
+      },
+      {
+        "prompt": "What prerequisite does ordinary binary search require?",
+        "kind": "mc",
+        "choices": [
+          "A dictionary",
+          "An unsorted list",
+          "Items ordered consistently with comparison",
+          "Unique items"
+        ],
+        "correct": 3
+      },
+      {
+        "prompt": "What is the amortized cost of list append?",
+        "kind": "mc",
+        "choices": [
+          "O(n²)",
+          "O(log n) always",
+          "O(n) always",
+          "O(1)"
+        ],
+        "correct": 4
+      },
+      {
+        "prompt": "How many pairs are visited by for i in range(n): for j in range(i)?",
+        "kind": "mc",
+        "choices": [
+          "n(n-1)/2",
+          "n",
+          "2n",
+          "n² exactly"
+        ],
+        "correct": 1
+      },
+      {
+        "prompt": "What does getsizeof(list) generally measure?",
+        "kind": "mc",
+        "choices": [
+          "Maximum possible list size",
+          "Shallow size of the list object",
+          "Total size of all reachable objects",
+          "Execution time"
+        ],
+        "correct": 2
+      },
+      {
+        "prompt": "Why can sorting then binary searching be worse for a single lookup?",
+        "kind": "mc",
+        "choices": [
+          "Sorting destroys all data",
+          "Binary search requires a set",
+          "Sorting can cost more than one linear scan",
+          "Binary search never terminates"
+        ],
+        "correct": 3
+      },
+      {
+        "prompt": "Implement linear_find(values, target), returning first matching index or -1.",
+        "kind": "coding",
+        "solution": "def linear_find(values, target):\n    for i, value in enumerate(values):\n        if value == target:\n            return i\n    return -1\nassert linear_find([4, 2, 4], 4) == 0",
+        "tests": "assert linear_find([4,2,4],4) == 0; assert linear_find([],4) == -1; assert linear_find([1],9) == -1",
+        "starter_code": "def linear_find(values, target):\n    # Write your code here\n    pass"
+      },
+      {
+        "prompt": "Implement iterative binary search returning an index of target in a sorted list, or -1.",
+        "kind": "coding",
+        "solution": "def binary_find(values, target):\n    low, high = 0, len(values)\n    while low < high:\n        middle = (low + high) // 2\n        if values[middle] == target:\n            return middle\n        if values[middle] < target:\n            low = middle + 1\n        else:\n            high = middle\n    return -1\nassert binary_find([1, 3, 9], 9) == 2\nassert binary_find([], 9) == -1",
+        "tests": "assert binary_find([1,3,9],9) == 2; assert binary_find([],9) == -1; assert binary_find([1,3,9],2) == -1; assert binary_find([1],1) == 0",
+        "starter_code": "def binary_find(values, target):\n    # Write your code here\n    pass"
+      },
+      {
+        "prompt": "Write pair_count(n) returning how many pairs (i,j) satisfy 0 <= j < i < n using constant-time arithmetic (for nonnegative integers).",
+        "kind": "coding",
+        "solution": "def pair_count(n):\n    return n * (n - 1) // 2\nassert pair_count(5) == 10",
+        "tests": "assert pair_count(5)==10; assert pair_count(0)==0; assert pair_count(100)==4950",
+        "starter_code": "def pair_count(n):\n    # Write your code here\n    pass"
+      }
+    ],
+    "Databases and SQLite": [
+      {
+        "prompt": "What identifies a row uniquely?",
+        "kind": "mc",
+        "choices": [
+          "Column name",
+          "NULL",
+          "Primary key",
+          "Foreign key alone"
+        ],
+        "correct": 3
+      },
+      {
+        "prompt": "What models a many-to-many relationship?",
+        "kind": "mc",
+        "choices": [
+          "A single text field containing comma-separated IDs",
+          "Duplicate columns",
+          "A NULL value",
+          "A junction table with foreign keys"
+        ],
+        "correct": 4
+      },
+      {
+        "prompt": "Which SQL condition finds missing values?",
+        "kind": "mc",
+        "choices": [
+          "IS NULL",
+          "= NULL",
+          "!= NULL",
+          "= \"\""
+        ],
+        "correct": 1
+      },
+      {
+        "prompt": "What does DELETE FROM item without WHERE do?",
+        "kind": "mc",
+        "choices": [
+          "Raises an error always",
+          "Deletes every row in item",
+          "Deletes the table schema",
+          "Deletes the first row only"
+        ],
+        "correct": 2
+      },
+      {
+        "prompt": "Which join includes unmatched rows from the left table?",
+        "kind": "mc",
+        "choices": [
+          "CROSS JOIN",
+          "SELECT",
+          "LEFT JOIN",
+          "INNER JOIN"
+        ],
+        "correct": 3
+      },
+      {
+        "prompt": "Why use ? placeholders in sqlite3?",
+        "kind": "mc",
+        "choices": [
+          "Insert table names as parameters",
+          "Automatically create indexes",
+          "Disable transactions",
+          "Bind values safely rather than concatenate SQL"
+        ],
+        "correct": 4
+      },
+      {
+        "prompt": "What does a connection context manager do on ordinary successful transaction exit?",
+        "kind": "mc",
+        "choices": [
+          "Commits pending changes",
+          "Closes the connection automatically",
+          "Deletes the database",
+          "Always rolls back"
+        ],
+        "correct": 1
+      },
+      {
+        "prompt": "What does COUNT(column) exclude?",
+        "kind": "mc",
+        "choices": [
+          "Negative values",
+          "NULL values",
+          "Zeros",
+          "Duplicates always"
+        ],
+        "correct": 2
+      },
+      {
+        "prompt": "Write a Python function add_item(db, name, stock) inserting values into an existing item(name,stock) table using placeholders.",
+        "kind": "coding",
+        "solution": "def add_item(db, name, stock):\n    db.execute(\"INSERT INTO item(name, stock) VALUES (?, ?)\", (name, stock))",
+        "tests": "db=sqlite3.connect(\":memory:\"); db.execute(\"CREATE TABLE item (name TEXT, stock INTEGER)\"); add_item(db,\"pen\",4); add_item(db,\"a'b\",2); assert db.execute(\"SELECT * FROM item ORDER BY stock\").fetchall()==[(\"a'b\",2),(\"pen\",4)]",
+        "starter_code": "def add_item(db, name, stock):\n    # Write your code here\n    pass"
+      },
+      {
+        "prompt": "Write a Python function low_stock(db, maximum) returning names and stock values of items with stock <= maximum, ordered by stock.",
+        "kind": "coding",
+        "solution": "def low_stock(db, maximum):\n    return db.execute(\"SELECT name, stock FROM item WHERE stock <= ? ORDER BY stock\", (maximum,)).fetchall()",
+        "tests": "db=sqlite3.connect(\":memory:\"); db.execute(\"CREATE TABLE item (name TEXT, stock INTEGER)\"); db.executemany(\"INSERT INTO item VALUES (?,?)\",[(\"pen\",4),(\"book\",2),(\"paper\",6)]); assert low_stock(db,4)==[(\"book\",2),(\"pen\",4)]; assert low_stock(db,-1)==[]",
+        "starter_code": "def low_stock(db, maximum):\n    # Write your code here\n    pass"
+      },
+      {
+        "prompt": "Write SQL (assign it to a Python string named sql) creating enrollment(student_id, course_id) with a composite primary key and foreign keys referencing student(id) and course(id).",
+        "kind": "coding",
+        "solution": "sql = \"\"\"\nCREATE TABLE enrollment (\n    student_id INTEGER NOT NULL REFERENCES student(id),\n    course_id INTEGER NOT NULL REFERENCES course(id),\n    PRIMARY KEY (student_id, course_id)\n)\n\"\"\"",
+        "tests": "db=sqlite3.connect(\":memory:\"); db.execute(\"PRAGMA foreign_keys=ON\"); db.execute(\"CREATE TABLE student(id INTEGER PRIMARY KEY)\"); db.execute(\"CREATE TABLE course(id INTEGER PRIMARY KEY)\"); db.executescript(sql); db.execute(\"INSERT INTO student VALUES(1)\"); db.execute(\"INSERT INTO course VALUES(2)\"); db.execute(\"INSERT INTO enrollment VALUES(1,2)\"); raises(sqlite3.IntegrityError,lambda:db.execute(\"INSERT INTO enrollment VALUES(1,2)\")); raises(sqlite3.IntegrityError,lambda:db.execute(\"INSERT INTO enrollment VALUES(1,3)\"))",
+        "starter_code": "sql = \"\"\"\n\n\"\"\"\n# Write your SQL above"
+      }
+    ],
+    "Comprehensions and Iteration": [
+      {
+        "prompt": "What is [x*2 for x in [1,2,3] if x > 1]?",
+        "kind": "mc",
+        "choices": [
+          "[1, 2, 3]",
+          "[4, 6]",
+          "[2, 4, 6]",
+          "[2, 3]"
+        ],
+        "correct": 2
+      },
+      {
+        "prompt": "Which comprehension produces a dictionary?",
+        "kind": "mc",
+        "choices": [
+          "[x for x in range(3)]",
+          "(x for x in range(3))",
+          "{x: x*x for x in range(3)}",
+          "{x for x in range(3)}"
+        ],
+        "correct": 3
+      },
+      {
+        "prompt": "Which object can be a set element?",
+        "kind": "mc",
+        "choices": [
+          "A list",
+          "A dictionary",
+          "A set",
+          "A tuple of integers"
+        ],
+        "correct": 4
+      },
+      {
+        "prompt": "What does iter(iterable) return?",
+        "kind": "mc",
+        "choices": [
+          "An iterator",
+          "Always a list",
+          "The first element",
+          "A Boolean"
+        ],
+        "correct": 1
+      },
+      {
+        "prompt": "Which method yields the next element?",
+        "kind": "mc",
+        "choices": [
+          "__contains__",
+          "__next__",
+          "__iter__ only",
+          "__len__"
+        ],
+        "correct": 2
+      },
+      {
+        "prompt": "Which exception signals iterator exhaustion?",
+        "kind": "mc",
+        "choices": [
+          "ValueError",
+          "TypeError",
+          "StopIteration",
+          "IndexError always"
+        ],
+        "correct": 3
+      },
+      {
+        "prompt": "What should iter(iterator) return for a conventional iterator?",
+        "kind": "mc",
+        "choices": [
+          "A new list",
+          "The next element",
+          "None",
+          "The same iterator"
+        ],
+        "correct": 4
+      },
+      {
+        "prompt": "What happens to the iteration variable of a Python 3 comprehension?",
+        "kind": "mc",
+        "choices": [
+          "It does not leak into the surrounding scope",
+          "It is always global",
+          "It overwrites every existing name",
+          "It becomes a tuple"
+        ],
+        "correct": 1
+      },
+      {
+        "prompt": "Write positive_flat(rows) to flatten a nested list of integers while keeping only positive numbers, using a comprehension.",
+        "kind": "coding",
+        "solution": "def positive_flat(rows):\n    return [x for row in rows for x in row if x > 0]\nassert positive_flat([[1,-2], [3]]) == [1,3]",
+        "tests": "assert positive_flat([[1,-2],[3]])==[1,3]; assert positive_flat([[],[-2,0]])==[]",
+        "starter_code": "def positive_flat(rows):\n    # Write your code here\n    pass"
+      },
+      {
+        "prompt": "Write initial_counts(words) returning a dictionary mapping each nonempty word to its length.",
+        "kind": "coding",
+        "solution": "def initial_counts(words):\n    return {word: len(word) for word in words if word}\nassert initial_counts([\"hi\", \"\", \"cat\"]) == {\"hi\": 2, \"cat\": 3}",
+        "tests": "assert initial_counts([\"hi\",\"\",\"cat\"])=={\"hi\":2,\"cat\":3}; assert initial_counts([])=={}",
+        "starter_code": "def initial_counts(words):\n    # Write your code here\n    pass"
+      },
+      {
+        "prompt": "Implement a one-shot iterator EvenUntil(stop) that produces 0,2,4,... strictly below stop.",
+        "kind": "coding",
+        "solution": "class EvenUntil:\n    def __init__(self, stop):\n        self.current, self.stop = 0, stop\n    def __iter__(self):\n        return self\n    def __next__(self):\n        if self.current >= self.stop:\n            raise StopIteration\n        value = self.current\n        self.current += 2\n        return value\nassert list(EvenUntil(5)) == [0, 2, 4]",
+        "tests": "a=EvenUntil(5); assert iter(a) is a; assert list(a)==[0,2,4]; assert list(a)==[]; assert list(EvenUntil(0))==[]",
+        "starter_code": "class EvenUntil:\n    def __init__(self, stop):\n        # Write your code here\n        pass\n\n    def __iter__(self):\n        # Write your code here\n        pass\n\n    def __next__(self):\n        # Write your code here\n        pass"
+      }
+    ],
+    "Generators and Lazy Evaluation": [
+      {
+        "prompt": "When does a generator function's body first run?",
+        "kind": "mc",
+        "choices": [
+          "When the generator is resumed",
+          "When def executes",
+          "Immediately when the function is called",
+          "When the generator is garbage-collected"
+        ],
+        "correct": 1
+      },
+      {
+        "prompt": "What does yield do?",
+        "kind": "mc",
+        "choices": [
+          "Deletes local variables",
+          "Produces one value and suspends execution",
+          "Ends the function permanently",
+          "Returns a list of all values"
+        ],
+        "correct": 2
+      },
+      {
+        "prompt": "What happens after an exhausted generator is iterated again?",
+        "kind": "mc",
+        "choices": [
+          "It yields the final value again",
+          "It becomes a list",
+          "It yields no values",
+          "It restarts automatically"
+        ],
+        "correct": 3
+      },
+      {
+        "prompt": "Which syntax creates a generator expression?",
+        "kind": "mc",
+        "choices": [
+          "[x*x for x in values]",
+          "{x*x for x in values}",
+          "{x:x*x for x in values}",
+          "(x*x for x in values)"
+        ],
+        "correct": 4
+      },
+      {
+        "prompt": "What does yield from values do?",
+        "kind": "mc",
+        "choices": [
+          "Delegates to iteration over values",
+          "Yields values as one list only",
+          "Sorts values",
+          "Calls values as a function"
+        ],
+        "correct": 1
+      },
+      {
+        "prompt": "Which tool can consume just the first five values of an infinite iterator?",
+        "kind": "mc",
+        "choices": [
+          "sum without a limit",
+          "itertools.islice",
+          "list without a limit",
+          "sorted without a limit"
+        ],
+        "correct": 2
+      },
+      {
+        "prompt": "When does ordinary zip stop?",
+        "kind": "mc",
+        "choices": [
+          "Only when all values match",
+          "After one pair",
+          "At the shortest input",
+          "At the longest input"
+        ],
+        "correct": 3
+      },
+      {
+        "prompt": "How does takewhile differ from filter?",
+        "kind": "mc",
+        "choices": [
+          "It keeps every later true element",
+          "It counts elements",
+          "It returns a dictionary",
+          "It stops at the first false predicate"
+        ],
+        "correct": 4
+      },
+      {
+        "prompt": "Write running_max(values), yielding the largest value seen so far after each input.",
+        "kind": "coding",
+        "solution": "def running_max(values):\n    current = None\n    for value in values:\n        if current is None or value > current:\n            current = value\n        yield current\nassert list(running_max([3,1,5])) == [3,3,5]",
+        "tests": "a=running_max([3,1,5]); assert iter(a) is a and next(a)==3 and list(a)==[3,5]; assert list(running_max([-4,-5]))==[-4,-4]; assert list(running_max([]))==[]",
+        "starter_code": "def running_max(values):\n    # Write your code here\n    pass"
+      },
+      {
+        "prompt": "Write positives(values) yielding positive numbers lazily and squares(values) yielding squares. Compose them.",
+        "kind": "coding",
+        "solution": "def positives(values):\n    for value in values:\n        if value > 0:\n            yield value\ndef squares(values):\n    for value in values:\n        yield value * value\nassert list(squares(positives([-1,2,3]))) == [4,9]",
+        "tests": "assert list(squares(positives([-1,2,3])))==[4,9]; assert iter(positives([])) is not None; assert iter(squares([1])) is not None",
+        "starter_code": "def positives(values):\n    # Write your code here\n    pass\n\ndef squares(values):\n    # Write your code here\n    pass"
+      },
+      {
+        "prompt": "Write an infinite multiples(step) generator starting at 0, then consume its first four values with islice.",
+        "kind": "coding",
+        "solution": "from itertools import islice\ndef multiples(step):\n    value = 0\n    while True:\n        yield value\n        value += step\nassert list(islice(multiples(3), 4)) == [0,3,6,9]",
+        "tests": "from itertools import islice; assert list(islice(multiples(3),4))==[0,3,6,9]; assert list(islice(multiples(2),3))==[0,2,4]",
+        "starter_code": "def multiples(step):\n    # Write your code here\n    pass"
+      }
+    ],
+    "Python's Data Model and Inheritance": [
+      {
+        "prompt": "Which method implements len(x)?",
+        "kind": "mc",
+        "choices": [
+          "__bool__",
+          "__getitem__",
+          "__str__",
+          "__len__"
+        ],
+        "correct": 4
+      },
+      {
+        "prompt": "What type must __bool__ return?",
+        "kind": "mc",
+        "choices": [
+          "bool",
+          "int",
+          "str",
+          "None"
+        ],
+        "correct": 1
+      },
+      {
+        "prompt": "What object is passed to __getitem__ for x[1:4]?",
+        "kind": "mc",
+        "choices": [
+          "int",
+          "slice",
+          "tuple of strings",
+          "range always"
+        ],
+        "correct": 2
+      },
+      {
+        "prompt": "What does NotImplemented signal in an operator method?",
+        "kind": "mc",
+        "choices": [
+          "Return false always",
+          "Delete the object",
+          "Allow Python to try compatible alternative dispatch",
+          "Raise an exception immediately"
+        ],
+        "correct": 3
+      },
+      {
+        "prompt": "What must hold if two hashable objects compare equal?",
+        "kind": "mc",
+        "choices": [
+          "They must be identical",
+          "Their hashes must differ",
+          "Their repr must match",
+          "Their hashes are equal"
+        ],
+        "correct": 4
+      },
+      {
+        "prompt": "What does super() follow in multiple inheritance?",
+        "kind": "mc",
+        "choices": [
+          "The method resolution order",
+          "The oldest base class always",
+          "Class creation time",
+          "Alphabetical order"
+        ],
+        "correct": 1
+      },
+      {
+        "prompt": "Which expression tests identity?",
+        "kind": "mc",
+        "choices": [
+          "a != b",
+          "a is b",
+          "a == b",
+          "a <= b"
+        ],
+        "correct": 2
+      },
+      {
+        "prompt": "What method implements membership if provided?",
+        "kind": "mc",
+        "choices": [
+          "__neg__",
+          "__setattr__",
+          "__contains__",
+          "__repr__"
+        ],
+        "correct": 3
+      },
+      {
+        "prompt": "Implement a class Bag wrapping a tuple, with len(), iteration, and membership support.",
+        "kind": "coding",
+        "solution": "class Bag:\n    def __init__(self, values):\n        self._values = tuple(values)\n    def __len__(self):\n        return len(self._values)\n    def __iter__(self):\n        return iter(self._values)\n    def __contains__(self, value):\n        return value in self._values\nb = Bag([1,2])\nassert len(b) == 2 and 2 in b",
+        "tests": "b=Bag([1,2]); assert len(b)==2 and list(b)==[1,2] and 2 in b and 4 not in b; assert len(Bag([]))==0",
+        "starter_code": "class Bag:\n    def __init__(self, values):\n        # Write your code here\n        pass\n\n    def __len__(self):\n        # Write your code here\n        pass\n\n    def __iter__(self):\n        # Write your code here\n        pass\n\n    def __contains__(self, value):\n        # Write your code here\n        pass"
+      },
+      {
+        "prompt": "Implement a class Amount with equality and addition for Amount operands; return NotImplemented for other types.",
+        "kind": "coding",
+        "solution": "class Amount:\n    def __init__(self, value):\n        self.value = value\n    def __eq__(self, other):\n        if not isinstance(other, Amount):\n            return NotImplemented\n        return self.value == other.value\n    def __add__(self, other):\n        if not isinstance(other, Amount):\n            return NotImplemented\n        return Amount(self.value + other.value)\nassert Amount(2) + Amount(3) == Amount(5)",
+        "tests": "assert Amount(2)+Amount(3)==Amount(5); assert not Amount(2)==Amount(3); assert Amount(2).__eq__(\"x\") is NotImplemented; assert Amount(2).__add__(1) is NotImplemented",
+        "starter_code": "class Amount:\n    def __init__(self, value):\n        # Write your code here\n        pass\n\n    def __eq__(self, other):\n        # Write your code here\n        pass\n\n    def __add__(self, other):\n        # Write your code here\n        pass"
+      },
+      {
+        "prompt": "Define Base.describe() returning \"base\" and Derived overriding it to append \"!\" using super.",
+        "kind": "coding",
+        "solution": "class Base:\n    def describe(self):\n        return \"base\"\nclass Derived(Base):\n    def describe(self):\n        return super().describe() + \"!\"\nassert Derived().describe() == \"base!\"",
+        "tests": "assert Base().describe()==\"base\"; assert Derived().describe()==\"base!\"",
+        "starter_code": "class Base:\n    def describe(self):\n        # Write your code here\n        pass\n\nclass Derived(Base):\n    def describe(self):\n        # Write your code here\n        pass"
+      }
+    ],
+    "Recursion and Memoization": [
+      {
+        "prompt": "What is the base case?",
+        "kind": "mc",
+        "choices": [
+          "A global cache",
+          "A loop body",
+          "A case whose answer is computed without another recursive call",
+          "The first function in a file"
+        ],
+        "correct": 3
+      },
+      {
+        "prompt": "What happens to the caller during a recursive call?",
+        "kind": "mc",
+        "choices": [
+          "Its variables become global",
+          "It disappears immediately",
+          "It runs concurrently by default",
+          "Its frame remains suspended until the result returns"
+        ],
+        "correct": 4
+      },
+      {
+        "prompt": "Does Python generally eliminate tail-recursive stack frames?",
+        "kind": "mc",
+        "choices": [
+          "No",
+          "Yes, always",
+          "Only with lru_cache",
+          "Only for negative values"
+        ],
+        "correct": 1
+      },
+      {
+        "prompt": "What causes the naive Fibonacci recursion's exponential call growth?",
+        "kind": "mc",
+        "choices": [
+          "It has no base case",
+          "Repeated overlapping subproblems",
+          "Every call uses a list",
+          "It sorts data"
+        ],
+        "correct": 2
+      },
+      {
+        "prompt": "What does memoization store?",
+        "kind": "mc",
+        "choices": [
+          "Only exception messages",
+          "A stack trace",
+          "Results keyed by relevant arguments",
+          "Every source-code line"
+        ],
+        "correct": 3
+      },
+      {
+        "prompt": "What property is important for lru_cache arguments?",
+        "kind": "mc",
+        "choices": [
+          "Mutability",
+          "They must be strings",
+          "They must be lists",
+          "Hashability"
+        ],
+        "correct": 4
+      },
+      {
+        "prompt": "What is stack depth for a binary recursion of height h?",
+        "kind": "mc",
+        "choices": [
+          "O(h)",
+          "Always O(1)",
+          "Always O(2^h)",
+          "Always O(h²)"
+        ],
+        "correct": 1
+      },
+      {
+        "prompt": "What is the typical benefit of caching overlapping pure subproblems?",
+        "kind": "mc",
+        "choices": [
+          "Eliminates all stack frames",
+          "Trades memory for reduced repeated computation",
+          "Removes all memory use",
+          "Changes the mathematical result"
+        ],
+        "correct": 2
+      },
+      {
+        "prompt": "Implement recursive count_leaves(tree) where a leaf is an integer and a subtree is a list.",
+        "kind": "coding",
+        "solution": "def count_leaves(tree):\n    if isinstance(tree, int):\n        return 1\n    return sum(count_leaves(child) for child in tree)\nassert count_leaves([1,[2,[3]],[]]) == 3",
+        "tests": "assert count_leaves([1,[2,[3]],[]])==3; assert count_leaves([])==0; assert count_leaves(9)==1",
+        "starter_code": "def count_leaves(tree):\n    # Write your code here\n    pass"
+      },
+      {
+        "prompt": "Write factorial(n) using a tail-recursive helper that carries an accumulator (assume n >= 0).",
+        "kind": "coding",
+        "solution": "def factorial(n):\n    def go(k, product):\n        if k == 0:\n            return product\n        return go(k - 1, product * k)\n    return go(n, 1)\nassert factorial(5) == 120",
+        "tests": "assert factorial(0)==1; assert factorial(5)==120; assert factorial(3)==6",
+        "starter_code": "def factorial(n):\n    # Write your code here\n    pass"
+      },
+      {
+        "prompt": "Write memoized fibonacci(n) using a dictionary local to the outer function.",
+        "kind": "coding",
+        "solution": "def fibonacci(n):\n    cache = {0:0, 1:1}\n    def go(i):\n        if i not in cache:\n            cache[i] = go(i-1) + go(i-2)\n        return cache[i]\n    return go(n)\nassert fibonacci(10) == 55",
+        "tests": "assert fibonacci(0)==0; assert fibonacci(1)==1; assert fibonacci(10)==55; assert fibonacci(30)==832040",
+        "starter_code": "def fibonacci(n):\n    # Write your code here\n    pass"
+      }
+    ],
+    "Functional Programming": [
+      {
+        "prompt": "What is a higher-order function?",
+        "kind": "mc",
+        "choices": [
+          "A class constructor only",
+          "A function that accepts or returns a function",
+          "A function written at the top of a file",
+          "A recursive function only"
+        ],
+        "correct": 2
+      },
+      {
+        "prompt": "What is a lambda body?",
+        "kind": "mc",
+        "choices": [
+          "A class definition",
+          "A for statement",
+          "One expression",
+          "Any sequence of statements"
+        ],
+        "correct": 3
+      },
+      {
+        "prompt": "What does a closure capture?",
+        "kind": "mc",
+        "choices": [
+          "A serialized copy of all globals",
+          "The caller's entire stack",
+          "Only integer values",
+          "Bindings from an enclosing scope"
+        ],
+        "correct": 4
+      },
+      {
+        "prompt": "What does map(f, xs) do?",
+        "kind": "mc",
+        "choices": [
+          "Produces f(x) for each x",
+          "Keeps only truthy x",
+          "Accumulates one value",
+          "Sorts xs"
+        ],
+        "correct": 1
+      },
+      {
+        "prompt": "What does filter(predicate, xs) retain?",
+        "kind": "mc",
+        "choices": [
+          "Only the first item",
+          "Items for which the predicate is truthy",
+          "Predicate return values",
+          "All items unconditionally"
+        ],
+        "correct": 2
+      },
+      {
+        "prompt": "What does partial(func, x) produce?",
+        "kind": "mc",
+        "choices": [
+          "A list of arguments",
+          "A copy of source code",
+          "A callable with an argument pre-filled",
+          "The result of func in every case"
+        ],
+        "correct": 3
+      },
+      {
+        "prompt": "What does reduce(f, xs, initial) do?",
+        "kind": "mc",
+        "choices": [
+          "Transforms each item independently",
+          "Removes duplicates",
+          "Filters out false values",
+          "Combines a running result with each item"
+        ],
+        "correct": 4
+      },
+      {
+        "prompt": "What is a pure function?",
+        "kind": "mc",
+        "choices": [
+          "One whose result depends on inputs without externally visible effects",
+          "One using only variables named x",
+          "One with no parameters",
+          "One always returning None"
+        ],
+        "correct": 1
+      },
+      {
+        "prompt": "Write compose(f,g) returning a function that computes f(g(x)).",
+        "kind": "coding",
+        "solution": "def compose(f, g):\n    return lambda x: f(g(x))\nassert compose(str, abs)(-4) == \"4\"",
+        "tests": "assert compose(str,abs)(-4)==\"4\"; assert compose(lambda x:x+1,lambda x:x*2)(3)==7",
+        "starter_code": "def compose(f, g):\n    # Write your code here\n    pass"
+      },
+      {
+        "prompt": "Define above(threshold) returning a predicate and use it with filter to select values strictly larger than 5.",
+        "kind": "coding",
+        "solution": "def above(threshold):\n    return lambda x: x > threshold\nassert list(filter(above(5), [2,5,7])) == [7]",
+        "tests": "assert list(filter(above(5),[2,5,7]))==[7]; assert above(1)(2) and not above(1)(1)",
+        "starter_code": "def above(threshold):\n    # Write your code here\n    pass"
+      },
+      {
+        "prompt": "Use functools.partial to create a callable named triple that always multiplies by 3.",
+        "kind": "coding",
+        "solution": "from functools import partial\ndef multiply(a, b):\n    return a * b\ntriple = partial(multiply, 3)\nassert triple(4) == 12",
+        "tests": "assert triple(4)==12; assert triple(0)==0; assert triple(-2)==-6",
+        "starter_code": "# Define a callable named triple\n"
+      }
+    ],
+    "Decorators": [
+      {
+        "prompt": "When is a decorator applied to a function?",
+        "kind": "mc",
+        "choices": [
+          "When the def statement executes",
+          "Only on its first call",
+          "When its result is returned",
+          "When its module is unloaded"
+        ],
+        "correct": 1
+      },
+      {
+        "prompt": "What is @d above def f equivalent to after definition?",
+        "kind": "mc",
+        "choices": [
+          "d()",
+          "f = d(f)",
+          "d = f(d)",
+          "f = f()"
+        ],
+        "correct": 2
+      },
+      {
+        "prompt": "In @outer then @inner above f, which decorator is applied first?",
+        "kind": "mc",
+        "choices": [
+          "Both simultaneously",
+          "Neither",
+          "inner",
+          "outer"
+        ],
+        "correct": 3
+      },
+      {
+        "prompt": "What is the purpose of functools.wraps?",
+        "kind": "mc",
+        "choices": [
+          "Automatically forward all calls",
+          "Catch all exceptions",
+          "Automatically cache every result",
+          "Preserve metadata of the wrapped function"
+        ],
+        "correct": 4
+      },
+      {
+        "prompt": "What must a wrapper do to preserve a return value?",
+        "kind": "mc",
+        "choices": [
+          "Return the original function's result",
+          "Only print the result",
+          "Return None",
+          "Call the decorator again"
+        ],
+        "correct": 1
+      },
+      {
+        "prompt": "What makes an instance callable?",
+        "kind": "mc",
+        "choices": [
+          "__repr__",
+          "__call__",
+          "__len__",
+          "__eq__"
+        ],
+        "correct": 2
+      },
+      {
+        "prompt": "What does a parameterized decorator factory return?",
+        "kind": "mc",
+        "choices": [
+          "A tuple of all decorated calls",
+          "A class instance always",
+          "A decorator configured with those arguments",
+          "A decorated function result immediately"
+        ],
+        "correct": 3
+      },
+      {
+        "prompt": "Which method enables a callable object stored in a class to customize attribute binding?",
+        "kind": "mc",
+        "choices": [
+          "__contains__",
+          "__add__",
+          "__bool__",
+          "__get__"
+        ],
+        "correct": 4
+      },
+      {
+        "prompt": "Write a decorator log_call that prints \"calling\" before calling the original function, preserving metadata and the return value.",
+        "kind": "coding",
+        "solution": "from functools import wraps\ndef log_call(f):\n    @wraps(f)\n    def wrapper(*args, **kwargs):\n        print(\"calling\")\n        return f(*args, **kwargs)\n    return wrapper",
+        "tests": "f=log_call(lambda x:x+1); buf=io.StringIO(); ctx=contextlib.redirect_stdout(buf); ctx.__enter__(); result=f(4); ctx.__exit__(None,None,None); assert result==5 and buf.getvalue().strip()==\"calling\" and f.__name__==\"<lambda>\"",
+        "starter_code": "def log_call(f):\n    # Write your code here\n    pass"
+      },
+      {
+        "prompt": "Write a decorator factory prefix(text) that prefixes the returned string from the decorated function.",
+        "kind": "coding",
+        "solution": "from functools import wraps\ndef prefix(text):\n    def decorate(f):\n        @wraps(f)\n        def wrapper(*args, **kwargs):\n            return text + f(*args, **kwargs)\n        return wrapper\n    return decorate",
+        "tests": "f=prefix(\"hi \")(lambda x:x.upper()); assert f(\"bob\")==\"hi BOB\"; assert prefix(\"!\")(lambda:\"a\")()==\"!a\"",
+        "starter_code": "def prefix(text):\n    # Write your code here\n    pass"
+      },
+      {
+        "prompt": "Implement a callable decorator class CountCalls storing a count of attempted invocations of a standalone decorated function.",
+        "kind": "coding",
+        "solution": "class CountCalls:\n    def __init__(self, f):\n        self.f = f\n        self.count = 0\n    def __call__(self, *args, **kwargs):\n        self.count += 1\n        return self.f(*args, **kwargs)\n@CountCalls\ndef double(x):\n    return x * 2\nassert double(3) == 6 and double.count == 1",
+        "tests": "f=CountCalls(lambda x:x+1); assert f.count==0 and f(3)==4 and f(8)==9 and f.count==2",
+        "starter_code": "class CountCalls:\n    def __init__(self, f):\n        # Write your code here\n        pass\n\n    def __call__(self, *args, **kwargs):\n        # Write your code here\n        pass"
+      }
+    ],
+    "Class Design": [
+      {
+        "prompt": "What is a property used for?",
+        "kind": "mc",
+        "choices": [
+          "Create global variables",
+          "Force all attributes into dictionaries",
+          "Disable exceptions",
+          "Expose attribute-style access with computed values or validation"
+        ],
+        "correct": 4
+      },
+      {
+        "prompt": "Why assign self._value inside a value setter?",
+        "kind": "mc",
+        "choices": [
+          "Avoid recursively invoking the same setter",
+          "Create a global name",
+          "Bypass all type checks automatically",
+          "Delete the property"
+        ],
+        "correct": 1
+      },
+      {
+        "prompt": "What does an underscore prefix usually convey?",
+        "kind": "mc",
+        "choices": [
+          "A type annotation",
+          "Non-public implementation convention",
+          "Enforced security boundary",
+          "A classmethod"
+        ],
+        "correct": 2
+      },
+      {
+        "prompt": "What does dataclass field(default_factory=list) ensure?",
+        "kind": "mc",
+        "choices": [
+          "An immutable tuple",
+          "No initializer",
+          "A fresh list per instance",
+          "One shared list"
+        ],
+        "correct": 3
+      },
+      {
+        "prompt": "What does frozen=True guarantee for ordinary dataclass assignment?",
+        "kind": "mc",
+        "choices": [
+          "All contained objects are deeply immutable",
+          "The class cannot have methods",
+          "Equality is disabled",
+          "Ordinary field rebinding is blocked"
+        ],
+        "correct": 4
+      },
+      {
+        "prompt": "Where can a dataclass validate initialized fields?",
+        "kind": "mc",
+        "choices": [
+          "__post_init__",
+          "__repr__ only",
+          "__iter__",
+          "__next__"
+        ],
+        "correct": 1
+      },
+      {
+        "prompt": "What prevents instantiating a class with unimplemented required operations?",
+        "kind": "mc",
+        "choices": [
+          "A staticmethod",
+          "ABC with abstractmethod",
+          "Any class with an underscore",
+          "A property alone"
+        ],
+        "correct": 2
+      },
+      {
+        "prompt": "What does a Protocol primarily describe?",
+        "kind": "mc",
+        "choices": [
+          "A database transaction",
+          "A global variable",
+          "Expected structural behavior for type checking",
+          "The exact memory layout"
+        ],
+        "correct": 3
+      },
+      {
+        "prompt": "Write a class Rating with a property score accepting only values from 0 through 5, raising ValueError otherwise.",
+        "kind": "coding",
+        "solution": "class Rating:\n    def __init__(self, score):\n        self.score = score\n    @property\n    def score(self):\n        return self._score\n    @score.setter\n    def score(self, value):\n        if not 0 <= value <= 5:\n            raise ValueError(\"invalid score\")\n        self._score = value\nassert Rating(4).score == 4",
+        "tests": "r=Rating(4); assert r.score==4; r.score=2; assert r.score==2; raises(ValueError,lambda:Rating(7)); raises(ValueError,lambda:setattr(r,\"score\",-1))",
+        "starter_code": "class Rating:\n    def __init__(self, score):\n        # Write your code here\n        pass\n\n    # Define the score property here"
+      },
+      {
+        "prompt": "Define a frozen dataclass Book with keyword-only title and pages, validating that pages is positive.",
+        "kind": "coding",
+        "solution": "from dataclasses import dataclass\n@dataclass(frozen=True, kw_only=True)\nclass Book:\n    title: str\n    pages: int\n    def __post_init__(self):\n        if self.pages <= 0:\n            raise ValueError(\"invalid pages\")\nassert Book(title=\"Python\", pages=100).pages == 100",
+        "tests": "b=Book(title=\"Python\",pages=100); assert b.pages==100; raises(ValueError,lambda:Book(title=\"bad\",pages=0)); raises(AttributeError,lambda:setattr(b,\"pages\",50)); raises(TypeError,lambda:Book(\"P\",1))",
+        "starter_code": "class Book:\n    title: str\n    pages: int\n\n    # Add the dataclass and validation"
+      },
+      {
+        "prompt": "Define an abstract class Shape with abstract area(), and a concrete Square whose area is side squared.",
+        "kind": "coding",
+        "solution": "from abc import ABC, abstractmethod\nclass Shape(ABC):\n    @abstractmethod\n    def area(self):\n        raise NotImplementedError\nclass Square(Shape):\n    def __init__(self, side):\n        self.side = side\n    def area(self):\n        return self.side ** 2\nassert Square(4).area() == 16",
+        "tests": "raises(TypeError,Shape); assert Square(4).area()==16; assert Square(0).area()==0",
+        "starter_code": "from abc import ABC\n\nclass Shape(ABC):\n    def area(self):\n        # Write your code here\n        pass\n\nclass Square(Shape):\n    def __init__(self, side):\n        # Write your code here\n        pass\n\n    def area(self):\n        # Write your code here\n        pass"
+      }
+    ]
+  }
+}

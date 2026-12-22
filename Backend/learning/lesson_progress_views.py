@@ -1,4 +1,7 @@
 import json
+from concurrent.futures import ThreadPoolExecutor
+
+from django.core.cache import cache
 
 from django.db import transaction
 from django.http import JsonResponse
@@ -7,6 +10,8 @@ from django.shortcuts import get_object_or_404
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods
 
+from .code_grader import MAX_CODE_LENGTH, GraderUnavailable, grade_source
+from .quiz_starters import starter_for
 from .models import Lesson, LessonProgress, Quiz, QuizCompletion, StudyDay
 
 
@@ -71,7 +76,8 @@ def lesson_quiz(request, quiz_id):
             "course_id": quiz.lesson.course_id,
             "signed_in": request.user.is_authenticated,
             "questions": [
-                {"id": question.pk, "prompt": question.prompt, "choices": [
+                {"id": question.pk, "prompt": question.prompt, "kind": question.kind,
+                 "starter_code": starter_for(question.prompt) if question.kind == "coding" else "", "choices": [
                     {"id": choice.pk, "prompt": choice.prompt} for choice in question.choices.all()
                 ]}
                 for question in questions
@@ -86,18 +92,64 @@ def lesson_quiz(request, quiz_id):
         answers = None
     if not questions:
         return JsonResponse({"error": "This quiz has no questions yet."}, status=400)
-    if not isinstance(answers, dict) or answers.keys() != {str(question.pk) for question in questions}:
-        return JsonResponse({"error": "Answer every question before submitting."}, status=400)
+    if not isinstance(answers, dict) or not answers.keys() <= {str(question.pk) for question in questions}:
+        return JsonResponse({"error": "Invalid quiz answers."}, status=400)
 
     correct = 0
+    multiple_choice_total = 0
+    coding_jobs = []
+    coding_results = []
+    skipped = 0
     for question in questions:
-        choice_id = answers[str(question.pk)]
-        choices = {str(choice.pk): choice for choice in question.choices.all()}
-        if not isinstance(choice_id, str) or choice_id not in choices:
-            return JsonResponse({"error": "Choose a valid answer for each question."}, status=400)
-        correct += choices[choice_id].is_correct
+        answer = answers.get(str(question.pk))
+        if answer is not None and not isinstance(answer, str):
+            return JsonResponse({"error": "Invalid quiz answer."}, status=400)
+        blank = answer is None or not answer.strip()
+        if question.kind == "coding":
+            if blank or answer.strip() == starter_for(question.prompt).strip():
+                skipped += 1
+                coding_results.append({"id": question.pk, "passed": False, "skipped": True})
+                continue
+            if len(answer) > MAX_CODE_LENGTH:
+                return JsonResponse({"error": "Code must be at most 12,000 characters."}, status=400)
+            if not question.test_code:
+                return JsonResponse({"error": "A coding question is not configured."}, status=503)
+            coding_jobs.append((question.pk, answer, question.test_code))
+            continue
 
+        multiple_choice_total += 1
+        if blank:
+            skipped += 1
+            continue
+        choices = {str(choice.pk): choice for choice in question.choices.all()}
+        if answer not in choices:
+            return JsonResponse({"error": "Choose a valid multiple-choice answer."}, status=400)
+        correct += choices[answer].is_correct
+
+    if coding_jobs:
+        # Use a shared cache in production; keep one submission per user in flight.
+        lock_key = f"quiz-grade:{request.user.pk}"
+        if not cache.add(lock_key, 1, timeout=30):
+            return JsonResponse({"error": "Please wait before submitting another quiz."}, status=429)
+        try:
+            with ThreadPoolExecutor(max_workers=3) as executor:
+                futures = [(qid, executor.submit(grade_source, source, tests))
+                           for qid, source, tests in coding_jobs]
+                coding_results.extend({"id": qid, "passed": future.result(), "skipped": False} for qid, future in futures)
+        except GraderUnavailable as exc:
+            return JsonResponse({"error": str(exc)}, status=503)
+        finally:
+            cache.delete(lock_key)
+
+    ordered_ids = {q.pk: i for i, q in enumerate(questions)}
+    coding_results.sort(key=lambda result: ordered_ids[result["id"]])
+    coding_correct = sum(item["passed"] for item in coding_results)
     with transaction.atomic():
         QuizCompletion.objects.get_or_create(user=request.user, quiz=quiz)
         StudyDay.objects.get_or_create(user=request.user, study_date=timezone.localdate())
-    return JsonResponse({"correct": correct, "total": len(questions)})
+    result = {"correct": correct + coding_correct, "total": len(questions), "unanswered": skipped}
+    if coding_results:
+        result.update(mc_correct=correct, mc_total=multiple_choice_total,
+                      coding_correct=coding_correct, coding_total=len(coding_results),
+                      coding_results=coding_results)
+    return JsonResponse(result)

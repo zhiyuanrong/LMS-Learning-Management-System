@@ -5,4 +5,29 @@
 .form legend { font-weight: 650; }
 .form label { display: flex; gap: .6rem; padding: .35rem 0; }
 .form label input { accent-color: var(--accent); }
-.form button { justify-self: start; padding: .55rem .8rem; background: var(--accent); color: var(--accent-text); font: inherit; border: 0; border-radius: .4rem; cursor: pointer; }
+.form button[type="submit"] { justify-self: start; padding: .55rem .8rem; background: var(--accent); color: var(--accent-text); font: inherit; border: 0; border-radius: .4rem; cursor: pointer; }
+.form .prompt { white-space: pre-wrap; margin: .25rem 0 .75rem; overflow-wrap: anywhere; }
+.results { border: 1px solid var(--border); padding: 1rem; border-radius: .5rem; }
+
+.hint { color: var(--muted-text); font-size: .9rem; }
+.editor { margin: .65rem 0 .25rem; }
+.editorTools { display: flex; gap: .35rem; }
+.editorBody { display: grid; grid-template-columns: 3.25rem minmax(0, 1fr); font: .9rem/1.65 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.editorGutter { padding: .65rem .7rem .65rem 0; overflow: hidden; border-inline-end: 1px solid #39393b; text-align: end; color: #a3a3aa; user-select: none; scrollbar-width: none; }
+.editorPane { position: relative; min-width: 0; min-height: 0; }
+.editorHighlight, .editorInput {
+  box-sizing: border-box; position: absolute; inset: 0; margin: 0; padding: .65rem .8rem;
+  font: inherit; letter-spacing: normal; white-space: pre; tab-size: 4;
+  border: 0; border-radius: 0; width: 100%; height: 100%; text-align: left; overflow: auto;
+}
+.editorHighlight { color: #e5e7eb; overflow: hidden; pointer-events: none; }
+.editorInput { background: transparent; color: transparent; caret-color: #e5e7eb; resize: none; outline: none; }
+.editorInput::selection { background: #5075a780; color: transparent; }
+.editor:focus-within { outline: 2px solid #9acbff; outline-offset: 1px; }
+.editorHelp { padding: .35rem .75rem; background: #262627; color: #c1c1c4; font: .75rem/1.5 system-ui, sans-serif; }
+@media (forced-colors: active) {
+  .editorHighlight { display: none; }
+  .editorInput { color: CanvasText; background: Canvas; caret-color: CanvasText; }
+}
+
+.editorLine { display: block; min-height: 1.65em; }

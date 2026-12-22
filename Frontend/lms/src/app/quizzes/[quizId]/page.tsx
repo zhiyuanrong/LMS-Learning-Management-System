@@ -24,7 +24,7 @@ async function QuizContent({ params }: Props) {
     <article className={styles.page}>
       <Link href={`/courses/${quiz.course_id}`}>← Back to course</Link>
       <h1>{quiz.title}</h1>
-      {quiz.questions.length === 0 || quiz.questions.some((question) => question.choices.length === 0)
+      {quiz.questions.length === 0 || quiz.questions.some((question) => question.kind !== "coding" && question.choices.length === 0)
         ? <p>This quiz is not ready yet.</p>
         : quiz.signed_in
           ? <QuizForm quizId={quiz.id} questions={quiz.questions} />

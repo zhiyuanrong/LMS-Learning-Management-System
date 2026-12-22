@@ -34,5 +34,10 @@ export async function submitQuiz(quizId: number, _previous: unknown, form: FormD
   if (!response?.ok || !result) return { error: result?.error ?? "Could not submit your quiz." };
   revalidatePath("/");
   revalidatePath("/courses/[id]/lessons/[lessonId]", "page");
-  return { correct: result.correct as number, total: result.total as number };
+  return {
+    correct: result.correct as number, total: result.total as number, unanswered: result.unanswered as number | undefined,
+    mc_correct: result.mc_correct as number | undefined, mc_total: result.mc_total as number | undefined,
+    coding_correct: result.coding_correct as number | undefined, coding_total: result.coding_total as number | undefined,
+    coding_results: result.coding_results as { id: number; passed: boolean; skipped?: boolean }[] | undefined,
+  };
 }

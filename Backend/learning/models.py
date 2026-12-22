@@ -52,6 +52,9 @@ class Questions(models.Model):
         related_name="quiz_questions"
     )
     prompt = models.TextField()
+    kind = models.CharField(max_length=10, choices=[("mc", "Multiple choice"), ("coding", "Coding")], default="mc")
+    reference_solution = models.TextField(blank=True)
+    test_code = models.TextField(blank=True)
     position = models.PositiveIntegerField(default=1)
     class Meta:
         ordering = ["position"]

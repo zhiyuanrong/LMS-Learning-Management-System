@@ -1,0 +1,107 @@
+"""Send untrusted submissions to a dedicated, configured Judge0 worker service.
+
+Student code is NEVER executed by the Django process.
+"""
+import base64
+import json
+import os
+import urllib.error
+import urllib.request
+
+
+class GraderUnavailable(Exception):
+    pass
+
+
+MAX_CODE_LENGTH = 12_000
+HARNESS = """
+import contextlib, io, sqlite3, tempfile
+from pathlib import Path
+
+def raises(expected, operation):
+    try:
+        operation()
+    except expected:
+        return
+    raise AssertionError("expected exception")
+
+def fail_with(manager):
+    with manager:
+        raise ValueError("intentional")
+
+with tempfile.TemporaryDirectory() as sandbox_dir:
+    root = Path(sandbox_dir)
+    serial = 0
+    def make_dir():
+        global serial
+        serial += 1
+        p = root / str(serial)
+        p.mkdir()
+        return p
+    def make_file(text):
+        p = make_dir() / "data.txt"
+        p.write_text(text, encoding="utf-8")
+        return p
+
+    student_ns = {"__name__": "__main__"}
+    buffer = io.StringIO()
+    with contextlib.redirect_stdout(buffer):
+        exec(compile(STUDENT_CODE, "<submission>", "exec"), student_ns)
+    scope = dict(student_ns)
+    scope.update(ns=student_ns, output=buffer.getvalue(), raises=raises,
+                 fail_with=fail_with, make_dir=make_dir, make_file=make_file,
+                 io=io, contextlib=contextlib, sqlite3=sqlite3)
+    exec(compile(TEST_CODE, "<checks>", "exec"), scope)
+print("LMS_CHECKS_PASSED")
+"""
+
+
+def build_program(source, tests):
+    # This program is data sent to a separate worker, not executed locally.
+    return f"STUDENT_CODE = {source!r}\nTEST_CODE = {tests!r}\n" + HARNESS
+
+
+def grade_source(source, tests):
+    base = os.environ.get("JUDGE0_URL", "").rstrip("/")
+    if not base:
+        raise GraderUnavailable("Code grading is not configured.")
+    try:
+        language_id = int(os.environ.get("JUDGE0_PYTHON_LANGUAGE_ID", "71"))
+    except ValueError as exc:
+        raise GraderUnavailable("Invalid Python runner configuration.") from exc
+
+    def encode(value):
+        return base64.b64encode(value.encode("utf-8")).decode("ascii")
+
+    payload = {
+        "source_code": encode(build_program(source, tests)),
+        "language_id": language_id,
+        "stdin": encode(""),
+        "expected_output": encode("LMS_CHECKS_PASSED\n"),
+        "cpu_time_limit": 2,
+        "wall_time_limit": 4,
+        "memory_limit": 128000,
+        "max_file_size": 256,
+        "max_processes_and_or_threads": 8,
+        "enable_network": False,
+    }
+    headers = {"Content-Type": "application/json", "Accept": "application/json"}
+    if token := os.environ.get("JUDGE0_AUTH_TOKEN"):
+        headers["X-Auth-Token"] = token
+    if key := os.environ.get("JUDGE0_RAPIDAPI_KEY"):
+        headers["X-RapidAPI-Key"] = key
+        headers["X-RapidAPI-Host"] = os.environ.get("JUDGE0_RAPIDAPI_HOST", "judge0-ce.p.rapidapi.com")
+    request = urllib.request.Request(
+        base + "/submissions?base64_encoded=true&wait=true&fields=status",
+        data=json.dumps(payload).encode("utf-8"), headers=headers, method="POST"
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=15) as response:
+            status = json.loads(response.read(65536))["status"]["id"]
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        raise GraderUnavailable("Code grading service unavailable. Try again later.") from exc
+    if status == 3:
+        return True
+    if status in (4, 5, 6, 7, 8, 9, 10, 11, 12):
+        return False
+    raise GraderUnavailable("Code grading service did not finish. Try again later.")

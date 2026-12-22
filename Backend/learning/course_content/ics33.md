@@ -2,29 +2,22 @@
 
 ## Prerequisite Bridge: Read This First
 
-### What ICS 33 assumes
+Review assignment, function calls, lists, dictionaries, classes, exceptions, modules, and loops before proceeding. Assignment binds names to objects; each call creates local state; Python protocols connect syntax to methods.
 
-ICS 33 studies how Python works beneath familiar syntax and how those mechanics affect program design. You do not need to know the advanced topics already, but you should recognize variables, functions, lists, dictionaries, classes, exceptions, modules, and loops.
+### Check your Python environment
 
-### Five ideas used throughout the course
+A Python project consists of source files, the interpreter that executes them, and any dependencies it needs. A virtual environment isolates dependencies for one project.
 
-- **Names refer to objects.** Assignment changes a binding; it does not copy automatically.
-- **Objects have behavior.** Their types determine supported operators, methods, iteration, equality, and hashing.
-- **Function calls create local state.** Parameters receive arguments and each call gets a new local namespace.
-- **Protocols connect syntax to methods.** Operations such as iteration and comparison call special methods behind the scenes.
-- **Abstraction hides mechanics selectively.** You should understand enough of the mechanism to predict behavior while designing with a clear public interface.
+```bash
+python3 --version
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip --version
+python -m unittest discover
+```
 
-### How to learn an advanced mechanism
+Run statements in a REPL to isolate a question about behavior; put reusable definitions in files. Use `help(type)`, `dir(object)` and the official documentation to discover operations. The interactive prompt is not part of the Python code.
 
-1. Start with ordinary code you already recognize.
-2. Trace the hidden steps Python performs.
-3. Change one condition and predict how the mechanism responds.
-4. Implement the mechanism in a small class or function.
-5. Decide when the mechanism improves a real design.
-
-### When you get lost
-
-Write down the objects involved, the current names and their scopes, and the next operation Python must perform. Advanced Python becomes manageable when it is reduced to one lookup, call, or protocol step at a time.
 ## Name Lookup and Scope
 
 ### Learning goals
@@ -51,16 +44,12 @@ A function gets a fresh local namespace on every call. Assigning to a name anywh
 ### Examples
 
 ```python
-# Example: Name Lookup and Scope
-
 rate = 3
 
-# Define make_quote; its body runs when the function is called.
 def make_quote(quantity):
     rate = 5
     return quantity * rate
 
-# Display the result so it can be checked.
 print(make_quote(4))
 print(rate)
 ```
@@ -73,13 +62,9 @@ print(rate)
 **How it works.** The call creates a local `rate` binding whose value is 5. It shadows, but does not modify, the module-level `rate`.
 
 ```python
-# Example: Name Lookup and Scope
-
-# Define make_counter; its body runs when the function is called.
 def make_counter():
     count = 0
 
-    # Define next_count; its body runs when the function is called.
     def next_count():
         nonlocal count
         count += 1
@@ -96,6 +81,49 @@ print(counter(), counter(), counter())
 ```
 
 **How it works.** Each call to `next_count()` rebinds `count` in the enclosing `make_counter()` scope. That enclosing binding survives because the returned function closes over it.
+
+### Inspect namespaces directly
+
+- `globals()` returns the current module's namespace; `locals()` describes names in the current scope. At module level they refer to the same namespace. Do not rely on modifying the dictionary returned by `locals()` inside a function.
+- `__builtins__` is an implementation detail; the `builtins` module gives explicit access to built-in names.
+- A scope is the region where a binding can be referenced without qualifying its name. A namespace is the actual association between names and objects.
+
+```python
+import builtins
+
+size = 99
+
+def measure(values):
+    size = len(values)               # local binding, not the global size
+    return locals()["size"]
+
+assert measure([8, 6]) == 2
+assert globals()["size"] == 99
+
+len = 42                            # shadows the built-in name
+assert builtins.len("abc") == 3
+del len                             # removes shadowing binding
+assert len("abc") == 3
+```
+
+### Assignment changes how a function resolves a name
+
+```python
+credits = 10
+
+def broken():
+    print(credits)                  # UnboundLocalError: local name not yet bound
+    credits = 20                    # assignment makes credits local throughout
+
+def update():
+    global credits                  # write the module binding, not a new local
+    credits += 2
+
+update()
+assert credits == 12
+```
+
+Calling `broken()` fails before reaching the assignment. By contrast, mutating a global list with `append` needs no `global` declaration because no name is rebound. A nested function can capture a variable from an enclosing scope; use `nonlocal` to replace that enclosing binding. Each invocation of a closure factory creates its own captured state.
 
 ## Imports and Module Loading
 
@@ -118,27 +146,20 @@ Avoid wildcard imports because they hide a name’s origin and can replace exist
 ### Example
 
 ```python
-# Example: Imports and Module Loading
-
 # prices.py
 TAX_RATE = 0.08
 
-# Define total; its body runs when the function is called.
 def total(subtotal):
     return subtotal * (1 + TAX_RATE)
 
 if __name__ == "__main__":
-    # Display the result so it can be checked.
     print(total(10))
 ```
 
 ```python
-# Example: Imports and Module Loading
-
 # receipt.py
 import prices
 
-# Display the result so it can be checked.
 print(round(prices.total(25), 2))
 ```
 
@@ -147,6 +168,41 @@ print(round(prices.total(25), 2))
 ```
 
 **How it works.** Importing `prices` executes its definitions and binds the module object in `receipt.py`. The guarded demonstration does not run because `prices.__name__` is `"prices"`, not `"__main__"`.
+
+### Loading once versus binding repeatedly
+
+Create these two files in the same directory.
+
+```python
+# meter.py
+print("loading meter")
+level = 4
+
+def raise_level():
+    global level
+    level += 1
+```
+
+```python
+# app.py
+import meter as m
+from meter import level
+import sys
+
+m.raise_level()
+print(m.level, level)               # 5 4: imported int binding did not update
+assert sys.modules["meter"] is m
+
+def report():
+    import meter                    # local module binding
+    return meter.level
+
+assert report() == 5                # module body did not run again
+```
+
+Expected output when app.py runs: `loading meter` and then `5 4`. Importing a module inside a function places a binding in that function, not in the caller's global namespace. A file is usually loaded once per interpreter under its import name, whereas the import statement may run many times.
+
+Use `import package.module` and qualified attributes for clarity. `from package import name as alias` selects one binding. Import resolution uses the module cache and search machinery, including locations in `sys.path`; naming a local file `random.py` may unintentionally shadow a standard-library module.
 
 ## Quick Review: Common Traps
 
@@ -157,14 +213,11 @@ print(round(prices.total(25), 2))
 **Difference.** Rebinding a name changes that one binding. Mutating an object changes the object seen through every alias.
 
 ```python
-# Example: Objects and names
-
 first = [1, 2]
 second = first
 # Mutate the existing list by adding one item.
 first.append(3)
 first = [9]
-# Display the result so it can be checked.
 print(first, second)
 ```
 
@@ -179,12 +232,9 @@ print(first, second)
 **Difference.** `import statistics` binds a module. `from statistics import mean` binds the function directly.
 
 ```python
-# Example: Importing a module and importing a name
-
 import statistics
 from statistics import mean
 
-# Display the result so it can be checked.
 print(statistics.mean([2, 4]), mean([2, 4]))
 ```
 
@@ -215,13 +265,10 @@ Methods and ordinary attributes participate in the same lookup machinery. An `At
 ### Example
 
 ```python
-# Example: Classes and Objects
-
 # Define a new type named StudyGroup.
 class StudyGroup:
     school = "UCI"
 
-    # Define __init__; its body runs when the function is called.
     def __init__(self, name):
         self.name = name
         self.members = []
@@ -245,6 +292,57 @@ UCI UCI
 ```
 
 **How it works.** Each object receives its own `members` list in `__init__`. The string `school` is read from the class because neither instance shadows it.
+
+### Instance dictionaries, class dictionaries and bound methods
+
+```python
+class Ticket:
+    service_fee = 2
+
+    def __init__(self, cost):
+        self.cost = cost
+
+    def total(self):
+        return self.cost + self.service_fee
+
+a = Ticket(10)
+b = Ticket(20)
+assert vars(a) == {"cost": 10}
+assert Ticket.total(a) == a.total() == 12
+a.service_fee = 5                   # shadows class attribute on a only
+assert a.total() == 15
+assert b.total() == 22
+Ticket.service_fee = 3              # b still looks up fee on the class
+assert b.total() == 23
+del a.service_fee
+assert a.total() == 13
+```
+
+When an ordinary method is accessed via an instance, Python supplies the instance as its first argument. The class stores the function; each instance need not store a copy. Ordinary attribute lookup commonly checks instance state and the class hierarchy (data descriptors such as properties take precedence over the instance dictionary).
+
+### Class method versus static method
+
+```python
+class Distance:
+    def __init__(self, meters):
+        self.meters = meters
+
+    @classmethod
+    def from_km(cls, kilometers):
+        return cls(kilometers * 1000)   # constructs the class actually called
+
+    @staticmethod
+    def valid(meters):
+        return meters >= 0             # needs neither instance nor class state
+
+class RaceDistance(Distance):
+    pass
+
+assert isinstance(RaceDistance.from_km(5), RaceDistance)
+assert Distance.valid(12)
+```
+
+A class method receives the class automatically, which makes it appropriate for alternative constructors. A static method receives neither implicit argument. Shared mutable class attributes are shared by all instances unless deliberately replaced; per-instance lists belong in `__init__`.
 
 ## Function Parameters
 
@@ -274,15 +372,11 @@ Flexible parameters should clarify a design, not merely demonstrate syntax. Keyw
 ### Examples
 
 ```python
-# Example: Function Parameters
-
-# Define describe; its body runs when the function is called.
 def describe(course, units=4, *, online=False):
     mode = "online" if online else "in person"
     return f"{course}: {units} units, {mode}"
 
 options = {"units": 4, "online": True}
-# Display the result so it can be checked.
 print(describe("ICS 33", **options))
 ```
 
@@ -293,9 +387,6 @@ ICS 33: 4 units, online
 **How it works.** Dictionary unpacking matches the keys to parameter names. `online` must be named because it follows `*`.
 
 ```python
-# Example: Function Parameters
-
-# Define collect; its body runs when the function is called.
 def collect(value, results=None):
     if results is None:
         results = []
@@ -313,6 +404,50 @@ print(collect("B"))
 ```
 
 **How it works.** Each omitted `results` argument creates a new list, so the calls do not share hidden state.
+
+### All five parameter kinds in one function
+
+```python
+def record(student, /, score=0, *tags, active=True, **details):
+    return student, score, tags, active, details
+
+result = record("Maya", 95, "lab", "quiz", active=False, year=2)
+assert result == ("Maya", 95, ("lab", "quiz"), False, {"year": 2})
+```
+
+- Before `/`: positional only.
+- Between `/` and `*`: positional or keyword.
+- `*tags`: collects remaining positional arguments into a tuple.
+- After `*` or `*tags`: keyword only.
+- `**details`: collects remaining keyword arguments into a dictionary.
+
+Each parameter must receive at most one argument. Unknown keyword names fail unless captured by a dictionary-packing parameter. Positional parameters without defaults must have a supplied argument.
+
+```python
+def locate(row, col, *, label="seat"):
+    return f"{label}: {row},{col}"
+
+coordinates = [2, 7]
+options = {"label": "desk"}
+assert locate(*coordinates, **options) == "desk: 2,7"
+# locate(2, row=7) would bind row twice and fail.
+# locate(2, 7, "desk") would pass a keyword-only argument positionally.
+```
+
+### Default values are evaluated when def executes
+
+```python
+def collect(item, items=None):
+    if items is None:
+        items = []                    # create a new list for this call
+    items.append(item)
+    return items
+
+assert collect("a") == ["a"]
+assert collect("b") == ["b"]
+```
+
+If the default were `[]`, calls omitting the argument would mutate the same object. Unpacking a dictionary with `**` requires string keys, while unpacking with `*` uses iteration (dictionary iteration yields keys).
 
 ## Context Managers
 
@@ -333,14 +468,10 @@ The value of a context manager is not shorter syntax by itself. It moves fragile
 ### Example
 
 ```python
-# Example: Context Managers
-
 from contextlib import contextmanager
 
 @contextmanager
-# Define announced; its body runs when the function is called.
 def announced(label):
-    # Display the result so it can be checked.
     print("start", label)
     try:
         yield label.upper()
@@ -359,6 +490,65 @@ finish review
 
 **How it works.** Execution pauses at `yield` while the `with` body runs. The `finally` suite guarantees the closing message even if that body raises.
 
+### What with does with an exception
+
+```python
+class Session:
+    def __enter__(self):
+        self.active = True
+        return self
+
+    def __exit__(self, exc_type, exc_value, traceback):
+        self.active = False
+        if exc_type is not None:
+            print(exc_type.__name__)
+        return False                # propagate any exception
+
+session = Session()
+try:
+    with session as current:
+        assert current.active
+        raise ValueError("bad record")
+except ValueError:
+    assert not session.active
+```
+
+The name after `as` receives the value returned by `__enter__`, not necessarily the manager. If entering succeeds, `__exit__` runs when leaving the suite, including through return or an exception. The three exception arguments are all None on normal exit. A truthy return suppresses an exception; a false return propagates it. If entering fails, that manager's exit method is not called.
+
+```python
+from contextlib import contextmanager
+
+@contextmanager
+def temporary_setting(settings, key, value):
+    old = settings[key]
+    settings[key] = value
+    try:
+        yield settings               # body of with runs at this suspension
+    finally:
+        settings[key] = old          # restore even if body raises
+
+config = {"debug": False}
+with temporary_setting(config, "debug", True):
+    assert config["debug"]
+assert not config["debug"]
+```
+
+### Redirect output temporarily for a unit test
+
+```python
+from contextlib import redirect_stdout
+from io import StringIO
+
+def report():
+    print("3 tasks completed")
+
+with redirect_stdout(StringIO()) as captured:
+    report()                          # print writes to memory, not console
+assert captured.getvalue() == "3 tasks completed\n"
+```
+
+The manager restores the previous destination on exit. A context manager can represent a temporary state change, not just resource ownership. Nested managers unwind in reverse order. Redirecting standard output affects process-global state, so avoid using it concurrently without care.
+
 ## Quick Review: Common Traps
 
 ### Class attributes and instance attributes
@@ -368,15 +558,12 @@ finish review
 **Difference.** A class attribute is found through the class. An instance attribute can shadow it for one object.
 
 ```python
-# Example: Class attributes and instance attributes
-
 # Define a new type named Item.
 class Item:
     category = "general"
 
 x, y = Item(), Item()
 x.category = "book"
-# Display the result so it can be checked.
 print(x.category, y.category)
 ```
 
@@ -391,14 +578,10 @@ book general
 **Difference.** `f(*values)` spreads values out. `def f(*values)` gathers values into a tuple.
 
 ```python
-# Example: Packing and unpacking
-
-# Define total; its body runs when the function is called.
 def total(*values):
     return sum(values)
 
 numbers = [2, 3, 4]
-# Display the result so it can be checked.
 print(total(*numbers))
 ```
 
@@ -435,12 +618,8 @@ Python list indexing and `len(list)` are `O(1)`. Appending is **amortized O(1)**
 ### Example
 
 ```python
-# Example: Growth Rates
-
-# Define contains_duplicate; its body runs when the function is called.
 def contains_duplicate(values):
     seen = set()
-    # Repeat the indented body for the values or condition below.
     for value in values:
         if value in seen:
             return True
@@ -451,12 +630,8 @@ def contains_duplicate(values):
 **Complexity.** With ordinary set behavior, each membership check and insertion is average `O(1)`. At most `n` values are visited, so time is average `O(n)` and extra memory is `O(n)`. Early return improves some actual runs but does not change the worst-case category.
 
 ```python
-# Example: Growth Rates
-
-# Define all_pairs; its body runs when the function is called.
 def all_pairs(values):
     pairs = []
-    # Repeat the indented body for the values or condition below.
     for left in values:
         for right in values:
             pairs.append((left, right))
@@ -464,6 +639,44 @@ def all_pairs(values):
 ```
 
 **Complexity.** There are `n × n` iterations and `n²` stored pairs, so both time and result memory are `O(n²)`.
+
+### Count work before naming a complexity
+
+```python
+def triangular_pairs(n):
+    count = 0
+    for i in range(n):
+        for j in range(i):
+            count += 1
+    return count
+
+assert triangular_pairs(5) == 10
+```
+
+The inner loop runs 0, 1, 2, ..., n-1 times: n(n-1)/2 increments, so the tight time growth is Θ(n²) and the auxiliary space is Θ(1). O(n²) is an upper bound, O(n³) also holds but is less informative. Ω is a lower bound; Θ is both. Drop constant factors and lower-order terms only for the asymptotic statement.
+
+| Work pattern | Growth |
+| --- | --- |
+| One indexed list access | Θ(1) |
+| Repeated halving | Θ(log n) |
+| Visiting every item | Θ(n) |
+| Sorting with comparison-based efficient algorithms, worst case | Θ(n log n) |
+| All ordered pairs | Θ(n²) |
+| Enumerating all subsets | Θ(2ⁿ) |
+
+### Measure rather than guess small-input performance
+
+```python
+from timeit import timeit
+from sys import getsizeof
+
+for n in (100, 1000, 10000):
+    values = list(range(n))
+    print(n, timeit(lambda: -1 in values, number=100))
+    print(getsizeof(values))         # shallow size, not all referenced integers
+```
+
+Timing includes hardware, runtime costs and input distribution. A list stores references in a resizable array; indexing is constant-time, inserting near the front moves elements, and append has amortized constant time. Distinguish total memory from auxiliary working memory and remember an output list may itself require linear space.
 
 ## Linear and Binary Search
 
@@ -486,11 +699,7 @@ Use a half-open interval `[low, high)`. It matches Python slicing, represents an
 ### Examples
 
 ```python
-# Example: Linear and Binary Search
-
-# Define linear_search; its body runs when the function is called.
 def linear_search(values, key):
-    # Repeat the indented body for the values or condition below.
     for index, value in enumerate(values):
         if value == key:
             return index
@@ -504,14 +713,10 @@ print(linear_search([8, 3, 9, 4], 9))
 ```
 
 ```python
-# Example: Linear and Binary Search
-
-# Define binary_search; its body runs when the function is called.
 def binary_search(values, key):
     low = 0
     high = len(values)
 
-    # Repeat the indented body for the values or condition below.
     while low < high:
         middle = (low + high) // 2
         if values[middle] < key:
@@ -530,6 +735,28 @@ print(binary_search([3, 4, 8, 9, 12], 9))
 ```
 
 **How it works.** Every iteration preserves the invariant that any possible match lies in `[low, high)`. The interval becomes strictly smaller, so the loop terminates.
+
+### Trace binary search with a half-open interval
+
+```python
+def first_at_least(values, target):
+    low, high = 0, len(values)
+    while low < high:
+        middle = (low + high) // 2
+        if values[middle] < target:
+            low = middle + 1
+        else:
+            high = middle
+    return low                      # insertion position; may be len(values)
+
+assert first_at_least([2, 4, 4, 4, 8], 4) == 1
+assert first_at_least([], 3) == 0
+assert first_at_least([1, 3], 9) == 2
+```
+
+For target 4 in the first list: interval [0,5) becomes [0,2), then [0,1), then [1,1). Each step preserves the invariant: everything before low is smaller than the target and everything at or after high is at least the target. To check membership, test the resulting index is in bounds and the value equals the target.
+
+Linear search best case Θ(1), worst Θ(n), average successful search Θ(n) under uniformly distributed hit locations. Ordinary exact-match binary search best Θ(1), worst Θ(log n) and typically logarithmic average under uniform hit locations; the lower-bound search above continues until the boundary is known. Sorting an unsorted list just to perform one search may cost more than scanning it. Repeated lookups can justify sorting once.
 
 ## Quick Review: Common Traps
 
@@ -594,6 +821,43 @@ ORDER BY lesson.id;
 
 **How it works.** `lesson.course_id` records the relationship. The join follows it to retrieve the course code without storing that code redundantly in every lesson row.
 
+### Model relationships without duplicating information
+
+Consider students, classes, and enrollment records. Student names can repeat; an ID identifies one student. One student may enroll in many classes, and many students may enroll in the same class: a separate table represents this many-to-many relationship.
+
+```sql
+PRAGMA foreign_keys = ON;
+CREATE TABLE student (
+    student_id INTEGER PRIMARY KEY,
+    name TEXT NOT NULL
+);
+CREATE TABLE class (
+    class_id INTEGER PRIMARY KEY,
+    code TEXT NOT NULL UNIQUE
+);
+CREATE TABLE enrollment (
+    student_id INTEGER NOT NULL REFERENCES student(student_id),
+    class_id INTEGER NOT NULL REFERENCES class(class_id),
+    grade REAL CHECK (grade BETWEEN 0 AND 100),
+    PRIMARY KEY (student_id, class_id)
+);
+INSERT INTO student VALUES (1, 'Maya'), (2, 'Leo');
+INSERT INTO class VALUES (10, 'ICS31'), (11, 'ICS33');
+INSERT INTO enrollment VALUES (1, 10, 94), (1, 11, NULL);
+```
+
+An enrollment must refer to existing records. The composite key prevents duplicate enrollment. NULL represents missing/unknown rather than zero or an empty string; a CHECK comparison evaluating to unknown does not alone prohibit NULL. Use NOT NULL for required fields.
+
+```sql
+SELECT s.name, c.code, e.grade
+FROM enrollment AS e
+JOIN student AS s ON s.student_id = e.student_id
+JOIN class AS c ON c.class_id = e.class_id
+WHERE e.grade IS NULL;
+```
+
+This yields Maya, ICS33, NULL. An inner join retains matching rows only; a LEFT JOIN from student to enrollment also retains Leo with NULL enrollment columns. A WHERE condition on the right table can inadvertently remove unmatched rows.
+
 ## SQL from Python
 
 ### Learning goals
@@ -615,8 +879,6 @@ Database constraints remain important even when Python validates input. Constrai
 ### Example
 
 ```python
-# Example: SQL from Python
-
 import sqlite3
 
 connection = sqlite3.connect(":memory:")
@@ -634,7 +896,6 @@ with connection:
 row = connection.execute(
     "SELECT title FROM course WHERE code = ?", ("ICS 33",)
 ).fetchone()
-# Display the result so it can be checked.
 print(row[0])
 connection.close()
 ```
@@ -644,6 +905,32 @@ Intermediate Programming
 ```
 
 **How it works.** The one-item parameter tuple needs its comma. The transaction context commits the insertion after the block finishes normally.
+
+### Execute changes and inspect their effects
+
+```python
+import sqlite3
+from contextlib import closing
+
+with closing(sqlite3.connect(":memory:")) as db:
+    db.execute("PRAGMA foreign_keys = ON")
+    db.execute("CREATE TABLE item (id INTEGER PRIMARY KEY, name TEXT, stock INTEGER CHECK(stock >= 0))")
+    with db:                         # transaction commits unless an error escapes
+        db.executemany("INSERT INTO item VALUES (?, ?, ?)",
+                       [(1, "pen", 7), (2, "book", 5)])
+        db.execute("UPDATE item SET stock = stock - ? WHERE id = ?", (2, 1))
+        rows = db.execute("SELECT name, stock FROM item ORDER BY id").fetchall()
+        assert rows == [("pen", 5), ("book", 5)]
+        db.execute("DELETE FROM item WHERE id = ?", (2,))
+    try:
+        with db:
+            db.execute("UPDATE item SET stock = -1 WHERE id = 1")
+    except sqlite3.IntegrityError:
+        pass
+    assert db.execute("SELECT stock FROM item").fetchone() == (5,)
+```
+
+A connection used as a context manager controls transactions; it does not close itself. Use `closing` or an explicit close. A file path rather than `:memory:` makes data persistent. Without WHERE, UPDATE and DELETE target all rows. Parameter placeholders represent values, not SQL identifiers. Aggregate functions such as COUNT(*) count rows while COUNT(column) skips NULL; GROUP BY forms groups before aggregation.
 
 ## Quick Review: Common Traps
 
@@ -660,8 +947,6 @@ Intermediate Programming
 **Difference.** A parameter is data, not a fragment of SQL syntax.
 
 ```python
-# Example: SQL text and query parameters
-
 code = "ICS 33"
 cursor = connection.execute("SELECT title FROM course WHERE code = ?", (code,))
 ```
@@ -700,16 +985,12 @@ Comprehensions have their own local scope in Python 3, so their loop variable do
 ### Examples
 
 ```python
-# Example: Comprehensions
-
 scores = [82, 59, 91, 82]
 passing = [score for score in scores if score >= 60]
 labels = ["pass" if score >= 60 else "retry" for score in scores]
 unique_passing = {score for score in scores if score >= 60}
 
-# Display the result so it can be checked.
 print(passing)
-# Display the result so it can be checked.
 print(labels)
 print(unique_passing)
 ```
@@ -723,17 +1004,32 @@ print(unique_passing)
 **How it works.** The first and third comprehensions filter. The second visits every score and transforms it into a label. The set removes the duplicate 82.
 
 ```python
-# Example: Comprehensions
-
 courses = [("ICS 33", 4), ("ICS 45C", 4)]
 units_by_code = {code: units for code, units in courses}
-# Display the result so it can be checked.
 print(units_by_code["ICS 33"])
 ```
 
 ```text
 4
 ```
+
+### Translate nested loops clause by clause
+
+```python
+rows = [[2, -1], [4, 2], []]
+positive = [number for row in rows for number in row if number > 0]
+assert positive == [2, 4, 2]
+
+distinct = {number for row in rows for number in row}
+assert distinct == {2, -1, 4}
+
+lengths = {i: len(row) for i, row in enumerate(rows)}
+assert lengths == {0: 2, 1: 2, 2: 0}
+```
+
+Read the clauses in order: for each row, for each number in that row, if the condition succeeds, evaluate the initial expression. A set comprehension removes duplicate values; dictionary comprehensions replace earlier values for repeated keys. The iteration variable of a comprehension does not leak into the surrounding scope in Python 3.
+
+A tuple is hashable only when its elements are hashable. A frozenset is hashable; a set, list and dictionary are not. Hashable objects need stable hashes consistent with their equality, not merely a method named `__hash__`.
 
 ## Iterables and Iterators
 
@@ -756,11 +1052,8 @@ Modifying a collection while iterating over it can skip values, repeat work, or 
 ### Example
 
 ```python
-# Example: Iterables and Iterators
-
 # Define a new type named Countdown.
 class Countdown:
-    # Define __init__; its body runs when the function is called.
     def __init__(self, start):
         self._next = start
 
@@ -788,6 +1081,86 @@ print(list(countdown))
 
 **How it works.** The first `next()` consumes 3. Converting the iterator to a list consumes 2 and 1. The final conversion starts from the already exhausted state.
 
+### Build a reusable iterable with independent iterators
+
+```python
+class Countdown:
+    def __init__(self, start):
+        self.start = start
+
+    def __iter__(self):
+        return CountdownIterator(self.start)
+
+class CountdownIterator:
+    def __init__(self, remaining):
+        self.remaining = remaining
+
+    def __iter__(self):
+        return self                 # iterators are themselves iterable
+
+    def __next__(self):
+        if self.remaining <= 0:
+            raise StopIteration
+        value = self.remaining
+        self.remaining -= 1
+        return value
+
+numbers = Countdown(3)
+a, b = iter(numbers), iter(numbers)
+assert next(a) == 3
+assert next(a) == 2
+assert next(b) == 3
+assert list(a) == [1]
+assert list(a) == []
+assert list(numbers) == [3, 2, 1]
+```
+
+A for loop asks for an iterator once, then repeatedly calls next until StopIteration. It does not require indexing or known length. An iterable can create fresh iterators; a one-shot iterator typically returns itself. Once exhausted, an iterator should remain exhausted. `next(iterator, default)` avoids an exception when the sequence ends.
+
+### Implement a general stepped interval
+
+```python
+import operator
+
+class Interval:
+    def __init__(self, start, stop=None, step=1):
+        if stop is None:
+            start, stop = 0, start
+        self.start = operator.index(start)
+        self.stop = operator.index(stop)
+        self.step = operator.index(step)
+        if self.step == 0:
+            raise ValueError("step must be nonzero")
+
+    def __iter__(self):
+        return IntervalCursor(self)
+
+class IntervalCursor:
+    def __init__(self, interval):
+        self.current = interval.start
+        self.stop = interval.stop
+        self.step = interval.step
+
+    def __iter__(self):
+        return self
+
+    def __next__(self):
+        if self.step > 0 and self.current >= self.stop:
+            raise StopIteration
+        if self.step < 0 and self.current <= self.stop:
+            raise StopIteration
+        value = self.current
+        self.current += self.step
+        return value
+
+assert list(Interval(4)) == [0, 1, 2, 3]
+assert list(Interval(2, 9, 3)) == [2, 5, 8]
+assert list(Interval(8, 2, -2)) == [8, 6, 4]
+assert list(Interval(2, 8, -2)) == []
+```
+
+Validation occurs before iteration begins. The interval stores a description of the sequence rather than a list of all values. The iterator keeps only its current position, end and step. Separate objects allow overlapping iterations without interfering. Compare with a generator-based implementation: it would let Python maintain the suspended current position for you.
+
 ## Quick Review: Common Traps
 
 ### Filtering and conditional expressions
@@ -797,12 +1170,8 @@ print(list(countdown))
 **Difference.** The location of `if` changes the meaning.
 
 ```python
-# Example: Filtering and conditional expressions
-
 values = [-2, 0, 3]
-# Display the result so it can be checked.
 print([x for x in values if x > 0])
-# Display the result so it can be checked.
 print([x if x > 0 else 0 for x in values])
 ```
 
@@ -846,11 +1215,7 @@ A generator is an iterator and is single-use. A generator expression uses compre
 ### Examples
 
 ```python
-# Example: Yield and Generator Expressions
-
-# Define squares; its body runs when the function is called.
 def squares(limit):
-    # Display the result so it can be checked.
     print("started")
     for number in range(limit):
         yield number * number
@@ -871,10 +1236,7 @@ started
 **How it works.** Calling `squares(3)` creates the generator but prints nothing. The first `next()` starts its body. `list()` consumes the remaining suspended computation.
 
 ```python
-# Example: Yield and Generator Expressions
-
 total = sum(number * number for number in range(5))
-# Display the result so it can be checked.
 print(total)
 ```
 
@@ -883,6 +1245,37 @@ print(total)
 ```
 
 **How it works.** `sum()` pulls one square at a time, so no list of squares is built.
+
+### Suspension is not a return
+
+```python
+def running_total(values):
+    total = 0
+    for value in values:
+        total += value
+        yield total                 # suspend local frame with total preserved
+
+g = running_total([3, 2, 7])
+assert next(g) == 3
+assert next(g) == 5
+assert next(g) == 12
+assert next(g, None) is None
+```
+
+Calling the function creates a generator; the body first runs when next resumes it. Yield gives one result and pauses. Return terminates the generator. A generator expression evaluates its outermost iterable expression at creation, but computes produced elements on demand.
+
+```python
+def natural_numbers():
+    n = 0
+    while True:
+        yield n
+        n += 1
+
+from itertools import islice
+assert list(islice(natural_numbers(), 4)) == [0, 1, 2, 3]
+```
+
+An infinite generator has no natural end. Do not materialize all its values with list or sum. A lazy algorithm can still consume large memory if a stage retains all previous values or sorts an entire input.
 
 ## Combining Generators
 
@@ -905,13 +1298,9 @@ Be careful when two consumers share one iterator. The consumers do not each rece
 ### Example
 
 ```python
-# Example: Combining Generators
-
 from itertools import islice
 
-# Define integers; its body runs when the function is called.
 def integers(start=0):
-    # Repeat the indented body for the values or condition below.
     while True:
         yield start
         start += 1
@@ -936,11 +1325,7 @@ print(list(islice(pipeline, 4)))
 **How it works.** `islice()` asks for four outputs. Each request flows backward through `squared`, `even`, and `integers`; odd integers are discarded without building intermediate collections.
 
 ```python
-# Example: Combining Generators
-
-# Define flatten; its body runs when the function is called.
 def flatten(groups):
-    # Repeat the indented body for the values or condition below.
     for group in groups:
         yield from group
 
@@ -950,6 +1335,47 @@ print(list(flatten([[1, 2], [], [3]])))
 ```text
 [1, 2, 3]
 ```
+
+### Compose producer, transformer and consumer
+
+```python
+def clean(lines):
+    for line in lines:
+        line = line.strip()
+        if line:
+            yield line
+
+def numbers(lines):
+    for line in lines:
+        yield int(line)
+
+def selected(values):
+    for value in values:
+        if value >= 10:
+            yield value
+
+stream = selected(numbers(clean([" 7", "", "12 ", "18"])))
+assert next(stream) == 12
+assert list(stream) == [18]
+```
+
+Each consumer pulls one value from the stage above. Separate parsing, selection and transformation so any iterable can supply input. This lets the same stages work with a file or an in-memory test list.
+
+```python
+from itertools import chain, count, islice, takewhile
+
+def batches():
+    yield from (1, 2)
+    yield from (3, 4)
+
+assert list(batches()) == [1, 2, 3, 4]
+assert list(chain("ab", "c")) == ["a", "b", "c"]
+assert list(islice(count(10, 2), 3)) == [10, 12, 14]
+assert list(takewhile(lambda n: n < 5, [2, 4, 8, 1])) == [2, 4]
+assert list(zip([1, 2], ["a"])) == [(1, "a")]
+```
+
+`yield from` delegates iteration to a sub-iterable. `map`, `filter`, `enumerate`, `zip` and itertools utilities produce values progressively; zip normally ends at the shortest input. Takewhile stops at the first false predicate, unlike filter.
 
 ## Quick Review: Common Traps
 
@@ -994,11 +1420,8 @@ Truth testing first uses `__bool__()` if present, otherwise `__len__()`, otherwi
 ### Example
 
 ```python
-# Example: Special Methods and Hashing
-
 # Define a new type named Course.
 class Course:
-    # Define __init__; its body runs when the function is called.
     def __init__(self, code):
         self.code = code
 
@@ -1026,6 +1449,111 @@ True
 
 **How it works.** Equality and hashing use the same immutable code. The set recognizes the two instances as one value.
 
+### Build a small sequence with useful protocols
+
+```python
+class ReadingSeries:
+    def __init__(self, readings):
+        self._readings = tuple(readings)
+
+    def __len__(self):
+        return len(self._readings)
+
+    def __getitem__(self, key):
+        result = self._readings[key]    # key can be an integer or a slice
+        if isinstance(key, slice):
+            return ReadingSeries(result)
+        return result
+
+    def __iter__(self):
+        return iter(self._readings)
+
+    def __contains__(self, value):
+        return value in self._readings
+
+    def __repr__(self):
+        return f"ReadingSeries({self._readings!r})"
+
+r = ReadingSeries([6, 9, 12])
+assert len(r) == 3 and bool(r)
+assert r[-1] == 12
+assert list(r[::2]) == [6, 12]
+assert 9 in r
+assert not ReadingSeries([])
+```
+
+`len` requires a nonnegative integer. Truth testing prefers `__bool__` (must return bool), then `__len__`, otherwise defaults to true. Indexing passes the key to `__getitem__`; slicing passes a slice object with start, stop and step attributes. For old-style sequence iteration without `__iter__`, Python tries integer indices starting at zero until IndexError. Membership uses `__contains__`, falling back to iteration or sequence indexing. Assigning/deleting indexed values uses `__setitem__` and `__delitem__`.
+
+### Equality, ordering, hashing and reflected operators
+
+```python
+from functools import total_ordering
+
+@total_ordering
+class Score:
+    def __init__(self, points):
+        self._points = points
+
+    def __eq__(self, other):
+        if not isinstance(other, Score):
+            return NotImplemented
+        return self._points == other._points
+
+    def __lt__(self, other):
+        if not isinstance(other, Score):
+            return NotImplemented
+        return self._points < other._points
+
+    def __add__(self, other):
+        if isinstance(other, int):
+            return Score(self._points + other)
+        return NotImplemented
+
+    __radd__ = __add__
+
+assert Score(5) == Score(5)
+assert Score(5) is not Score(5)
+assert Score(5) <= Score(6)
+assert 2 + Score(5) == Score(7)
+```
+
+`NotImplemented` gives Python a chance to try a compatible reflected operation; it is not the exception NotImplementedError. Ordering can fail with TypeError if neither operand supports it. A class that defines equality without hashing typically becomes unhashable. Equal hashable objects must have equal hashes, but unequal objects may collide. Do not hash mutable equality-defining state. `__iadd__` may mutate and return the original object or return a replacement; if absent Python falls back to ordinary addition and rebinding. `__str__` is human-facing, `__repr__` is a diagnostic representation.
+
+### Operator dispatch in more detail
+
+| Expression | Primary method | Other possibility |
+| --- | --- | --- |
+| -x | __neg__ | unary operator |
+| +x | __pos__ | unary operator |
+| x - y | __sub__ | y.__rsub__(x) |
+| x * y | __mul__ | y.__rmul__(x) |
+| x / y | __truediv__ | y.__rtruediv__(x) |
+| x // y | __floordiv__ | y.__rfloordiv__(x) |
+| x % y | __mod__ | y.__rmod__(x) |
+| x ** y | __pow__ | y.__rpow__(x) |
+| x < y | __lt__ | y.__gt__(x) |
+| x <= y | __le__ | y.__ge__(x) |
+
+When operand types differ and the right operand is a proper subclass with an overriding reflected implementation, its implementation may have priority. Python does not automatically derive <= from < and == unless you use an implementation such as total_ordering. If both equality implementations return NotImplemented, == falls back to identity and != falls back to nonidentity.
+
+```python
+class TemperatureChange:
+    def __init__(self, degrees):
+        self.degrees = degrees
+
+    def __neg__(self):
+        return TemperatureChange(-self.degrees)
+
+    def __sub__(self, other):
+        if isinstance(other, TemperatureChange):
+            return TemperatureChange(self.degrees - other.degrees)
+        return NotImplemented
+
+a = TemperatureChange(7)
+assert (-a).degrees == -7
+assert (a - TemperatureChange(3)).degrees == 4
+```
+
 ## Inheritance and Method Resolution
 
 ### Learning goals
@@ -1047,11 +1575,8 @@ Overriding should preserve the base method’s contract. A subclass that strengt
 ### Example
 
 ```python
-# Example: Inheritance and Method Resolution
-
 # Define a new type named Notifier.
 class Notifier:
-    # Define send; its body runs when the function is called.
     def send(self, message):
         return f"sent: {message}"
 
@@ -1076,11 +1601,8 @@ sent: Quiz ready
 **How it works.** The override extends the behavior, then delegates the original sending behavior through `super()`.
 
 ```python
-# Example: Inheritance and Method Resolution
-
 # Define a new type named Queue.
 class Queue:
-    # Define __init__; its body runs when the function is called.
     def __init__(self):
         self._items = []
 
@@ -1092,6 +1614,31 @@ class Queue:
 ```
 
 **How it works.** This queue uses composition instead of inheriting from `list`, so callers cannot accidentally use unrelated list operations as part of the queue interface.
+
+### One cooperative chain with multiple inheritance
+
+```python
+class Base:
+    def run(self):
+        return ["base"]
+
+class Audit(Base):
+    def run(self):
+        return ["audit"] + super().run()
+
+class Validate(Base):
+    def run(self):
+        return ["validate"] + super().run()
+
+class Job(Audit, Validate):
+    pass
+
+assert Job().run() == ["audit", "validate", "base"]
+print([cls.__name__ for cls in Job.__mro__])
+# ['Job', 'Audit', 'Validate', 'Base', 'object']
+```
+
+The MRO is a consistent linearization of bases that keeps subclasses before their ancestors and respects declared local base order. In the diamond hierarchy above, cooperative super calls run Base once. A direct call such as Base.run(self) bypasses the next class in the MRO. If a subclass defines its own initializer it must explicitly delegate base initialization as needed. Use `isinstance` for subclass-aware tests and `issubclass` for classes. Prefer composition when an object needs another object's service rather than truly being a subtype.
 
 ## Quick Review: Common Traps
 
@@ -1136,15 +1683,11 @@ Analyze both number of calls and work per call. Slicing `values[1:]` inside `n` 
 ### Example
 
 ```python
-# Example: Recursive Calls and Runtime
-
-# Define nested_sum; its body runs when the function is called.
 def nested_sum(value):
     if not isinstance(value, list):
         return value
     return sum(nested_sum(element) for element in value)
 
-# Display the result so it can be checked.
 print(nested_sum([1, [2, [3]], 4]))
 ```
 
@@ -1155,9 +1698,6 @@ print(nested_sum([1, [2, [3]], 4]))
 **How it works.** A number is a base case. A list recursively sums each contained value. Recursion follows nesting depth, which is the part of this structure that is not known beforehand.
 
 ```python
-# Example: Recursive Calls and Runtime
-
-# Define factorial; its body runs when the function is called.
 def factorial(n):
     if n < 0:
         raise ValueError("n must be nonnegative")
@@ -1165,7 +1705,6 @@ def factorial(n):
         return 1
     return n * factorial(n - 1)
 
-# Display the result so it can be checked.
 print(factorial(5))
 ```
 
@@ -1174,6 +1713,54 @@ print(factorial(5))
 ```
 
 **How it works.** Calls descend to `factorial(0)`. Multiplications occur as results return: `1`, `1`, `2`, `6`, `24`, `120`.
+
+### Design a recursive solution for nested data
+
+```python
+def sum_leaves(tree):
+    if isinstance(tree, int):         # a leaf is already a complete answer
+        return tree
+    total = 0
+    for child in tree:
+        total += sum_leaves(child)    # each child is a smaller subtree
+    return total
+
+assert sum_leaves([2, [3, [4]], 1]) == 10
+```
+
+Call count grows with the total number of nodes, while peak stack space depends on maximum nesting depth. An empty list contributes zero. Cycles violate the assumption that a child subtree is smaller; handle visited identities when processing arbitrary graph-shaped data.
+
+```python
+def power(base, exponent):
+    if exponent == 0:
+        return 1
+    half = power(base, exponent // 2)
+    square = half * half
+    return square if exponent % 2 == 0 else square * base
+
+assert power(3, 5) == 243
+```
+
+For nonnegative integer exponents, repeated halving needs logarithmically many calls and multiplications (ignoring growing integer arithmetic cost). Computing the same half twice would destroy that benefit. Python does not generally eliminate tail-recursive calls; an iterative loop avoids stack growth for simple repetitions.
+
+### Tail recursion and a public wrapper
+
+```python
+def factorial(n):
+    if n < 0:
+        raise ValueError("negative factorial")
+
+    def step(remaining, product):
+        if remaining == 0:
+            return product
+        return step(remaining - 1, product * remaining)
+
+    return step(n, 1)
+
+assert factorial(5) == 120
+```
+
+The recursive call is the last thing step does. Its arguments carry all intermediate state: (5,1), (4,5), (3,20), (2,60), (1,120), (0,120). A public wrapper validates the initial argument and supplies the accumulator so callers cannot give it an inconsistent value. Tail-call elimination could allow constant stack space in languages supporting it; Python will still retain the stack frames.
 
 ## Memoization
 
@@ -1196,18 +1783,14 @@ Dynamic programming often computes the same recurrence iteratively, which can re
 ### Examples
 
 ```python
-# Example: Memoization
-
 from functools import cache
 
 @cache
-# Define fibonacci; its body runs when the function is called.
 def fibonacci(n):
     if n < 2:
         return n
     return fibonacci(n - 1) + fibonacci(n - 2)
 
-# Display the result so it can be checked.
 print(fibonacci(35))
 print(fibonacci.cache_info())
 ```
@@ -1220,18 +1803,53 @@ CacheInfo(hits=33, misses=36, maxsize=None, currsize=36)
 **How it works.** Only inputs 0 through 35 are computed. Later requests for those inputs return their stored values.
 
 ```python
-# Example: Memoization
-
-# Define fibonacci_iterative; its body runs when the function is called.
 def fibonacci_iterative(n):
     previous, current = 0, 1
-    # Repeat the indented body for the values or condition below.
     for _ in range(n):
         previous, current = current, previous + current
     return previous
 ```
 
 **Complexity.** This version uses `O(n)` time and `O(1)` extra memory.
+
+### Cache based on the whole subproblem
+
+```python
+from functools import lru_cache
+
+@lru_cache(maxsize=None)
+def paths(row, column):
+    if row == 0 or column == 0:
+        return 1
+    return paths(row - 1, column) + paths(row, column - 1)
+
+assert paths(3, 3) == 20
+print(paths.cache_info())
+```
+
+For nonnegative coordinates, the function counts paths using up/right moves. Many branches request the same pair of coordinates, so caching reduces repeated work to at most (row+1)(column+1) states. Cache keys must represent all relevant inputs, including any changing external state. Inputs to lru_cache must be hashable; a cache can hold onto arguments and results and may grow indefinitely when maxsize=None.
+
+### Implement a per-call cache without a decorator
+
+```python
+def fib(n):
+    if n < 0:
+        raise ValueError("negative index")
+    cache = {0: 0, 1: 1}
+
+    def solve(i):
+        if i not in cache:
+            cache[i] = solve(i - 1) + solve(i - 2)
+        return cache[i]
+
+    return solve(n)
+
+assert fib(0) == 0
+assert fib(10) == 55
+assert fib(30) == 832040
+```
+
+The dictionary lives in the enclosing invocation and is reused by all recursive frames of solve. For one fib(n), n+1 distinct states suffice. Complexity is linear in the number of additions, though large integer arithmetic costs increase as the computed numbers grow.
 
 ## Quick Review: Common Traps
 
@@ -1276,15 +1894,12 @@ Closures retain bindings from enclosing scopes. Be careful when closures are cre
 ### Examples
 
 ```python
-# Example: Lambdas and Higher-Order Functions
-
 courses = [
     {"code": "ICS 45C", "units": 4},
     {"code": "ICS 33", "units": 4},
 ]
 
 ordered = sorted(courses, key=lambda course: course["code"])
-# Display the result so it can be checked.
 print([course["code"] for course in ordered])
 ```
 
@@ -1293,11 +1908,7 @@ print([course["code"] for course in ordered])
 ```
 
 ```python
-# Example: Lambdas and Higher-Order Functions
-
-# Define multiplier; its body runs when the function is called.
 def multiplier(factor):
-    # Define multiply; its body runs when the function is called.
     def multiply(value):
         return factor * value
     return multiply
@@ -1311,6 +1922,46 @@ print(triple(7))
 ```
 
 **How it works.** `triple` retains the enclosing `factor` binding after `multiplier()` returns.
+
+### A function can select behavior
+
+```python
+def transform(values, operation):
+    return [operation(value) for value in values]
+
+def make_threshold(minimum):
+    return lambda value: value >= minimum
+
+assert transform([2, 5], lambda n: n * 3) == [6, 15]
+assert list(filter(make_threshold(4), [2, 4, 7])) == [4, 7]
+assert sorted(["pear", "fig", "apple"], key=len) == ["fig", "pear", "apple"]
+```
+
+A lambda is a function defined by one expression, with the same lexical scope rules as def. A closure captures bindings, not frozen copies of their values.
+
+```python
+late = [lambda: i for i in range(3)]
+fixed = [lambda i=i: i for i in range(3)]
+assert [f() for f in late] == [2, 2, 2]
+assert [f() for f in fixed] == [0, 1, 2]
+```
+
+A pure function produces results from inputs without externally visible mutation or I/O. Pure computation is easier to compose and cache than an effectful operation. Python is multi-paradigm: use imperative code when clearer.
+
+### Generate another behavior instead of duplicating a loop
+
+```python
+def negate(predicate):
+    def opposite(*args, **kwargs):
+        return not predicate(*args, **kwargs)
+    return opposite
+
+is_even = lambda x: x % 2 == 0
+assert list(filter(negate(is_even), [1, 2, 3, 4])) == [1, 3]
+assert list(map(lambda a, b: a - b, [8, 7, 6], [3, 5])) == [5, 2]
+```
+
+map accepts several input iterables and calls the function with one argument per iterable, stopping at the shortest by default. Negating a predicate changes the criterion without changing the traversal. Function composition can likewise construct reusable processing steps without a separate near-identical function for each case.
 
 ## Partial Application
 
@@ -1333,18 +1984,14 @@ Pure functions—whose result depends only on arguments and which avoid external
 ### Example
 
 ```python
-# Example: Partial Application
-
 from functools import partial
 
-# Define total; its body runs when the function is called.
 def total(price, quantity, *, tax_rate):
     return price * quantity * (1 + tax_rate)
 
 california_total = partial(total, tax_rate=0.0725)
 one_book = partial(california_total, 20)
 
-# Display the result so it can be checked.
 print(round(one_book(3), 2))
 ```
 
@@ -1355,20 +2002,38 @@ print(round(one_book(3), 2))
 **How it works.** The first partial fixes the tax rate. The second fixes the price. The final call supplies only the quantity.
 
 ```python
-# Example: Partial Application
-
-# Define compose; its body runs when the function is called.
 def compose(outer, inner):
     return lambda value: outer(inner(value))
 
 clean_length = compose(len, str.strip)
-# Display the result so it can be checked.
 print(clean_length("  ICS 33  "))
 ```
 
 ```text
 6
 ```
+
+### Adapt a callable and combine computations
+
+```python
+from functools import partial, reduce
+from operator import mul
+
+def convert(amount, *, factor, offset=0):
+    return amount * factor + offset
+
+fahrenheit = partial(convert, factor=1.8, offset=32)
+assert fahrenheit(0) == 32
+assert fahrenheit(100) == 212
+
+def compose(outer, inner):
+    return lambda value: outer(inner(value))
+
+assert compose(str, abs)(-12) == "12"
+assert reduce(mul, [2, 3, 4], 1) == 24
+```
+
+Partial application returns a callable with some arguments remembered; currying instead turns a multi-argument operation into chained single-argument functions. Reduce combines items into one accumulated result; an initial value handles an empty iterable. For simple sums or products, prefer clearer specialized functions when available.
 
 ## Quick Review: Common Traps
 
@@ -1387,10 +2052,7 @@ print(clean_length("  ICS 33  "))
 ### Late binding in closures
 
 ```python
-# Example: Late binding in closures
-
 functions = [lambda x, factor=factor: x * factor for factor in range(3)]
-# Display the result so it can be checked.
 print([function(10) for function in functions])
 ```
 
@@ -1423,14 +2085,10 @@ Decorators are strongest for behavior that applies orthogonally to many function
 ### Example
 
 ```python
-# Example: Wrapping Functions
-
 from functools import wraps
 
-# Define traced; its body runs when the function is called.
 def traced(function):
     @wraps(function)
-    # Define wrapper; its body runs when the function is called.
     def wrapper(*args, **kwargs):
         print(f"calling {function.__name__}")
         result = function(*args, **kwargs)
@@ -1456,6 +2114,30 @@ add
 
 **How it works.** Decoration rebinds `add` to `wrapper`, which closes over the original function. `wraps` preserves the visible identity of `add`.
 
+### Preserve behavior while adding an operation
+
+```python
+from functools import wraps
+
+def require_positive(function):
+    @wraps(function)
+    def wrapper(value, *args, **kwargs):
+        if value <= 0:
+            raise ValueError("expected positive value")
+        return function(value, *args, **kwargs)
+    return wrapper
+
+@require_positive
+def divide(value, divisor=2):
+    """Divide a positive value."""
+    return value / divisor
+
+assert divide(8, divisor=4) == 2
+assert divide.__name__ == "divide"
+```
+
+Decorator execution occurs while the def statement binds the decorated name. The returned wrapper runs during calls and must forward the arguments and result consistently. `wraps` preserves useful metadata and exposes the wrapped callable; it does not itself implement argument forwarding. Use try/finally if a wrapper has cleanup that must run after an exception.
+
 ## Decorator Arguments and Classes
 
 ### Learning goals
@@ -1471,11 +2153,8 @@ A decorator written as `@repeat(3)` has two stages. First, `repeat(3)` is called
 Decorators are applied from the bottom upward:
 
 ```python
-# Example: Decorator Arguments and Classes
-
 @outer
 @inner
-# Define work; its body runs when the function is called.
 def work():
     ...
 ```
@@ -1489,13 +2168,9 @@ Decorating methods requires descriptor behavior to remain intact. Ordinary funct
 ### Examples
 
 ```python
-# Example: Decorator Arguments and Classes
-
 from functools import wraps
 
-# Define repeat; its body runs when the function is called.
 def repeat(times):
-    # Define decorate; its body runs when the function is called.
     def decorate(function):
         @wraps(function)
         def wrapper(*args, **kwargs):
@@ -1520,11 +2195,8 @@ Review
 ```
 
 ```python
-# Example: Decorator Arguments and Classes
-
 registry = {}
 
-# Define register; its body runs when the function is called.
 def register(cls):
     registry[cls.__name__] = cls
     return cls
@@ -1540,6 +2212,91 @@ print(registry["Quiz"] is Quiz)
 ```text
 True
 ```
+
+### Decorator stacking and callable instances
+
+```python
+from functools import wraps
+
+def surround(left, right):
+    def decorate(function):
+        @wraps(function)
+        def wrapper(*args, **kwargs):
+            return left + function(*args, **kwargs) + right
+        return wrapper
+    return decorate
+
+@surround("[", "]")
+@surround("<", ">")
+def label():
+    return "x"
+
+assert label() == "[<x>]"
+```
+
+The decoration is equivalent to assigning `label = surround("[", "]")(surround("<", ">")(label))`. Decorator expressions evaluate from top to bottom, with returned decorators applied bottom to top.
+
+```python
+class Scale:
+    def __init__(self, factor):
+        self.factor = factor
+
+    def __call__(self, value):
+        return value * self.factor
+
+assert Scale(3)(4) == 12
+
+def announce_class(cls):
+    cls.category = "registered"
+    return cls
+
+@announce_class
+class Example:
+    pass
+
+assert Example.category == "registered"
+```
+
+A decorator may return any replacement object, including a callable instance. A class decorator receives the class after its body has run, not each instance. When decorating instance methods with callable objects, remember ordinary functions implement descriptor binding; a callable object generally needs its own descriptor support to bind instances automatically.
+
+### A stateful decorator that also works on bound methods
+
+```python
+from functools import partial, update_wrapper
+
+class Instrument:
+    def __init__(self, operation):
+        self.operation = operation
+        self.invocations = 0
+        update_wrapper(self, operation)
+
+    def __call__(self, *args, **kwargs):
+        self.invocations += 1
+        return self.operation(*args, **kwargs)
+
+    def __get__(self, instance, owner=None):
+        if instance is None:
+            return self
+        return partial(self, instance)
+
+@Instrument
+def increment(x):
+    return x + 1
+
+class Sensor:
+    @Instrument
+    def read(self, value):
+        return value * 2
+
+assert increment(4) == 5
+assert increment.invocations == 1
+sensor = Sensor()
+assert sensor.read(9) == 18
+assert Sensor.read(sensor, 10) == 20
+assert Sensor.read.invocations == 2
+```
+
+The class instance replaces the original function. Without __get__, the Sensor object would not become the first argument automatically. With __get__, attribute access creates a partially applied callable, binding the receiver while retaining the original shared invocation counter. This counter belongs to the decorated method, not to each individual sensor.
 
 ## Quick Review: Common Traps
 
@@ -1584,11 +2341,8 @@ Avoid writing getters and setters automatically. Direct attributes are appropria
 ### Example
 
 ```python
-# Example: Attribute Access and Properties
-
 # Define a new type named Percentage.
 class Percentage:
-    # Define __init__; its body runs when the function is called.
     def __init__(self, value):
         self.value = value
 
@@ -1613,6 +2367,50 @@ print(progress.value)
 
 **How it works.** Initialization and later assignment both pass through the setter, so the invariant is enforced in one place.
 
+### Keep invariants at the public boundary
+
+```python
+class Percentage:
+    __slots__ = ("_value",)
+
+    def __init__(self, value):
+        self.value = value
+
+    @property
+    def value(self):
+        return self._value
+
+    @value.setter
+    def value(self, amount):
+        if not 0 <= amount <= 100:
+            raise ValueError("percentage out of range")
+        self._value = amount
+
+p = Percentage(80)
+p.value = 90
+assert p.value == 90
+```
+
+Properties let clients use attribute syntax while the implementation validates or computes a value. A setter assigns an internal name rather than recursively assigning the property itself. Slots can reduce per-instance memory and restrict extra attributes when no instance dictionary is provided; they are not a security boundary.
+
+```python
+class Settings:
+    def __init__(self):
+        self.language = "Python"
+
+    def __getattr__(self, name):
+        if name == "default_timeout":
+            return 30
+        raise AttributeError(name)
+
+s = Settings()
+assert getattr(s, "language") == "Python"
+assert s.default_timeout == 30
+assert getattr(s, "missing", None) is None
+```
+
+`__getattribute__` intercepts ordinary instance attribute lookup; `__getattr__` is a fallback when lookup fails. `__setattr__` intercepts assignment and must delegate carefully to avoid recursion. Descriptors implement attribute access via `__get__`, `__set__`, or `__delete__`; property and method binding exploit this mechanism. Double leading underscores trigger name mangling, not genuine privacy.
+
 ## Dataclasses and Protocols
 
 ### Learning goals
@@ -1634,8 +2432,6 @@ Choose the lightest tool that expresses the design. A dataclass is not automatic
 ### Examples
 
 ```python
-# Example: Dataclasses and Protocols
-
 from dataclasses import dataclass, field
 
 @dataclass
@@ -1658,13 +2454,10 @@ Lesson(title='Decorators', tags=[])
 ```
 
 ```python
-# Example: Dataclasses and Protocols
-
 from typing import Protocol
 
 # Define a new type named Renderable.
 class Renderable(Protocol):
-    # Define render; its body runs when the function is called.
     def render(self) -> str:
         ...
 
@@ -1683,6 +2476,71 @@ ICS 33 badge
 ```
 
 **How it works.** `Badge` never inherits from `Renderable`; it satisfies the protocol by providing the required method.
+
+### Design small value objects and behavioral interfaces
+
+```python
+from dataclasses import dataclass, field
+from typing import Protocol
+
+@dataclass(frozen=True, order=True)
+class CourseKey:
+    department: str
+    number: int
+
+@dataclass
+class Plan:
+    courses: list[CourseKey] = field(default_factory=list)
+
+class HasTitle(Protocol):
+    def title(self) -> str: ...
+
+def display(item: HasTitle) -> str:
+    return item.title().upper()
+
+class Book:
+    def title(self):
+        return "Python"
+
+first, second = Plan(), Plan()
+first.courses.append(CourseKey("ICS", 33))
+assert not second.courses
+assert display(Book()) == "PYTHON"
+```
+
+The dataclass automates structural equality and representation; frozen blocks ordinary assignments but does not recursively freeze contained objects. A type annotation is not enforcement at runtime. Protocols express structural compatibility for type checkers; runtime checks require explicit support and have limitations.
+
+### Evolve a class from record to validated abstraction
+
+```python
+from dataclasses import dataclass
+from datetime import date
+
+@dataclass(frozen=True, kw_only=True)
+class Membership:
+    member: str
+    joined: date
+
+    def __post_init__(self):
+        if not self.member.strip():
+            raise ValueError("member must be nonempty")
+
+    def years_on(self, day: date) -> int:
+        if day < self.joined:
+            raise ValueError("day precedes joining")
+        years = day.year - self.joined.year
+        if (day.month, day.day) < (self.joined.month, self.joined.day):
+            years -= 1
+        return years
+
+m = Membership(member="Maya", joined=date(2022, 9, 20))
+assert m.years_on(date(2026, 9, 19)) == 3
+assert m.years_on(date(2026, 9, 20)) == 4
+assert m == Membership(member="Maya", joined=date(2022, 9, 20))
+assert len({m, Membership(member="Maya", joined=date(2022, 9, 20))}) == 1
+```
+
+A namedtuple would provide immutable fields and equality but limited validation/custom construction. A manually written class could provide read-only properties, validation, representation, equality and hash, at the cost of repeated machinery. A frozen dataclass supplies the common value-object mechanics while leaving validation to __post_init__ and domain-specific operations to ordinary methods. Requiring keyword-only constructor arguments makes call sites self-describing.
 
 ## Abstract Base Classes
 
@@ -1703,13 +2561,10 @@ Do not use an ABC only to make code “more object-oriented.” It adds coupling
 ### Example
 
 ```python
-# Example: Abstract Base Classes
-
 from abc import ABC, abstractmethod
 
 # Define a new type named Exporter.
 class Exporter(ABC):
-    # Define export; its body runs when the function is called.
     def export(self, value):
         return self.header() + "\n" + self.body(value)
 
@@ -1737,6 +2592,32 @@ REPORT
 ```
 
 **How it works.** The concrete `export()` method fixes the workflow. `TextExporter` supplies both abstract steps, so it can be instantiated.
+
+### Separate mandatory behavior from shared behavior
+
+```python
+from abc import ABC, abstractmethod
+
+class Shape(ABC):
+    @abstractmethod
+    def area(self):
+        raise NotImplementedError
+
+    def large(self):
+        return self.area() >= 10
+
+class Rectangle(Shape):
+    def __init__(self, w, h):
+        self.w, self.h = w, h
+
+    def area(self):
+        return self.w * self.h
+
+assert Rectangle(3, 4).large()
+# Shape() raises TypeError because area is still abstract.
+```
+
+The base can declare required operations without implementing them, or give abstract methods bodies that concrete overrides may call via super. An ABC may also register virtual subclasses; registration affects isinstance/issubclass checks but does not install methods or verify all behavior. The collections.abc module offers standard contracts such as Iterable, Iterator, Sequence and Mapping. Use a protocol or duck typing when inheritance would be unnecessarily restrictive.
 
 ## Quick Review: Common Traps
 
