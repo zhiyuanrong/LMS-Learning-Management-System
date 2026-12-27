@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { submitQuiz } from "./actions";
 import styles from "./quiz.module.css";
 import { CodeEditor } from "./code-editor";
@@ -15,14 +15,38 @@ export type QuizQuestion = {
 };
 
 export function QuizForm({ quizId, questions }: { quizId: number; questions: QuizQuestion[] }) {
+  const [attempt, setAttempt] = useState(0);
+
+  function retake() {
+    // Remove a question-review anchor so it cannot scroll the new form back down.
+    if (window.location.hash) {
+      window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
+    }
+    setAttempt((current) => current + 1);
+  }
+
+  // Remount the action state and all editors for every new attempt.
+  return <QuizAttempt key={`${quizId}:${attempt}`} quizId={quizId} questions={questions}
+    isRetake={attempt > 0} onRetake={retake} />;
+}
+
+function QuizAttempt({ quizId, questions, isRetake, onRetake }: {
+  quizId: number; questions: QuizQuestion[]; isRetake: boolean; onRetake: () => void;
+}) {
+  const form = useRef<HTMLFormElement>(null);
   const [result, action, pending] = useActionState(submitQuiz.bind(null, quizId), null);
   const [answers, setAnswers] = useState<Record<number, string>>({});
+  useEffect(() => {
+    if (!isRetake) return;
+    form.current?.focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }, [isRetake]);
   if (result && "correct" in result && typeof result.correct === "number") {
-    return <QuizReview questions={questions} result={result} />;
+    return <QuizReview questions={questions} result={result} onRetake={onRetake} />;
   }
 
   return (
-    <form action={action} className={styles.form}>
+    <form ref={form} tabIndex={-1} aria-label="Quiz questions" action={action} className={styles.form}>
       <p className={styles.hint}>You can skip any question. Unanswered questions count as zero points.</p>
       {questions.map((question, index) => (
         <fieldset key={question.id} disabled={pending}>

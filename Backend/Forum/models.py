@@ -53,3 +53,25 @@ class Bookmark(models.Model):
         constraints = [
             models.UniqueConstraint(fields=["user", "post"], name="unique_forum_bookmark"),
         ]
+
+
+class Notification(models.Model):
+    class Kind(models.TextChoices):
+        COMMENT = "comment", "Comment"
+        REPLY = "reply", "Reply"
+        MENTION = "mention", "Mention"
+
+    recipient = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
+                                  related_name="forum_notifications")
+    reply = models.ForeignKey(Reply, on_delete=models.CASCADE, related_name="notifications")
+    kind = models.CharField(max_length=7, choices=Kind.choices)
+    read = models.BooleanField(default=False)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["recipient", "reply"], name="unique_forum_notification"),
+        ]
+        indexes = [
+            models.Index(fields=["recipient", "-id"], name="forum_notification_recent"),
+            models.Index(fields=["recipient", "read"], name="forum_notification_unread"),
+        ]

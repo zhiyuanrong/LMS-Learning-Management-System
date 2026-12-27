@@ -1,13 +1,15 @@
 import json
+import logging
 
 from django.middleware.csrf import get_token
-from django.db import transaction
+from django.db import DatabaseError, transaction
 from django.db.models import Count
 from django.http import HttpResponse, JsonResponse
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
-from .models import Bookmark, Post, Reply
+from .models import Bookmark, Notification, Post, Reply
+from .notifications import notify_reply
 
 
 def post_data(post):
@@ -46,25 +48,15 @@ def post_list(request):
         .order_by("-created_at", "-id")
     )
     bookmarked_post_ids = []
-    notifications = ()
     if request.user.is_authenticated:
         bookmarked_post_ids = list(
             Bookmark.objects.filter(user=request.user).values_list("post_id", flat=True)
-        )
-        notifications = (
-            Reply.objects.filter(post__user=request.user)
-            .exclude(author=request.user)
-            .select_related("author", "post")
-            .order_by("-created_at", "-id")[:30]
         )
     return JsonResponse({
         "viewer_id": request.user.pk,
         "posts": [post_data(post) for post in posts],
         "bookmarked_post_ids": bookmarked_post_ids,
-        "notifications": [
-            {**reply_data(reply), "post_title": reply.post.title}
-            for reply in notifications
-        ],
+        "notifications": [],  # Notifications are fetched separately.
     })
 
 
@@ -170,6 +162,7 @@ def create_reply(request, post_id):
             return JsonResponse({"error": "Parent reply not found in this discussion."}, status=404)
 
     reply = Reply.objects.create(post=post, author=request.user, parent=parent, body=body)
+    notify_reply(reply, post, parent)
     return JsonResponse({"id": reply.pk}, status=201)
 
 
@@ -201,10 +194,11 @@ def post_bookmark(request, post_id):
         return JsonResponse({"error": "Discussion not found."}, status=404)
 
     if request.method == "PUT":
-        post = Post.objects.filter(pk=post_id).first()
-        if post is None:
+        if not Post.objects.filter(pk=post_id).exists():
             return JsonResponse({"error": "Discussion not found."}, status=404)
-        Bookmark.objects.get_or_create(user=request.user, post=post)
+        Bookmark.objects.bulk_create(
+            [Bookmark(user_id=request.user.pk, post_id=post_id)], ignore_conflicts=True,
+        )
     else:
         Bookmark.objects.filter(user=request.user, post_id=post_id).delete()
     return JsonResponse({"saved": request.method == "PUT"})
@@ -228,3 +222,43 @@ def import_bookmarks(request):
         ignore_conflicts=True,
     )
     return JsonResponse({"imported": True})
+
+
+@never_cache
+@require_GET
+def notification_list(request):
+    if not request.user.is_authenticated:
+        return JsonResponse({"error": "Sign in to view notifications."}, status=401)
+    try:
+        notifications = Notification.objects.filter(recipient=request.user)
+        rows = notifications.select_related("reply__author", "reply__post").order_by("read", "-id")[:50]
+        return JsonResponse({
+            "notifications": [{
+                "id": item.pk,
+                "reply_id": item.reply_id,
+                "post_id": item.reply.post_id,
+                "post_title": item.reply.post.title,
+                "author": item.reply.author.get_username(),
+                "body": item.reply.body[:240],
+                "created_at": item.reply.created_at,
+                "kind": item.kind,
+                "read": item.read,
+            } for item in rows],
+            "unread_count": notifications.filter(read=False).count(),
+        })
+    except DatabaseError:
+        logging.getLogger(__name__).warning("Forum notification storage unavailable; check database migrations.")
+        return JsonResponse({"error": "Notification storage is unavailable.", "code": "notification_store_unavailable"}, status=503)
+
+
+@never_cache
+@require_POST
+def read_notification(request, notification_id):
+    if not request.user.is_authenticated:
+        return JsonResponse({"error": "Sign in to continue."}, status=401)
+    if not 0 < notification_id <= 2**63 - 1:
+        return JsonResponse({"error": "Notification not found."}, status=404)
+    updated = Notification.objects.filter(pk=notification_id, recipient=request.user).update(read=True)
+    if not updated:
+        return JsonResponse({"error": "Notification not found."}, status=404)
+    return JsonResponse({"read": True})

@@ -25,3 +25,11 @@ def validate_verification_token(token):
 
 def token_matches_user(data, user):
     return constant_time_compare(data["fingerprint"], _fingerprint(user))
+
+
+def email_change_fingerprint(user):
+    return salted_hmac(
+        "accounts.email-change.fingerprint",
+        f"{user.pk}:{user.email}:{user.password}",
+        algorithm="sha256",
+    ).hexdigest()

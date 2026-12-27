@@ -17,3 +17,11 @@ class EmailVerification(models.Model):
         return bool(user.email) and cls.objects.filter(
             user=user, verified_email=user.email,
         ).exists()
+
+
+class PendingEmailChange(models.Model):
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    email = models.EmailField(max_length=254)
+    token_digest = models.CharField(max_length=64, unique=True)
+    fingerprint = models.CharField(max_length=64)
+    expires_at = models.DateTimeField()

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { fetchCoursesApi, type CourseDetail } from "@/lib/courses-api";
+import { fetchLessonApi, type LessonDetail } from "@/lib/courses-api";
 import styles from "../../course-detail.module.css";
 import { SectionContent } from "./section-content";
 import { ReadingActivity } from "./reading-activity";
@@ -28,15 +28,11 @@ async function LessonContent({ params }: Props) {
   const { id, lessonId } = await params;
   if (!/^[1-9][0-9]*$/.test(id) || !/^[1-9][0-9]*$/.test(lessonId)) notFound();
 
-  const [response, progress] = await Promise.all([fetchCoursesApi(id), getProgress(lessonId)]);
+  const [response, progress] = await Promise.all([fetchLessonApi(id, lessonId), getProgress(lessonId)]);
   if (response?.status === 404) notFound();
   if (!response?.ok) return <p>Could not load this lesson.</p>;
 
-  const course: CourseDetail = await response.json();
-  const lesson = course.lessons.find((item) => String(item.id) === lessonId);
-  if (!lesson) notFound();
-
-  const lessonNumber = course.lessons.indexOf(lesson) + 1;
+  const { course, lesson, lesson_number: lessonNumber }: LessonDetail = await response.json();
   const code = course.course_code.replace(/^ics\s*(\d+)$/i, "ICS $1");
 
   const isIcs31 = code === "ICS 31" || code === "ICS 32" || code === "ICS 33";

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { fetchCoursesApi, type CourseDetail } from "@/lib/courses-api";
+import { fetchCoursesApi, type CourseOutline } from "@/lib/courses-api";
 import styles from "./course-detail.module.css";
 import { CourseQuizzes, type CourseQuiz } from "./course-quizzes";
 
@@ -15,7 +15,7 @@ async function CourseContent({ params }: Props) {
   if (response?.status === 404) notFound();
   if (!response?.ok) return <p>Could not load this course.</p>;
 
-  const course: CourseDetail & { quizzes?: CourseQuiz[] } = await response.json();
+  const course: CourseOutline & { quizzes?: CourseQuiz[] } = await response.json();
   const code = course.course_code.replace(/^ics\s*(\d+)$/i, "ICS $1");
   const lessonCount = course.lessons.length;
 

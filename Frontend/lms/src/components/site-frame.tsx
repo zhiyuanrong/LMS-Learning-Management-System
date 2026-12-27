@@ -2,10 +2,14 @@
 
 import { useEffect, useRef, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
+import { ForumNotificationsProvider } from "./forum-notifications";
+import { AuthShell } from "@/app/account/auth-shell";
+
+const accountRoutes = new Set(["/sign-in", "/sign-up", "/verify-email", "/forgot-password", "/reset-password", "/confirm-email-change"]);
 
 export function SiteFrame({ navigation, children }: { navigation: ReactNode; children: ReactNode }) {
   const pathname = usePathname();
-  const isAccountPage = pathname === "/sign-in" || pathname === "/sign-up" || pathname === "/verify-email";
+  const isAccountPage = accountRoutes.has(pathname.replace(/\/$/, ""));
 
   const main = useRef<HTMLElement>(null);
   const previousPath = useRef(pathname);
@@ -23,12 +27,14 @@ export function SiteFrame({ navigation, children }: { navigation: ReactNode; chi
     return () => animation.cancel();
   }, [pathname, isAccountPage]);
 
+  if (isAccountPage) return <main ref={main} className="site-main site-main-account"><AuthShell>{children}</AuthShell></main>;
+
   return (
-    <>
-      {!isAccountPage && <header className="site-header">{navigation}</header>}
-      <main ref={main} className={isAccountPage ? "site-main site-main-account" : "site-main"}>
+    <ForumNotificationsProvider>
+      <header className="site-header">{navigation}</header>
+      <main ref={main} className="site-main">
         {children}
       </main>
-    </>
+    </ForumNotificationsProvider>
   );
 }

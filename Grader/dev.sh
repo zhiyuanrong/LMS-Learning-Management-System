@@ -40,12 +40,16 @@ case "${1:-help}" in
         load_config
         exec python3 Grader/server.py
         ;;
-    backend)
+    backend|manage)
         load_config
         cd Backend
         if [ ! -x .venv/bin/python ]; then
             printf '%s\n' "Create and install dependencies in Backend/.venv first." >&2
             exit 1
+        fi
+        if [ "$1" = manage ]; then
+            shift
+            exec .venv/bin/python manage.py "$@"
         fi
         exec .venv/bin/python manage.py runserver
         ;;
@@ -71,7 +75,7 @@ case "${1:-help}" in
         docker ps -a --filter label=lms.local-grader=true
         ;;
     help)
-        printf '%s\n' "Usage: sh Grader/dev.sh {setup|worker|backend|smoke [--quick]|smoke-direct [--quick]|test|image|containers}"
+        printf '%s\n' "Usage: sh Grader/dev.sh {setup|worker|backend|manage <command>|smoke [--quick]|smoke-direct [--quick]|test|image|containers}"
         ;;
     *)
         printf '%s\n' "Unknown command. Run sh Grader/dev.sh help." >&2

@@ -9,7 +9,7 @@ import styles from "./quiz.module.css";
 
 const statusText = { correct: "Correct", incorrect: "Incorrect", unanswered: "Unanswered" };
 
-export function QuizReview({ questions, result }: { questions: QuizQuestion[]; result: QuizResult }) {
+export function QuizReview({ questions, result, onRetake }: { questions: QuizQuestion[]; result: QuizResult; onRetake: () => void }) {
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     heading.current?.focus({ preventScroll: true });
@@ -21,8 +21,8 @@ export function QuizReview({ questions, result }: { questions: QuizQuestion[]; r
     return (
       <section className={styles.reviewBox} aria-label="Previous quiz result">
         <h2 ref={heading} tabIndex={-1}>Quiz score: {result.correct} / {result.total}</h2>
-        <p>This result was created before detailed quiz reviews were available. Reload the quiz and submit a new attempt to see the question review.</p>
-        <button type="button" className={styles.reviewReload} onClick={() => window.location.reload()}>Reload quiz</button>
+        <p>This result was created before detailed quiz reviews were available. Retake the quiz to see the detailed question review.</p>
+        <RetakeButton onRetake={onRetake} />
       </section>
     );
   }
@@ -57,6 +57,7 @@ export function QuizReview({ questions, result }: { questions: QuizQuestion[]; r
             <ScoreRow label="Multiple choice" correct={result.mc_correct ?? reviewed.filter(({ question, item }) => question.kind === "mc" && item.status === "correct").length} total={result.mc_total ?? questions.filter((q) => q.kind === "mc").length} />
             {questions.some((q) => q.kind === "coding") && <ScoreRow label="Coding" correct={result.coding_correct ?? 0} total={result.coding_total ?? 0} />}
           </div>
+          <RetakeButton onRetake={onRetake} />
         </div>
         <div className={styles.reviewBox}>
           <h2>Questions to review <span className={styles.missedCount}>{missed.length}</span></h2>
@@ -86,10 +87,17 @@ export function QuizReview({ questions, result }: { questions: QuizQuestion[]; r
             {question.kind === "coding" ? <CodingReview item={item} /> : <ChoiceReview question={question} item={item} />}
           </article>
         ))}
-        {reviewed.length !== questions.length && <p role="alert">Some review details are unavailable. Please reload the quiz before another attempt.</p>}
+        {reviewed.length !== questions.length && <p role="alert">Some review details are unavailable. You can retake the quiz to get a fresh result.</p>}
+        <div className={styles.reviewActions}>
+          <RetakeButton onRetake={onRetake} />
+        </div>
       </div>
     </section>
   );
+}
+
+function RetakeButton({ onRetake }: { onRetake: () => void }) {
+  return <button type="button" className={styles.reviewRetake} onClick={onRetake}>Retake quiz</button>;
 }
 
 function ScoreRow({ label, correct, total }: { label: string; correct: number; total: number }) {

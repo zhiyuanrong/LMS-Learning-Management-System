@@ -14,3 +14,7 @@ node_modules/
 
 # Local code-grader shared secret
 /Grader/.env.local
+
+# Private PostgreSQL credentials and SQLite migration snapshots
+/Database/.env.local
+/Database/backups/

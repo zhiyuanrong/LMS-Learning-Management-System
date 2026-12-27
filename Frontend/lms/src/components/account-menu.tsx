@@ -2,12 +2,20 @@
 
 import Link from "next/link";
 import { useActionState, useEffect, useRef } from "react";
+import { useNotificationAccount } from "./forum-notifications";
 import { signOut } from "@/app/account/actions";
 
 export function AccountMenu({ username }: { username: string | null }) {
   const menu = useRef<HTMLDetailsElement>(null);
   const avatar = useRef<HTMLElement>(null);
-  const [error, logOut, pending] = useActionState(async () => signOut(), null);
+  const setNotificationAccount = useNotificationAccount();
+  useEffect(() => { setNotificationAccount(username); }, [username, setNotificationAccount]);
+  const [error, logOut, pending] = useActionState(async () => {
+    setNotificationAccount(null);
+    const result = await signOut();
+    if (result) setNotificationAccount(username);
+    return result;
+  }, null);
 
   useEffect(() => {
     function closeOutside(event: PointerEvent) {

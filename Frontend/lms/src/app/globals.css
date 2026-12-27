@@ -45,6 +45,7 @@
 
 :root[data-theme="light"] { color-scheme: light; }
 
+html { scrollbar-gutter: stable; }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--background); color: var(--text); font-family: system-ui, sans-serif; }
 h1, h2, h3, p, dl, dd { margin: 0; }

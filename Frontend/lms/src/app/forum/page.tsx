@@ -12,7 +12,7 @@ async function Discussions() {
   }
 
   const feed: Feed = await response.json();
-  return <ForumFeed feed={feed} />;
+  return <ForumFeed key={feed.viewer_id ?? "guest"} feed={feed} />;
 }
 
 export default function ForumPage() {

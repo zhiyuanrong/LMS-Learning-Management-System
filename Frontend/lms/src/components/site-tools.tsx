@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, type ReactNode } from "react";
+import { NotificationMenu } from "./forum-notifications";
 import { DashboardIcon } from "./dashboard-icon";
 
 export function SiteTools({ children }: { children: ReactNode }) {
@@ -20,9 +21,7 @@ export function SiteTools({ children }: { children: ReactNode }) {
 
   return (
     <div className="site-tools">
-      <span className="site-tool" role="img" aria-label="Notifications placeholder" title="Notifications">
-        <DashboardIcon name="bell" />
-      </span>
+      <NotificationMenu />
       <button className="site-tool theme-toggle" type="button" onClick={toggleTheme} aria-label="Toggle light or dark mode">
         <span className="theme-moon"><DashboardIcon name="moon" /></span>
         <span className="theme-sun"><DashboardIcon name="sun" /></span>

@@ -1,17 +1,19 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import type { AccountError } from "./account-types";
+import { forgetEmail, pendingEmail, rememberEmail, type PendingKind } from "./pending-email";
 
-type AccountAction = "sign-in" | "sign-up" | "sign-out" | "verify-email" | "resend-verification";
+type AccountAction = "sign-in" | "sign-up" | "sign-out" | "verify-email" | "resend-verification" | "forgot-password" | "check-reset" | "reset-password" | "update-name" | "request-email-change" | "confirm-email-change";
 
 function responseCookie(response: Response, name: string) {
   return response.headers.getSetCookie()
     .find((cookie) => cookie.startsWith(`${name}=`))?.split(";")[0];
 }
 
-async function updateSession(action: AccountAction, data: Record<string, FormDataEntryValue | null>): Promise<AccountError | null> {
+async function updateSession(action: AccountAction, data: Record<string, FormDataEntryValue | null>, onSuccess?: (response: Response) => Promise<void>): Promise<AccountError | null> {
   const jar = await cookies();
   const session = jar.get("sessionid");
   const sessionCookie = session ? `sessionid=${session.value}` : "";
@@ -55,17 +57,29 @@ async function updateSession(action: AccountAction, data: Record<string, FormDat
       path: "/",
     });
   }
+  await onSuccess?.(response);
   return null;
 }
 
 export async function submitCredentials(signUp: boolean, _previous: AccountError | null, form: FormData) {
+  const email = form.get("email");
   const error = await updateSession(signUp ? "sign-up" : "sign-in", {
     username: form.get("username"),
-    email: form.get("email"),
+    email,
     password: form.get("password"),
     confirm: form.get("confirm"),
+  }, async (response) => {
+    if (signUp && typeof email === "string") {
+      const result = await response.json();
+      await rememberEmail("verification", email, result.delivery === "failed");
+    }
   });
+  if (error?.code === "email_not_verified" && typeof email === "string") {
+    await rememberEmail("verification", email, error.delivery === "failed");
+    redirect("/verify-email");
+  }
   if (error) return error;
+  if (!signUp) await forgetEmail("verification");
   redirect(signUp ? "/verify-email" : "/profile");
 }
 
@@ -78,10 +92,61 @@ export async function signOut() {
 export async function verifyEmail(token: string, _previous: string | null, _form: FormData) {
   const error = await updateSession("verify-email", { token });
   if (error) return error.error;
+  await forgetEmail("verification");
   redirect("/sign-in?verified=1");
 }
 
-export async function resendVerification(_previous: string | null, form: FormData) {
-  const error = await updateSession("resend-verification", { email: form.get("email") });
-  return error?.error ?? "If an unverified account exists, a verification link will be sent.";
+export async function resendAccountEmail(kind: PendingKind, _previous: { message: string; resendAt?: number; error?: boolean } | null, _form: FormData) {
+  if (kind !== "verification" && kind !== "reset") return { message: "Invalid request.", error: true };
+  const pending = await pendingEmail(kind);
+  if (!pending) return { message: "Start again to request a new link.", error: true };
+  if (Date.now() < pending.resendAt) return { message: "Please wait before requesting another email.", resendAt: pending.resendAt, error: true };
+  const error = await updateSession(kind === "verification" ? "resend-verification" : "forgot-password", { email: pending.email });
+  if (error) return { message: error.error, error: true };
+  const next = await rememberEmail(kind, pending.email);
+  return { message: "If eligible, a new link will be sent. Check your inbox and spam folder.", resendAt: next.resendAt };
+}
+
+export async function forgotPassword(_previous: AccountError | null, form: FormData) {
+  const email = form.get("email");
+  if (typeof email !== "string") return { error: "Enter a valid email address." };
+  const error = await updateSession("forgot-password", { email });
+  if (error) return error;
+  await rememberEmail("reset", email);
+  redirect("/forgot-password?sent=1");
+}
+
+export async function checkResetLink(uid: string, token: string) {
+  return updateSession("check-reset", { uid, token });
+}
+
+export async function resetPassword(uid: string, token: string, _previous: AccountError | null, form: FormData) {
+  const error = await updateSession("reset-password", { uid, token, password: form.get("password"), confirm: form.get("confirm") });
+  if (error) return error;
+  const jar = await cookies();
+  jar.delete("sessionid");
+  await forgetEmail("reset");
+  await forgetEmail("verification");
+  redirect("/sign-in?reset=1");
+}
+
+
+export async function updateProfileName(_previous: { message: string; error?: boolean } | null, form: FormData) {
+  const error = await updateSession("update-name", { name: form.get("name") });
+  if (error) return { message: error.error, error: true };
+  revalidatePath("/", "layout");
+  return { message: "Username and @handle saved." };
+}
+
+export async function requestEmailChange(_previous: { message: string; error?: boolean } | null, form: FormData) {
+  const error = await updateSession("request-email-change", { email: form.get("email"), password: form.get("password") });
+  if (error) return { message: error.error, error: true };
+  return { message: "Confirmation sent to your new email. Your current login email stays the same until you confirm." };
+}
+
+export async function confirmEmailChange(token: string, _previous: string | null, _form: FormData) {
+  const error = await updateSession("confirm-email-change", { token });
+  if (error) return error.error;
+  revalidatePath("/profile");
+  redirect("/profile?email-changed=1");
 }

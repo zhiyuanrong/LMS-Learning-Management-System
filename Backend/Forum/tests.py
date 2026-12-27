@@ -238,3 +238,77 @@ class ReplyDeletionTests(TestCase):
         self.assertFalse(Reply.objects.filter(pk=reply.pk).exists())
         child.refresh_from_db()
         self.assertEqual(child.parent_id, parent.pk)
+
+
+class NotificationTests(TestCase):
+    def setUp(self):
+        users = get_user_model().objects
+        self.owner = users.create_user(username="owner")
+        self.writer = users.create_user(username="writer")
+        self.reader = users.create_user(username="reader")
+        self.unrelated = users.create_user(username="unrelated")
+        self.post = Post.objects.create(user=self.owner, title="Study discussion", body="Hello")
+        self.url = f"/api/forum/posts/{self.post.pk}/replies/"
+        self.inbox = "/api/forum/notifications/"
+
+    def send(self, user, body, parent_id=None):
+        self.client.force_login(user)
+        response = self.client.post(self.url, {"body": body, "parent_id": parent_id},
+                                    content_type="application/json")
+        self.assertEqual(response.status_code, 201)
+        return response.json()["id"]
+
+    def notifications(self, user):
+        self.client.force_login(user)
+        return self.client.get(self.inbox).json()
+
+    def test_comment_mentions_and_deduplication(self):
+        reply = self.send(self.writer, "Hi @owner, @reader and @reader. @writer unknown@example.com @missing")
+        for user, kind in [(self.owner, "comment"), (self.reader, "mention")]:
+            inbox = self.notifications(user)
+            self.assertEqual(inbox["unread_count"], 1)
+            self.assertEqual(len(inbox["notifications"]), 1)
+            item = inbox["notifications"][0]
+            self.assertEqual((item["reply_id"], item["post_id"], item["kind"]),
+                             (reply, self.post.pk, kind))
+        self.assertEqual(self.notifications(self.writer)["unread_count"], 0)
+        self.assertEqual(self.notifications(self.unrelated)["unread_count"], 0)
+
+    def test_nested_reply_targets_parent_not_every_participant(self):
+        comment = self.send(self.writer, "Comment")
+        nested = self.send(self.reader, "Reply", comment)
+        self.assertEqual(self.notifications(self.owner)["unread_count"], 1)
+        item = self.notifications(self.writer)["notifications"][0]
+        self.assertEqual((item["kind"], item["reply_id"]), ("reply", nested))
+
+    def test_private_read_idempotent_and_deletion(self):
+        comment = self.send(self.writer, "Hi")
+        item = self.notifications(self.owner)["notifications"][0]
+        url = f"{self.inbox}{item['id']}/read/"
+        self.client.force_login(self.reader)
+        self.assertEqual(self.client.post(url).status_code, 404)
+        self.client.logout()
+        self.assertEqual(self.client.get(self.inbox).status_code, 401)
+        self.assertEqual(self.client.post(url).status_code, 401)
+        self.client.force_login(self.owner)
+        for _ in range(2):
+            self.assertEqual(self.client.post(url).status_code, 200)
+        inbox = self.notifications(self.owner)
+        self.assertEqual(inbox["unread_count"], 0)
+        self.assertTrue(inbox["notifications"][0]["read"])
+        self.client.force_login(self.writer)
+        self.assertEqual(self.client.delete(f"{self.url}{comment}/").status_code, 204)
+        self.assertEqual(self.notifications(self.owner)["notifications"], [])
+
+    def test_self_comment_without_mentions_does_not_notify(self):
+        self.send(self.owner, "Just a note")
+        self.assertEqual(self.notifications(self.owner)["notifications"], [])
+
+    def test_notification_store_unavailable_has_actionable_error(self):
+        from unittest.mock import patch
+        from django.db import DatabaseError
+        self.client.force_login(self.owner)
+        with patch("Forum.views.Notification.objects.filter", side_effect=DatabaseError):
+            response = self.client.get(self.inbox)
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(response.json()["code"], "notification_store_unavailable")

@@ -2,10 +2,17 @@ from django.urls import path
 from . import views
 
 urlpatterns = [
+    path("username-available/", views.account_username_available, name="account-username-available"),
+    path("update-name/", views.account_update_name, name="account-update-name"),
+    path("request-email-change/", views.account_request_email_change, name="account-request-email-change"),
+    path("confirm-email-change/", views.account_confirm_email_change, name="account-confirm-email-change"),
     path("csrf/", views.account_csrf, name="account-csrf"),
     path("sign-in/", views.account_sign_in, name="account-sign-in"),
     path("sign-up/", views.account_sign_up, name="account-sign-up"),
     path("sign-out/", views.account_sign_out, name="account-sign-out"),
     path("verify-email/", views.account_verify_email, name="account-verify-email"),
+    path("forgot-password/", views.account_forgot_password, name="account-forgot-password"),
+    path("check-reset/", views.account_check_reset, name="account-check-reset"),
+    path("reset-password/", views.account_reset_password, name="account-reset-password"),
     path("resend-verification/", views.account_resend_verification, name="account-resend-verification"),
 ]

@@ -8,6 +8,7 @@
 .formPanel {
   display: grid;
   grid-template-rows: auto 1fr;
+  min-width: 0;
   padding: clamp(1.25rem, 4vw, 3rem);
 }
 .controls { display: flex; align-items: center; gap: .4rem; }
@@ -32,9 +33,20 @@
   align-self: center;
   justify-self: center;
   width: min(100%, 25rem);
+  min-width: 0;
   padding-block: clamp(1.75rem, 5vh, 4rem);
 }
 .card h1 { margin-bottom: 1.5rem; font-size: clamp(1.6rem, 4vw, 2.25rem); letter-spacing: -.04em; }
+.stage {
+  animation: account-stage-enter 320ms cubic-bezier(.2, .75, .25, 1) both;
+}
+@keyframes account-stage-enter {
+  from { opacity: 0; transform: translateY(9px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.stageLoading { color: var(--muted-text); }
+.stage > .switch + .switch { margin-top: .65rem; }
+
 .form, .form label { display: grid; gap: .55rem; }
 .form { gap: 1rem; }
 .form label { font-size: .9rem; font-weight: 650; }
@@ -47,9 +59,12 @@
   color: var(--text);
   background: var(--background);
   font: inherit;
+  transition: background-color var(--motion-fast) var(--motion-ease), border-color var(--motion-fast) var(--motion-ease), opacity var(--motion-fast) var(--motion-ease), transform var(--motion-fast) var(--motion-ease);
 }
 .form button { color: var(--accent-text); background: var(--accent); font-weight: 700; cursor: pointer; }
-.form button:disabled { cursor: wait; opacity: .7; }
+.form button:not(:disabled):hover { opacity: .88; }
+.form button:not(:disabled):active { transform: scale(.985); }
+.form button:disabled { cursor: not-allowed; opacity: .7; }
 .form :is(input,button):focus-visible, .switch a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .switch { color: var(--muted-text); font-size: .9rem; }
 .switch a { color: var(--accent); text-underline-offset: .2em; }
@@ -82,4 +97,18 @@
 .requirements li[data-met="true"] { color: var(--text); }
 .requirements li[data-met="true"] span, .match { color: var(--text); font-weight: 650; }
 .match { font-size: .85rem; }
-@media (prefers-reduced-motion: reduce) { .strengthFill { transition: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .stage { animation: none; }
+  .strengthFill, .form input, .form button { transition: none; }
+  .form button:not(:disabled):active { transform: none; }
+}
+
+.emailAddress { overflow-wrap: anywhere; }
+
+.usernameFeedback { display: grid; gap: .35rem; color: var(--muted-text); font-size: .8rem; font-weight: 550; }
+.usernameTrack { height: 5px; border-radius: 999px; background: var(--border); overflow: hidden; }
+.usernameTrack > span { display: block; height: 100%; width: 100%; border-radius: inherit; background: var(--border); }
+.usernameFeedback[data-state="available"] { color: light-dark(#137849, #70da94); }
+.usernameFeedback[data-state="available"] .usernameTrack > span { background: #25995c; }
+.usernameFeedback:is([data-state="taken"], [data-state="invalid"]) { color: var(--danger); }
+.usernameFeedback:is([data-state="taken"], [data-state="invalid"]) .usernameTrack > span { background: #d14343; }

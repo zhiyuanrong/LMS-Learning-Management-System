@@ -36,8 +36,16 @@ function groupReplies(replies: Reply[]) {
   });
 }
 
-async function Discussion({ params }: { params: Promise<{ id: string }> }) {
+type DiscussionProps = {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ reply?: string | string[] }>;
+};
+
+async function Discussion({ params, searchParams }: DiscussionProps) {
   const { id } = await params;
+  const { reply } = await searchParams;
+  const targetReplyId = typeof reply === "string" && /^\d+$/.test(reply) && Number.isSafeInteger(Number(reply))
+    ? Number(reply) : undefined;
   if (!/^\d+$/.test(id)) notFound();
 
   const response = await fetchForum(id);
@@ -70,7 +78,7 @@ async function Discussion({ params }: { params: Promise<{ id: string }> }) {
           <ul className={styles.list}>
             {groupReplies(post.replies).map(({ comment, replies }) => (
               <ReplyThread key={comment.id} comment={comment} replies={replies} postId={post.id}
-                signedIn={post.viewer_id !== null} />
+                signedIn={post.viewer_id !== null} targetReplyId={targetReplyId} />
             ))}
           </ul>
         )}
@@ -79,12 +87,12 @@ async function Discussion({ params }: { params: Promise<{ id: string }> }) {
   );
 }
 
-export default function DiscussionPage({ params }: { params: Promise<{ id: string }> }) {
+export default function DiscussionPage({ params, searchParams }: DiscussionProps) {
   return (
     <div className={styles.discussion}>
       <Link href="/forum">← Forum</Link>
       <Suspense fallback={<p className={styles.empty}>Loading discussion…</p>}>
-        <Discussion params={params} />
+        <Discussion params={params} searchParams={searchParams} />
       </Suspense>
     </div>
   );

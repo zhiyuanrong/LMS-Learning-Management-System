@@ -2,25 +2,21 @@ import Link from "next/link";
 import { cookies } from "next/headers";
 import { Suspense } from "react";
 import { DashboardIcon } from "@/components/dashboard-icon";
+import { ProfileSettings } from "./profile-settings";
 import styles from "./profile.module.css";
 
 export const metadata = { title: "Profile | 999 HUB" };
 
 type Profile = {
+  user_id: number;
   username: string;
   display_name: string;
+  email: string;
   joined_at: string;
   completed_sections: number;
   study_days: number;
   courses: { id: number; course_code: string; course_name: string; total: number; completed: number }[];
-  recent_sections: {
-    section_id: number;
-    section__title: string;
-    section__lesson__course__course_code: string;
-    completed_at: string;
-    course_id: number;
-    lesson_id: number;
-  }[];
+
 };
 
 const shortDate = new Intl.DateTimeFormat("en-US", {
@@ -30,6 +26,13 @@ const shortDate = new Intl.DateTimeFormat("en-US", {
 
 function courseCode(code: string) {
   return code.replace(/^ics\s*(\d+)$/i, "ICS $1");
+}
+
+function maskEmail(email: string) {
+  const separator = email.lastIndexOf("@");
+  if (separator < 1) return "******";
+  const local = Array.from(email.slice(0, separator));
+  return `${local.length > 2 ? local[0] : ""}******${email.slice(separator)}`;
 }
 
 function ProfileStatus({ children }: { children: string }) {
@@ -63,9 +66,9 @@ function GuestProfile() {
           <h2 id="guest-courses">Course progress</h2>
           <p className={styles.meta}>Your course progress will appear here.</p>
         </section>
-        <section className={styles.panel} aria-labelledby="guest-recent">
-          <h2 id="guest-recent">Recently completed</h2>
-          <p className={styles.meta}>Your completed sections will appear here.</p>
+        <section className={styles.panel} aria-labelledby="guest-settings">
+          <h2 id="guest-settings">Settings</h2>
+          <p className={styles.meta}>Sign in to change your display name or email.</p>
         </section>
       </div>
     </>
@@ -124,37 +127,22 @@ async function ProfileContent() {
             </ul>
           )}
         </section>
-        <section className={styles.panel} aria-labelledby="profile-recent">
-          <h2 id="profile-recent">Recently completed</h2>
-          {profile.recent_sections.length === 0 ? <p className={styles.meta}>No sections completed yet.</p> : (
-            <ul className={styles.list}>
-              {profile.recent_sections.map((section) => (
-                <li key={section.section_id}>
-                  <Link className={styles.activityLink}
-                    href={`/courses/${section.course_id}/lessons/${section.lesson_id}#section-${section.section_id}`}>
-                    <DashboardIcon name="book" />
-                    <span>
-                      <strong>{section.section__title}</strong>
-                      <span className={styles.meta}>
-                        {courseCode(section.section__lesson__course__course_code)} ·{" "}
-                        <time dateTime={section.completed_at}>{shortDate.format(new Date(section.completed_at))}</time>
-                      </span>
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
+        <ProfileSettings key={profile.user_id} name={name} username={profile.username} maskedEmail={maskEmail(profile.email)} />
       </div>
     </>
   );
 }
 
-export default function ProfilePage() {
+async function EmailChangeNotice({ searchParams }: { searchParams: Promise<{ "email-changed"?: string }> }) {
+  const params = await searchParams;
+  return params["email-changed"] === "1" ? <p className={styles.status} role="status">Email changed successfully. Use your new email the next time you sign in.</p> : null;
+}
+
+export default function ProfilePage({ searchParams }: { searchParams: Promise<{ "email-changed"?: string }> }) {
   return (
     <div className={styles.page}>
       <h1>Profile</h1>
+      <Suspense><EmailChangeNotice searchParams={searchParams} /></Suspense>
       <Suspense fallback={<ProfileStatus>Loading your profile…</ProfileStatus>}>
         <ProfileContent />
       </Suspense>

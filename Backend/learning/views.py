@@ -6,7 +6,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_GET
 from .models import Course, Lesson, LessonProgress, LessonSection, Quiz, QuizCompletion, StudyDay
 from django.db.models import Prefetch, Count, F, OuterRef, Q, Subquery, Value
-from django.db.models.functions import Lower, Replace
+from django.db.models.functions import Coalesce, Lower, Replace
 from django.views.decorators.cache import never_cache
 
 
@@ -28,6 +28,20 @@ def course_list(request):
 @require_GET
 def course_detail(request, course_id):
     course = get_object_or_404(Course, pk=course_id)
+    if request.GET.get("outline") == "1":
+        # The catalog needs only lesson titles and quiz links, never section text.
+        rows = list(course.lessons.order_by("id").values(
+            "id", "lesson_name", "quiz__id", "quiz__title"
+        ))
+        return JsonResponse({
+            "id": course.pk,
+            "course_code": course.course_code,
+            "course_name": course.course_name,
+            "lessons": [{"id": row["id"], "lesson_name": row["lesson_name"]} for row in rows],
+            "quizzes": [{"id": row["quiz__id"], "title": row["quiz__title"]}
+                        for row in rows if row["quiz__id"] is not None],
+        })
+
     lessons = course.lessons.order_by("id").prefetch_related(
         Prefetch("sections", queryset=LessonSection.objects.order_by("position", "id"))
     )
@@ -51,6 +65,28 @@ def course_detail(request, course_id):
             }
             for lesson in lessons
         ],
+    })
+
+
+
+@require_GET
+def lesson_detail(request, course_id, lesson_id):
+    # Scope the lesson to the requested course and calculate its original position.
+    earlier = (Lesson.objects.filter(course_id=OuterRef("course_id"), pk__lt=OuterRef("pk"))
+               .order_by().values("course_id").annotate(total=Count("pk")).values("total"))
+    lesson = get_object_or_404(
+        Lesson.objects.select_related("course")
+        .annotate(lesson_number=Coalesce(Subquery(earlier), Value(0)) + 1)
+        .prefetch_related(Prefetch("sections", queryset=LessonSection.objects.order_by("position", "id"))),
+        course_id=course_id, pk=lesson_id,
+    )
+    return JsonResponse({
+        "course": {"id": lesson.course_id, "course_code": lesson.course.course_code,
+                   "course_name": lesson.course.course_name},
+        "lesson": {"id": lesson.pk, "lesson_name": lesson.lesson_name,
+                   "sections": [{"id": section.pk, "title": section.title, "text": section.text}
+                                for section in lesson.sections.all()]},
+        "lesson_number": lesson.lesson_number,
     })
 
 
@@ -109,8 +145,10 @@ def profile(request):
 
     courses = list(course_progress_rows(user))
     return JsonResponse({
+        "user_id": user.pk,
         "username": user.get_username(),
         "display_name": user.get_full_name(),
+        "email": user.email,
         "joined_at": user.date_joined,
         "completed_sections": sum(course["completed"] for course in courses),
         "study_days": StudyDay.objects.filter(user=user, study_date__lte=timezone.localdate()).count(),

@@ -3,6 +3,8 @@ from django.urls import path
 from . import views
 
 urlpatterns = [
+    path("forum/notifications/", views.notification_list, name="forum-notifications"),
+    path("forum/notifications/<int:notification_id>/read/", views.read_notification, name="forum-notification-read"),
     path("forum/bookmarks/import/", views.import_bookmarks, name="forum-import-bookmarks"),
     path("forum/posts/<int:post_id>/bookmark/", views.post_bookmark, name="forum-post-bookmark"),
     path("forum/csrf/", views.csrf_token, name="forum-csrf"),

@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { ForumAuthor } from "./forum-author";
 import { DashboardIcon } from "@/components/dashboard-icon";
-import { formatDate, postTags, tags, type Feed, type Tag } from "./data";
+import { postTags, tags, type Feed, type Tag } from "./data";
+import { NotificationList } from "@/components/forum-notifications";
 import { MessageButton } from "./message-button";
 import { importBookmarks, saveBookmark } from "./actions";
 import styles from "./forum.module.css";
@@ -21,7 +22,14 @@ export function ForumFeed({ feed, message }: { feed?: Feed; message?: string }) 
   const [search, setSearch] = useState("");
   const [tag, setTag] = useState<Tag | null>(null);
   const key = feed?.viewer_id != null ? `forum-bookmarks:${feed.viewer_id}` : null;
+  const [overrides, setOverrides] = useState<Record<number, boolean>>({});
+  const [saving, setSaving] = useState<Set<number>>(new Set());
+  const inFlight = useRef(new Set<number>());
   const bookmarks = new Set(feed?.bookmarked_post_ids ?? []);
+  for (const [id, saved] of Object.entries(overrides)) {
+    if (saved) bookmarks.add(Number(id));
+    else bookmarks.delete(Number(id));
+  }
   const [bookmarkError, setBookmarkError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const importedKey = useRef<string | null>(null);
@@ -40,10 +48,23 @@ export function ForumFeed({ feed, message }: { feed?: Feed; message?: string }) 
     });
   }, [key]);
 
-  function toggleBookmark(id: number) {
-    startTransition(async () => {
-      setBookmarkError(await saveBookmark(id, !bookmarks.has(id)));
-    });
+  async function toggleBookmark(id: number) {
+    if (inFlight.current.has(id)) return;
+    inFlight.current.add(id);
+    setSaving(new Set(inFlight.current));
+    const previous = bookmarks.has(id);
+    setBookmarkError(null);
+    setOverrides((current) => ({ ...current, [id]: !previous }));
+    try {
+      const error = await saveBookmark(id, !previous);
+      if (error) throw new Error(error);
+    } catch (error) {
+      setOverrides((current) => ({ ...current, [id]: previous }));
+      setBookmarkError(error instanceof Error ? error.message : "Could not update your bookmark.");
+    } finally {
+      inFlight.current.delete(id);
+      setSaving(new Set(inFlight.current));
+    }
   }
 
   const query = search.trim().toLowerCase();
@@ -55,30 +76,10 @@ export function ForumFeed({ feed, message }: { feed?: Feed; message?: string }) 
   if (section === "Ranking") {
     posts.sort((a, b) => b.reply_count - a.reply_count || b.created_at.localeCompare(a.created_at));
   }
-  const notifications = feed?.notifications ?? [];
 
   return (
     <div className={styles.layout}>
       <aside className={styles.sidebar} aria-label="Forum navigation">
-        {section !== "Notifications" && (
-          <>
-            <div className={styles.filters} role="group" aria-label="Filter by tag">
-              {tags.map((value) => (
-                <button key={value} type="button" aria-pressed={tag === value} onClick={() => setTag(tag === value ? null : value)}>
-                  {value}
-                </button>
-              ))}
-            </div>
-            <input
-              className={styles.search}
-              type="search"
-              aria-label="Search discussions"
-              placeholder="Search discussions…"
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-            />
-          </>
-        )}
         <div className={styles.sections}>
           {sections.map(({ label, icon }) => (
             <button key={label} type="button" aria-pressed={section === label} onClick={() => setSection(label)}>
@@ -86,6 +87,23 @@ export function ForumFeed({ feed, message }: { feed?: Feed; message?: string }) 
               {label}
             </button>
           ))}
+        </div>
+        <div className={styles.filterControls} data-hidden={section === "Notifications"} inert={section === "Notifications"}>
+          <div className={styles.filters} role="group" aria-label="Filter by tag">
+            {tags.map((value) => (
+              <button key={value} type="button" aria-pressed={tag === value} onClick={() => setTag(tag === value ? null : value)}>
+                {value}
+              </button>
+            ))}
+          </div>
+          <input
+            className={styles.search}
+            type="search"
+            aria-label="Search discussions"
+            placeholder="Search discussions…"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+          />
         </div>
       </aside>
       <section className={styles.feed} aria-labelledby="forum-heading">
@@ -98,18 +116,7 @@ export function ForumFeed({ feed, message }: { feed?: Feed; message?: string }) 
         </header>
         {bookmarkError && <p role="alert" className={styles.empty}>{bookmarkError}</p>}
         {message ? <p className={styles.empty}>{message}</p> : section === "Notifications" ? (
-          feed?.viewer_id === null ? <p className={styles.empty}>Sign in to view notifications.</p> : notifications.length > 0 ? (
-            <ul className={styles.list}>
-              {notifications.map((reply) => (
-                <li key={reply.id} className={styles.notification}>
-                  <Link href={`/forum/${reply.post_id}#reply-${reply.id}`}>
-                    <strong>{reply.author}</strong> replied to <strong>{reply.post_title}</strong>
-                  </Link>
-                  <time dateTime={reply.created_at}>{formatDate(reply.created_at)}</time>
-                </li>
-              ))}
-            </ul>
-          ) : <p className={styles.empty}>No replies to your posts yet.</p>
+          <NotificationList variant="feed" />
         ) : posts.length > 0 ? (
           <ul className={styles.list}>
             {posts.map((post) => {
@@ -131,7 +138,7 @@ export function ForumFeed({ feed, message }: { feed?: Feed; message?: string }) 
                     <p className={styles.excerpt}>{post.body}</p>
                   </div>
                   {key && <button type="button" className={styles.bookmark} aria-label={`Bookmark ${post.title}`}
-                    aria-pressed={bookmarks.has(post.id)} disabled={pending} onClick={() => toggleBookmark(post.id)}>
+                    aria-pressed={bookmarks.has(post.id)} disabled={pending || saving.has(post.id)} onClick={() => toggleBookmark(post.id)}>
                     <DashboardIcon name="bookmark" />
                   </button>}
                 </li>

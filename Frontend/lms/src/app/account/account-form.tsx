@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import Link from "next/link";
 import { submitCredentials } from "./actions";
 import type { AccountError, AccountField } from "./account-types";
+import { UsernameFeedback, useUsernameAvailability, usernameBlocked } from "./username-availability";
 import { PasswordStrength } from "./password-strength";
 import styles from "./account.module.css";
 
@@ -15,6 +16,7 @@ export function AccountForm({ signUp }: { signUp: boolean }) {
   const [values, setValues] = useState(initialValues);
   const [errors, setErrors] = useState<AccountError | null>(null);
   const [passwordFocused, setPasswordFocused] = useState(false);
+  const availability = useUsernameAvailability(values.username, false, signUp);
   const [, submit, pending] = useActionState(async (_previous: null, form: FormData) => {
     const result = await submitCredentials(signUp, null, form);
     setErrors(result);
@@ -23,7 +25,7 @@ export function AccountForm({ signUp }: { signUp: boolean }) {
       setValues((current) => {
         const next = { ...current };
         for (const field of fields) {
-          if (result.field_errors?.[field]?.length && current[field] === form.get(field)) {
+          if (field !== "username" && result.field_errors?.[field]?.length && current[field] === form.get(field)) {
             next[field] = "";
             if (field === "password" && current.confirm === form.get("confirm")) next.confirm = "";
           }
@@ -63,8 +65,8 @@ export function AccountForm({ signUp }: { signUp: boolean }) {
     <form action={submit} className={styles.form}>
       {signUp && <div className={styles.field}>
         <label htmlFor="username">Username</label>
-        <input id="username" name="username" autoComplete="username" required maxLength={150} value={values.username} readOnly={pending} onChange={(event) => change("username", event.target.value)} aria-invalid={hasError("username")} aria-describedby={hasError("username") ? "username-error" : undefined} />
-        {fieldError("username")}
+        <input id="username" name="username" autoComplete="username" required maxLength={150} value={values.username} readOnly={pending} onChange={(event) => change("username", event.target.value)} aria-invalid={hasError("username") || ["taken", "invalid"].includes(availability.status)} aria-describedby="username-feedback" />
+        <UsernameFeedback id="username-feedback" availability={availability} error={errors?.field_errors?.username?.join(" ")} />
       </div>}
       <div className={styles.field}>
         <label htmlFor="email">Email</label>
@@ -85,8 +87,8 @@ export function AccountForm({ signUp }: { signUp: boolean }) {
         {fieldError("confirm")}
       </div>}
       {generalError && <p className={styles.error} role="alert">{generalError}</p>}
-      <button type="submit" disabled={pending}>{pending ? "Please wait…" : signUp ? "Create account" : "Sign in"}</button>
-      {!signUp && <p className={styles.switch}><Link href="/verify-email">Need a verification link?</Link></p>}
+      <button type="submit" disabled={pending || (signUp && (usernameBlocked(availability) || hasError("username")))}>{pending ? "Please wait…" : signUp ? "Create account" : "Sign in"}</button>
+      {!signUp && <p className={styles.switch}><Link href="/forgot-password">Forgot password?</Link></p>}
       <p className={styles.switch}>
         {signUp ? <>Already have an account? <Link href="/sign-in">Sign in</Link></>
           : <>New to 999 HUB? <Link href="/sign-up">Create an account</Link></>}

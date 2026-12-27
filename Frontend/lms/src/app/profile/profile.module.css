@@ -45,3 +45,29 @@
   .identity { grid-template-columns: auto minmax(0, 1fr); }
   .stats { grid-column: 1 / -1; }
 }
+
+.settingsRows { display: grid; }
+.settingItem + .settingItem { border-top: 1px solid var(--border); }
+.settingRow { display: grid; grid-template-columns: minmax(4.5rem, .6fr) minmax(0, 1fr) auto; gap: .75rem; align-items: center; min-height: 3.4rem; }
+.settingLabel { font-size: .9rem; font-weight: 600; }
+.settingValue { min-width: 0; overflow-wrap: anywhere; color: var(--muted-text); font-size: .9rem; }
+.editSetting { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border: 0; border-radius: .45rem; background: transparent; color: var(--muted-text); cursor: pointer; }
+.editSetting svg { width: 1rem; height: 1rem; }
+.editSetting:not(:disabled):hover { background: var(--soft); color: var(--text); }
+.editSetting:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.editSetting:disabled { opacity: .4; cursor: default; }
+.settingsForm { display: grid; gap: .55rem; padding: .75rem 0 1rem; }
+.settingsForm label { font-size: .875rem; font-weight: 600; }
+.settingsForm input { min-width: 0; width: 100%; border: 1px solid var(--border); border-radius: .45rem; padding: .65rem .75rem; background: var(--soft); color: inherit; font: inherit; }
+.settingsActions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; }
+.settingsForm button { border: 1px solid transparent; border-radius: .45rem; padding: .6rem .9rem; background: var(--accent); color: var(--accent-text); font: inherit; font-size: .875rem; font-weight: 600; cursor: pointer; }
+.settingsForm .cancelSetting { border-color: var(--border); background: var(--surface); color: var(--text); }
+.settingsForm button:disabled { opacity: .5; cursor: not-allowed; }
+.settingsError, .settingsSuccess { font-size: .875rem; }
+.settingsError { color: var(--danger); }
+.settingsSuccess { color: var(--muted-text); padding-bottom: .75rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .settingsForm { animation: settings-appear 180ms var(--motion-ease) both; }
+  .editSetting { transition: background-color var(--motion-fast) var(--motion-ease); }
+}
+@keyframes settings-appear { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }

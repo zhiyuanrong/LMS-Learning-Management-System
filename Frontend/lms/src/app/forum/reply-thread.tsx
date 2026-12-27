@@ -33,32 +33,41 @@ function ReplyItem({ reply, postId, signedIn }: { reply: ThreadReply; postId: nu
   );
 }
 
-export function ReplyThread({ comment, replies, postId, signedIn }: {
+export function ReplyThread({ comment, replies, postId, signedIn, targetReplyId }: {
   comment: Reply;
   replies: ThreadReply[];
   postId: number;
   signedIn: boolean;
+  targetReplyId?: number;
 }) {
   const [limit, setLimit] = useState(initialReplies);
   const hash = useSyncExternalStore(subscribeToHash, () => window.location.hash, () => "");
-  const target = replies.findIndex((reply) => hash === `#reply-${reply.id}`);
+  const targetHash = targetReplyId ? `#reply-${targetReplyId}` : hash;
+  const target = replies.findIndex((reply) => targetHash === `#reply-${reply.id}`);
+  const targetsComment = targetHash === `#reply-${comment.id}`;
   const visible = Math.max(limit, target + 1);
   const left = replies.length - visible;
   const threadId = `thread-${comment.id}`;
 
   useEffect(() => {
-    if (target >= initialReplies) {
-      document.getElementById(hash.slice(1))?.scrollIntoView({ block: "nearest" });
+    if (target >= 0 || targetsComment) {
+      const frame = requestAnimationFrame(() => {
+        document.getElementById(targetHash.slice(1))?.scrollIntoView({
+          block: "center",
+          behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+        });
+      });
+      return () => cancelAnimationFrame(frame);
     }
-  }, [hash, target]);
+  }, [targetHash, target, targetsComment]);
 
   return (
-    <li id={`reply-${comment.id}`} className={styles.reply}>
+    <li id={`reply-${comment.id}`} className={styles.reply} data-targeted={targetsComment || undefined}>
       <ReplyItem reply={comment} postId={postId} signedIn={signedIn} />
       {replies.length > 0 && (
         <ol className={styles.threadReplies} id={threadId}>
           {replies.slice(0, visible).map((reply) => (
-            <li id={`reply-${reply.id}`} className={`${styles.reply} ${styles.threadReply}`} key={reply.id}>
+            <li id={`reply-${reply.id}`} className={`${styles.reply} ${styles.threadReply}`} key={reply.id} data-targeted={targetHash === `#reply-${reply.id}` || undefined}>
               <ReplyItem reply={reply} postId={postId} signedIn={signedIn} />
             </li>
           ))}

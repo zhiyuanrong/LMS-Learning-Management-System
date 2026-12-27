@@ -1,0 +1,33 @@
+import Link from "next/link";
+import type { ReactNode } from "react";
+import styles from "./account.module.css";
+
+// SiteFrame keeps this mounted while moving between authentication routes.
+export function AuthShell({ children }: { children: ReactNode }) {
+  return (
+    <div className={styles.layout}>
+      <section className={styles.formPanel} aria-labelledby="account-heading">
+        <header className={styles.controls}>
+          <Link href="/" className={styles.close} aria-label="Close authentication">×</Link>
+          <Link href="/" className={styles.brand} aria-label="999 HUB dashboard">999 HUB</Link>
+        </header>
+        <div className={styles.card}>{children}</div>
+      </section>
+      <div className={styles.blankPanel} aria-hidden="true" />
+    </div>
+  );
+}
+
+// A stage mounts afresh on navigation, but the shared shell stays still.
+export function AuthStage({ children, backToSignIn = false, loading = false }: {
+  children: ReactNode;
+  backToSignIn?: boolean;
+  loading?: boolean;
+}) {
+  return (
+    <div className={loading ? styles.stageLoading : styles.stage} aria-busy={loading || undefined}>
+      {children}
+      {backToSignIn && <p className={styles.switch}><Link href="/sign-in">Back to sign in</Link></p>}
+    </div>
+  );
+}

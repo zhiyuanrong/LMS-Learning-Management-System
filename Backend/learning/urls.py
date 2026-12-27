@@ -4,6 +4,7 @@ from .lesson_progress_views import lesson_quiz, lesson_status, recent_lessons, r
 from .views import (
     course_detail,
     course_list,
+    lesson_detail,
     course_progress,
     dashboard_welcome,
     get_recent_sections,
@@ -19,6 +20,7 @@ urlpatterns = [
     path("dashboard/recent-lessons/", recent_lessons, name="recent-lessons"),
     path("courses/", course_list, name="course-list"),
     path("courses/<int:course_id>/", course_detail, name="course-detail"),
+    path("courses/<int:course_id>/lessons/<int:lesson_id>/", lesson_detail, name="lesson-detail"),
     path("me/profile/", profile, name="my-profile"),
     path("me/course-progress/", course_progress, name="my-course-progress"),
     path("dashboard/study-activity/", study_activity, name="study-activity"),

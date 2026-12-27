@@ -4,6 +4,7 @@ from concurrent.futures import ThreadPoolExecutor
 from django.core.cache import cache
 
 from django.db import transaction
+from django.db.models import Count, Exists, OuterRef, Value
 from django.http import JsonResponse
 from django.utils import timezone
 from django.shortcuts import get_object_or_404
@@ -19,17 +20,23 @@ from .models import Lesson, LessonProgress, Quiz, QuizCompletion, StudyDay
 @never_cache
 @require_GET
 def lesson_status(request, lesson_id):
-    lesson = get_object_or_404(Lesson, pk=lesson_id)
+    user = request.user
+    completion = (
+        Exists(QuizCompletion.objects.filter(user=user, quiz__lesson_id=OuterRef("pk")))
+        if user.is_authenticated else Value(False)
+    )
+    lesson = get_object_or_404(
+        Lesson.objects.annotate(section_total=Count("sections"), quiz_finished=completion),
+        pk=lesson_id,
+    )
     section_ids = set()
-    quiz_finished = False
-    if request.user.is_authenticated:
+    if user.is_authenticated:
         section_ids = set(
-            LessonProgress.objects.filter(user=request.user, section__lesson=lesson)
+            LessonProgress.objects.filter(user=user, section__lesson=lesson)
             .values_list("section_id", flat=True)
         )
-        quiz_finished = QuizCompletion.objects.filter(user=request.user, quiz__lesson=lesson).exists()
-
-    total = lesson.sections.count()
+    quiz_finished = lesson.quiz_finished
+    total = lesson.section_total
     # Sections share the first 90%; the quiz completion is the final milestone.
     percent = 100 if quiz_finished else 90 * len(section_ids) // total if total else 0
     return JsonResponse({
