@@ -40,48 +40,65 @@ The harness is for learning-oriented grading, not tamper-proof exam proctoring: 
 
 ## Local Docker grading (alternative to Judge0)
 
-For development on your Mac, start Docker Desktop and run `docker pull python:3.13-slim`.
-From the project root, generate a development token once and copy it into both
-terminals (never commit it):
+Start Docker Desktop and run these commands from the repository root.
+
+### 1. Build the image and create local configuration (once)
 
 ```sh
-python3 -c 'import secrets; print(secrets.token_hex(32))'
+sh Grader/dev.sh setup
+sh Grader/dev.sh image
 ```
 
-Terminal 1, from the project root:
+`Grader/Dockerfile` builds the local `lms-python-grader:local` image from
+Python 3.13 slim. The image contains no LMS source, private tests, or credentials.
+The setup command also generates a random development token in the git-ignored
+`Grader/.env.local` file with owner-only permissions.
+
+### 2. Start the worker (terminal 1)
 
 ```sh
-export LMS_GRADER_TOKEN="PASTE_YOUR_GENERATED_TOKEN"
-python3 Grader/server.py
+sh Grader/dev.sh worker
 ```
 
-Terminal 2, restart Django with the same exact token:
+The worker is a host process that calls Docker. It is not the container itself.
+The worker accepts authenticated requests only on 127.0.0.1:8765. It creates a
+fresh isolated container from the image for each coding job and removes it afterward.
+
+### 3. Start Django (terminal 2)
 
 ```sh
-cd Backend
-source .venv/bin/activate
-export LMS_GRADER_TOKEN="PASTE_YOUR_GENERATED_TOKEN"
-export LMS_DOCKER_GRADER_URL="http://127.0.0.1:8765"
-python manage.py runserver
+sh Grader/dev.sh backend
 ```
 
-No database migration or re-seed is required. The frontend is unchanged. The
-Docker worker receives only the program and private test harness, creates a
-fresh unprivileged container with no network, no host mounts, disabled logging,
-a read-only root filesystem, a bounded temporary filesystem, CPU/memory/process
-limits, a five-second execution deadline and bounded output. It removes the
-container after each attempt. A missing worker fails closed; the existing
-Judge0 configuration remains supported when LMS_DOCKER_GRADER_URL is unset.
+The script loads the same token and configures Django's grading client. No changes
+to the database or frontend and no re-seed are required. Keep running the existing
+Next.js development server separately. If Django is already running, stop it
+normally before starting it with this command.
 
-Run `python3 -m unittest discover -s Grader -p 'test_*.py'` from the repo root.
-To test actual Docker execution after Docker Desktop starts:
+### 4. Confirm the entire grading path (terminal 3)
 
 ```sh
-python3 Grader/smoke.py
+sh Grader/dev.sh test
+sh Grader/dev.sh smoke --quick
+sh Grader/dev.sh smoke
+sh Grader/dev.sh containers
 ```
 
-The smoke script runs trusted examples and all existing reference solutions. A
-passing smoke test verifies compatibility, not security.
+Quick smoke tests cover correct/incorrect answers, timeout, Python error,
+excess output and loopback-only network interfaces. The full smoke test additionally
+runs all coding question reference solutions. Both use the actual Django grading
+client over HTTP to contact the worker. After successful cleanup there should be
+no leftover grading containers. For direct testing without starting HTTP use
+`sh Grader/dev.sh smoke-direct --quick`. Finally submit a quiz in the browser to
+verify that grading results and quiz progress are saved correctly.
+
+The Docker worker creates a fresh unprivileged container with no network,
+no host mounts, disabled logging, a read-only root filesystem, a bounded temporary
+filesystem, CPU/memory/process limits, a five-second execution deadline and bounded
+output. It removes the container after each attempt. A missing worker fails closed;
+Judge0 remains supported when LMS_DOCKER_GRADER_URL is unset. The smoke tests run
+only trusted examples and reference solutions. Passing smoke tests verifies
+compatibility, not security.
 
 **Local development only:** Docker Desktop with runc is not our production
 security boundary. Do not open this worker to the internet, submit untrusted

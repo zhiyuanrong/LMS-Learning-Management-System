@@ -1,8 +1,9 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { AccountForm } from "./account-form";
 import styles from "./account.module.css";
 
-export function AccountPage({ signUp = false }: { signUp?: boolean }) {
+export function AccountPage({ signUp = false, notice }: { signUp?: boolean; notice?: ReactNode }) {
   return (
     <div className={styles.layout}>
       <section className={styles.formPanel} aria-labelledby="account-heading">
@@ -14,6 +15,7 @@ export function AccountPage({ signUp = false }: { signUp?: boolean }) {
         </header>
         <div className={styles.card}>
           <h1 id="account-heading">{signUp ? "Create your account" : "Sign in to 999 HUB"}</h1>
+          {notice}
           <AccountForm signUp={signUp} />
         </div>
       </section>

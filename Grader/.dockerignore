@@ -1,0 +1,4 @@
+# The exercise image must never contain the worker token, application, tests,
+# reference solutions, or student submissions.
+**
+!Dockerfile

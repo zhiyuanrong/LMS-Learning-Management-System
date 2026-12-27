@@ -9,7 +9,7 @@ import time
 import uuid
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
-IMAGE = "python:3.13-slim"
+IMAGE = os.environ.get("LMS_GRADER_IMAGE", "lms-python-grader:local")
 MAX_REQUEST = 128 * 1024
 MAX_OUTPUT = 16 * 1024
 TIME_LIMIT = 5
@@ -151,7 +151,14 @@ def main():
     if runtime not in ("runc", "runsc"):
         raise SystemExit("LMS_GRADER_RUNTIME must be runc or runsc.")
     if control(["docker", "image", "inspect", IMAGE]).returncode:
-        raise SystemExit("Docker/image not ready. Run: docker pull " + IMAGE)
+        raise SystemExit("Docker/image not ready. Run: sh Grader/dev.sh setup")
+    runtimes = control(["docker", "info", "--format", "{{json .Runtimes}}"])
+    try:
+        available_runtimes = json.loads(runtimes.stdout)
+    except (ValueError, UnicodeDecodeError):
+        available_runtimes = {}
+    if runtimes.returncode != 0 or runtime not in (available_runtimes or {}):
+        raise SystemExit("Configured Docker runtime unavailable: " + runtime)
     # Single worker, bounded backlog, loopback only. Development, not public hosting.
     server = HTTPServer(("127.0.0.1", 8765), Handler)
     server.token = token

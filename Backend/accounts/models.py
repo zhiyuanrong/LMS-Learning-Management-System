@@ -1,0 +1,19 @@
+from django.conf import settings
+from django.db import models
+
+
+class EmailVerification(models.Model):
+    """Keep verification separate from Django's existing auth.User table."""
+
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
+        related_name="email_verification",
+    )
+    verified_email = models.EmailField(max_length=254)
+    verified_at = models.DateTimeField(auto_now=True)
+
+    @classmethod
+    def is_verified(cls, user):
+        return bool(user.email) and cls.objects.filter(
+            user=user, verified_email=user.email,
+        ).exists()

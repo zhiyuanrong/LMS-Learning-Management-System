@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 
 export function SiteFrame({ navigation, children }: { navigation: ReactNode; children: ReactNode }) {
   const pathname = usePathname();
-  const isAccountPage = pathname === "/sign-in" || pathname === "/sign-up";
+  const isAccountPage = pathname === "/sign-in" || pathname === "/sign-up" || pathname === "/verify-email";
 
   const main = useRef<HTMLElement>(null);
   const previousPath = useRef(pathname);

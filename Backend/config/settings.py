@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
 from pathlib import Path
+import os
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -20,7 +21,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = "django-insecure-ew9gt!7^(29xevagv2zr44z4fcs-7h=p)(9*(vc%icky1v7u_2"
+SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "django-insecure-ew9gt!7^(29xevagv2zr44z4fcs-7h=p)(9*(vc%icky1v7u_2")
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = False
@@ -37,6 +38,7 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "accounts.apps.AccountsConfig",
     "learning.apps.LearningConfig",
     "Forum.apps.ForumConfig"
 ]
@@ -122,8 +124,25 @@ STATIC_URL = "static/"
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
+FRONTEND_URL = os.environ.get("FRONTEND_URL", "http://localhost:3000")
+EMAIL_VERIFICATION_MAX_AGE = 24 * 60 * 60
+DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "noreply@example.test")
+
 MAILERS = {
     "default": {
-        "BACKEND": "django.core.mail.backends.console.EmailBackend",
+        "BACKEND": os.environ.get("EMAIL_BACKEND", "django.core.mail.backends.console.EmailBackend"),
+        "OPTIONS": {},
     },
 }
+if MAILERS["default"]["BACKEND"] == "django.core.mail.backends.smtp.EmailBackend":
+    # Never commit email delivery credentials.
+    MAILERS["default"]["OPTIONS"] = {
+        "host": os.environ["EMAIL_HOST"],
+        "port": int(os.environ.get("EMAIL_PORT", "587")),
+        "username": os.environ.get("EMAIL_HOST_USER", ""),
+        "password": os.environ.get("EMAIL_HOST_PASSWORD", ""),
+        "use_tls": os.environ.get("EMAIL_USE_TLS", "true").lower() == "true",
+        "timeout": 10,
+    }
+    if not os.environ.get("DJANGO_SECRET_KEY"):
+        raise RuntimeError("Set DJANGO_SECRET_KEY before enabling real email delivery.")

@@ -71,3 +71,25 @@ class WorkerTests(unittest.TestCase):
             self.assertEqual(request("a" * 64, {"program": None})[0], 400)
         with patch("server.grade", side_effect=Unavailable("offline")):
             self.assertEqual(request("a" * 64, {"program": "print(1)"})[0], 503)
+
+    def test_worker_uses_project_execution_image(self):
+        import server
+        args = create_command("test-container", "runc")
+        self.assertIn(server.IMAGE, args)
+        self.assertEqual(args[-4:], ["python", "-I", "-B", "-"])
+
+    def test_quick_smoke_uses_http_client_when_requested(self):
+        import os
+        from smoke import run_smoke
+        with patch.dict(os.environ, {"LMS_DOCKER_GRADER_URL": "http://127.0.0.1:8765"}):
+            with patch("smoke.grade_source", side_effect=[True, False, False, False, False, True]) as client:
+                with patch("smoke.grade") as direct:
+                    run_smoke(quick=True, http=True)
+                self.assertEqual(client.call_count, 6)
+                direct.assert_not_called()
+
+    def test_quick_smoke_reports_failed_check(self):
+        from smoke import run_smoke
+        with patch("smoke.grade", return_value=False):
+            with self.assertRaisesRegex(AssertionError, "correct answer"):
+                run_smoke(quick=True)
