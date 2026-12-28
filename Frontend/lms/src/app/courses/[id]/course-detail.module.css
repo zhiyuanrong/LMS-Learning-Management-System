@@ -256,3 +256,28 @@
   color: var(--text);
   font-size: 1rem;
 }
+
+.lessonQuizFooter {
+  display: flex;
+  justify-content: flex-end;
+  border-top: 1px solid var(--border);
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+}
+.lessonQuizButton {
+  display: inline-flex;
+  align-items: center;
+  padding: .8rem 1.3rem;
+  border: 1px solid currentColor;
+  border-radius: .6rem;
+  color: inherit;
+  font-weight: 650;
+  text-decoration: none;
+  transition: background .18s, transform .18s;
+}
+.lessonQuizButton:hover { background: var(--surface); transform: translateY(-1px); }
+.lessonQuizButton:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+@media (prefers-reduced-motion: reduce) {
+  .lessonQuizButton { transition: none; }
+  .lessonQuizButton:hover { transform: none; }
+}

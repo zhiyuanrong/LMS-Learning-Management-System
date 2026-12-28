@@ -17,3 +17,6 @@ export type QuizResult = {
   coding_total?: number;
   question_results: QuestionResult[];
 };
+
+// Older attempts preserved the score but not the individual answers.
+export type LatestAttempt = QuizResult | { correct: number | null; total: number | null };

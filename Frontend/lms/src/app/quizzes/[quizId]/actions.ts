@@ -36,6 +36,9 @@ export async function submitQuiz(quizId: number, _previous: unknown, form: FormD
   if (!Array.isArray(result.question_results)) return { error: "Quiz review is unavailable. Restart the backend with the latest version." };
   revalidatePath("/");
   revalidatePath("/quizzes");
+  revalidatePath("/profile");
+  revalidatePath("/courses");
+  revalidatePath("/courses/[id]", "page");
   revalidatePath("/courses/[id]/lessons/[lessonId]", "page");
   return {
     correct: result.correct as number, total: result.total as number, unanswered: result.unanswered as number,

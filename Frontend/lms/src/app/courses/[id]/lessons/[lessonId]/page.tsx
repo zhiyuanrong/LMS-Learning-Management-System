@@ -11,7 +11,7 @@ const quickReviewTitle = "Quick Review: Common Traps";
 
 type Props = { params: Promise<{ id: string; lessonId: string }> };
 
-type LessonProgress = { percent: number; completed_section_ids: number[] };
+type LessonProgress = { percent: number; completed_section_ids: number[]; quiz_finished: boolean };
 
 async function getProgress(id: string): Promise<LessonProgress | null> {
   const session = (await cookies()).get("sessionid");
@@ -32,7 +32,7 @@ async function LessonContent({ params }: Props) {
   if (response?.status === 404) notFound();
   if (!response?.ok) return <p>Could not load this lesson.</p>;
 
-  const { course, lesson, lesson_number: lessonNumber }: LessonDetail = await response.json();
+  const { course, lesson, lesson_number: lessonNumber, quiz_id: quizId }: LessonDetail = await response.json();
   const code = course.course_code.replace(/^ics\s*(\d+)$/i, "ICS $1");
 
   const isIcs31 = code === "ICS 31" || code === "ICS 32" || code === "ICS 33";
@@ -96,6 +96,13 @@ async function LessonContent({ params }: Props) {
           )}
         </ReadingActivity>
       </div>
+      {quizId && (
+        <footer className={styles.lessonQuizFooter}>
+          <Link className={styles.lessonQuizButton} href={`/quizzes/${quizId}`}>
+            {progress?.quiz_finished ? "View quiz results" : "Start quiz"} →
+          </Link>
+        </footer>
+      )}
     </article>
   );
 }

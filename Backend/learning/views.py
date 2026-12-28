@@ -75,7 +75,7 @@ def lesson_detail(request, course_id, lesson_id):
     earlier = (Lesson.objects.filter(course_id=OuterRef("course_id"), pk__lt=OuterRef("pk"))
                .order_by().values("course_id").annotate(total=Count("pk")).values("total"))
     lesson = get_object_or_404(
-        Lesson.objects.select_related("course")
+        Lesson.objects.select_related("course", "quiz")
         .annotate(lesson_number=Coalesce(Subquery(earlier), Value(0)) + 1)
         .prefetch_related(Prefetch("sections", queryset=LessonSection.objects.order_by("position", "id"))),
         course_id=course_id, pk=lesson_id,
@@ -87,6 +87,7 @@ def lesson_detail(request, course_id, lesson_id):
                    "sections": [{"id": section.pk, "title": section.title, "text": section.text}
                                 for section in lesson.sections.all()]},
         "lesson_number": lesson.lesson_number,
+        "quiz_id": lesson.quiz.pk if hasattr(lesson, "quiz") else None,
     })
 
 
@@ -96,7 +97,8 @@ def course_progress_rows(user):
         total=Count("lessons__sections", distinct=True),
         completed=Count(
             "lessons__sections",
-            filter=Q(lessons__sections__student_progress__user=user),
+            filter=(Q(lessons__sections__student_progress__user=user)
+                    | Q(lessons__quiz__completions__user=user)),
             distinct=True,
         ),
     ).order_by(normalized_code, "id").values(
@@ -113,6 +115,7 @@ def course_progress(request):
     next_sections = (
         LessonSection.objects.filter(lesson__course_id=OuterRef("pk"))
         .exclude(student_progress__user=request.user)
+        .exclude(lesson__quiz__completions__user=request.user)
         .order_by("lesson_id", "position", "id")
     )
     courses = course_progress_rows(request.user).annotate(

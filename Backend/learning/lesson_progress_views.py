@@ -37,6 +37,8 @@ def lesson_status(request, lesson_id):
         )
     quiz_finished = lesson.quiz_finished
     total = lesson.section_total
+    if quiz_finished:
+        section_ids = set(lesson.sections.values_list("pk", flat=True))
     # Sections share the first 90%; the quiz completion is the final milestone.
     percent = 100 if quiz_finished else 90 * len(section_ids) // total if total else 0
     return JsonResponse({
@@ -94,11 +96,19 @@ def lesson_quiz(request, quiz_id):
     )
     questions = list(quiz.quiz_questions.all())
     if request.method == "GET":
+        completion = (QuizCompletion.objects.filter(user=request.user, quiz=quiz).first()
+                      if request.user.is_authenticated else None)
+        latest_attempt = None
+        if completion is not None:
+            latest_attempt = completion.latest_review or {
+                "correct": completion.score_correct, "total": completion.score_total,
+            }
         return JsonResponse({
             "id": quiz.pk,
             "title": quiz.title,
             "course_id": quiz.lesson.course_id,
             "signed_in": request.user.is_authenticated,
+            "latest_attempt": latest_attempt,
             "questions": [
                 {"id": question.pk, "prompt": question.prompt, "kind": question.kind,
                  "starter_code": starter_for(question.prompt) if question.kind == "coding" else "", "choices": [
@@ -191,21 +201,22 @@ def lesson_quiz(request, quiz_id):
                 "explanation": explanation_for(question.prompt, [choice.prompt for choice in correct_choices]),
             })
 
-    with transaction.atomic():
-        QuizCompletion.objects.update_or_create(
-            user=request.user, quiz=quiz,
-            defaults={
-                "score_correct": correct + coding_correct,
-                "score_total": len(questions),
-                "graded_at": timezone.now(),
-            },
-        )
-        if skipped < len(questions):
-            record_study_day(request.user)
     result = {"correct": correct + coding_correct, "total": len(questions), "unanswered": skipped,
               "question_results": question_results}
     if coding_results:
         result.update(mc_correct=correct, mc_total=multiple_choice_total,
                       coding_correct=coding_correct, coding_total=len(coding_results),
                       coding_results=coding_results)
+    with transaction.atomic():
+        QuizCompletion.objects.update_or_create(
+            user=request.user, quiz=quiz,
+            defaults={
+                "score_correct": result["correct"],
+                "score_total": result["total"],
+                "graded_at": timezone.now(),
+                "latest_review": result,
+            },
+        )
+        if skipped < len(questions):
+            record_study_day(request.user)
     return JsonResponse(result)

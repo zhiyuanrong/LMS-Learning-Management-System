@@ -4,6 +4,7 @@ import { useActionState, useEffect, useRef, useState } from "react";
 import { submitQuiz } from "./actions";
 import styles from "./quiz.module.css";
 import { CodeEditor } from "./code-editor";
+import type { LatestAttempt } from "./quiz-result-types";
 import { QuizReview } from "./quiz-review";
 
 export type QuizQuestion = {
@@ -14,7 +15,7 @@ export type QuizQuestion = {
   choices: { id: number; prompt: string }[];
 };
 
-export function QuizForm({ quizId, questions }: { quizId: number; questions: QuizQuestion[] }) {
+export function QuizForm({ quizId, questions, latestAttempt }: { quizId: number; questions: QuizQuestion[]; latestAttempt: LatestAttempt | null }) {
   const [attempt, setAttempt] = useState(0);
 
   function retake() {
@@ -23,6 +24,20 @@ export function QuizForm({ quizId, questions }: { quizId: number; questions: Qui
       window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
     }
     setAttempt((current) => current + 1);
+  }
+
+  if (attempt === 0 && latestAttempt) {
+    if ("question_results" in latestAttempt) {
+      return <QuizReview questions={questions} result={latestAttempt} onRetake={retake} />;
+    }
+    return (
+      <section className={styles.reviewBox} aria-label="Previous quiz result">
+        <h2>{latestAttempt.correct !== null && latestAttempt.total !== null
+          ? `Quiz score: ${latestAttempt.correct} / ${latestAttempt.total}` : "Quiz completed"}</h2>
+        <p>Detailed answers were not saved for this earlier attempt. Retake the quiz to get a full review.</p>
+        <button type="button" className={styles.reviewRetake} onClick={retake}>Retake quiz</button>
+      </section>
+    );
   }
 
   // Remount the action state and all editors for every new attempt.

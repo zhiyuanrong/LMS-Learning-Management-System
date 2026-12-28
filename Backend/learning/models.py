@@ -149,6 +149,7 @@ class QuizCompletion(models.Model):
     score_correct = models.PositiveIntegerField(null=True, blank=True)
     score_total = models.PositiveIntegerField(null=True, blank=True)
     graded_at = models.DateTimeField(null=True, blank=True)
+    latest_review = models.JSONField(null=True, blank=True)
 
     class Meta:
         constraints = [

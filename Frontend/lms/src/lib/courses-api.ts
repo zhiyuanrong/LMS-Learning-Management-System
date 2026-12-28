@@ -16,6 +16,7 @@ export type LessonDetail = {
     sections: { id: number; title: string; text: string }[];
   };
   lesson_number: number;
+  quiz_id: number | null;
 };
 
 // Public learning content only: never forward session cookies or cache user progress.

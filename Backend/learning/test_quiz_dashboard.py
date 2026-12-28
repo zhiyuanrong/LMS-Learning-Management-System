@@ -6,7 +6,7 @@ from django.test import TestCase
 from django.urls import reverse
 
 from .code_grader import GraderUnavailable
-from .models import Choice, Course, Lesson, Questions, Quiz, QuizCompletion
+from .models import Choice, Course, Lesson, Questions, Quiz, QuizCompletion, LessonSection, LessonProgress
 
 
 class QuizDashboardTests(TestCase):
@@ -34,6 +34,7 @@ class QuizDashboardTests(TestCase):
         self.client.force_login(self.user)
         response = self.post({str(self.mc.pk): str(self.correct.pk), str(self.coding.pk): "def f(): return 4"})
         self.assertEqual(response.status_code, 200)
+        self.assertEqual(self.client.get(self.url).json()["latest_attempt"], response.json())
         first = self.row()
         self.assertTrue(first["completed"])
         self.assertEqual((first["score_correct"], first["score_total"]), (response.json()["correct"], response.json()["total"]))
@@ -41,6 +42,7 @@ class QuizDashboardTests(TestCase):
         self.assertTrue(first["graded_at"])
         response = self.post({})
         self.assertEqual(response.status_code, 200)
+        self.assertEqual(self.client.get(self.url).json()["latest_attempt"], response.json())
         second = self.row()
         self.assertEqual((second["score_correct"], second["score_total"]), (0, 2))
         self.assertEqual(second["completed_at"], first["completed_at"])
@@ -54,15 +56,18 @@ class QuizDashboardTests(TestCase):
         self.assertIsNone(row["score_correct"])
         self.assertIsNone(row["score_total"])
         self.assertIsNone(row["graded_at"])
+        self.assertEqual(self.client.get(self.url).json()["latest_attempt"], {"correct": None, "total": None})
 
     def test_scores_are_private(self):
         self.client.force_login(self.user)
         self.post({str(self.mc.pk): str(self.correct.pk)})
         self.assertEqual(self.row()["score_correct"], 1)
         self.client.force_login(self.other)
+        self.assertIsNone(self.client.get(self.url).json()["latest_attempt"])
         self.assertFalse(self.row()["completed"])
         self.assertIsNone(self.row()["score_correct"])
         self.client.logout()
+        self.assertIsNone(self.client.get(self.url).json()["latest_attempt"])
         self.assertFalse(self.row()["completed"])
         self.assertIsNone(self.row()["score_correct"])
 
@@ -71,6 +76,35 @@ class QuizDashboardTests(TestCase):
         self.client.force_login(self.user)
         self.post({str(self.mc.pk): str(self.correct.pk)})
         first = self.row()
+        previous = self.client.get(self.url).json()["latest_attempt"]
         response = self.post({str(self.coding.pk): "def f(): return 4"})
         self.assertEqual(response.status_code, 503)
         self.assertEqual(self.row(), first)
+        self.assertEqual(self.client.get(self.url).json()["latest_attempt"], previous)
+
+    def test_existing_completion_counts_all_lesson_sections_without_duplicates(self):
+        lesson = self.quiz.lesson
+        first = LessonSection.objects.create(lesson=lesson, title="One")
+        second = LessonSection.objects.create(lesson=lesson, title="Two")
+        later = Lesson.objects.create(course=lesson.course, lesson_name="Later")
+        LessonSection.objects.create(lesson=later, title="Next")
+        LessonProgress.objects.create(user=self.user, section=first)
+        QuizCompletion.objects.create(user=self.user, quiz=self.quiz)
+        QuizCompletion.objects.create(user=self.other, quiz=self.quiz)
+        self.client.force_login(self.user)
+        course = self.client.get(reverse("my-course-progress")).json()["courses"][0]
+        self.assertEqual((course["completed"], course["total"], course["next_section"]), (2, 3, "Next"))
+        self.assertEqual(self.client.get(reverse("my-profile")).json()["completed_sections"], 2)
+        progress = self.client.get(reverse("lesson-status", args=[lesson.pk])).json()
+        self.assertEqual(progress["completed_section_ids"], [first.pk, second.pk])
+        self.assertEqual(progress["percent"], 100)
+        self.client.force_login(get_user_model().objects.create_user(username="new"))
+        self.assertEqual(self.client.get(reverse("my-course-progress")).json()["courses"][0]["completed"], 0)
+
+    def test_lesson_detail_links_its_quiz(self):
+        lesson = self.quiz.lesson
+        response = self.client.get(f"/api/courses/{lesson.course_id}/lessons/{lesson.pk}/")
+        self.assertEqual(response.json()["quiz_id"], self.quiz.pk)
+        empty = Lesson.objects.create(course=lesson.course, lesson_name="No quiz")
+        response = self.client.get(f"/api/courses/{lesson.course_id}/lessons/{empty.pk}/")
+        self.assertIsNone(response.json()["quiz_id"])
