@@ -1,3 +1,4 @@
+import { privateMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { Suspense } from "react";
@@ -5,7 +6,7 @@ import { DashboardIcon } from "@/components/dashboard-icon";
 import { ProfileSettings } from "./profile-settings";
 import styles from "./profile.module.css";
 
-export const metadata = { title: "Profile | 999 HUB" };
+export const metadata = { ...privateMetadata, title: "Profile" };
 
 type Profile = {
   user_id: number;

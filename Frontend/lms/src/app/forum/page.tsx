@@ -1,9 +1,10 @@
+import { privateMetadata } from "@/lib/seo";
 import { Suspense } from "react";
 import { ForumFeed } from "./forum-feed";
 import { fetchForum } from "./forum-api";
 import type { Feed } from "./data";
 
-export const metadata = { title: "Forum | 999 HUB" };
+export const metadata = { ...privateMetadata, title: "Forum" };
 
 async function Discussions() {
   const response = await fetchForum();

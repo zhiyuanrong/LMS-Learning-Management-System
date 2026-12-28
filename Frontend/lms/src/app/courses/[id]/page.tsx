@@ -5,7 +5,20 @@ import { fetchCoursesApi, type CourseOutline } from "@/lib/courses-api";
 import styles from "./course-detail.module.css";
 import { CourseQuizzes, type CourseQuiz } from "./course-quizzes";
 
+import { courseTitle, courseDescription, courseSchema, pageMetadata } from "@/lib/seo";
+import { JsonLd } from "@/components/json-ld";
+
 type Props = { params: Promise<{ id: string }> };
+
+export async function generateMetadata({ params }: Props) {
+  const { id } = await params;
+  if (!/^[1-9][0-9]*$/.test(id)) notFound();
+  const response = await fetchCoursesApi(id);
+  if (response?.status === 404) notFound();
+  if (!response?.ok) return { title: "Course" };
+  const course: CourseOutline = await response.json();
+  return pageMetadata(courseTitle(course), courseDescription(course) ?? `Study ${courseTitle(course)} on 999 HUB.`, `/courses/${id}`);
+}
 
 async function CourseContent({ params }: Props) {
   const { id } = await params;
@@ -21,6 +34,7 @@ async function CourseContent({ params }: Props) {
 
   return (
     <div className={styles.layout}>
+      <JsonLd data={{ "@context": "https://schema.org", ...courseSchema(course) }} />
       <header className={styles.coursePanel}>
         <Link href="/courses">← Courses</Link>
         <h1>{code}<span>{course.course_name}</span></h1>

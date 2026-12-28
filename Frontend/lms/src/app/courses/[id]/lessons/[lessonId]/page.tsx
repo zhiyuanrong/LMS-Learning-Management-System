@@ -7,11 +7,23 @@ import styles from "../../course-detail.module.css";
 import { SectionContent } from "./section-content";
 import { ReadingActivity } from "./reading-activity";
 
+import { courseTitle, pageMetadata } from "@/lib/seo";
+
 const quickReviewTitle = "Quick Review: Common Traps";
 
 type Props = { params: Promise<{ id: string; lessonId: string }> };
 
 type LessonProgress = { percent: number; completed_section_ids: number[]; quiz_finished: boolean };
+
+export async function generateMetadata({ params }: Props) {
+  const { id, lessonId } = await params;
+  if (!/^[1-9][0-9]*$/.test(id) || !/^[1-9][0-9]*$/.test(lessonId)) notFound();
+  const response = await fetchLessonApi(id, lessonId);
+  if (response?.status === 404) notFound();
+  if (!response?.ok) return { title: "Lesson" };
+  const { course, lesson }: LessonDetail = await response.json();
+  return pageMetadata(`${lesson.lesson_name} - ${course.course_code}`, `Study ${lesson.lesson_name} in ${courseTitle(course)} on 999 HUB.`, `/courses/${id}/lessons/${lessonId}`);
+}
 
 async function getProgress(id: string): Promise<LessonProgress | null> {
   const session = (await cookies()).get("sessionid");

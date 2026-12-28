@@ -53,7 +53,7 @@ h1, h2, h3, p, dl, dd { margin: 0; }
 .site-nav, .site-main { max-width: 80rem; margin-inline: auto; padding-inline: clamp(1rem, 3vw, 1.5rem); }
 .site-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; min-height: 4rem; }
 .site-nav a { color: inherit; text-decoration: none; }
-.site-brand { font-size: 1.125rem; font-weight: 650; }
+.site-brand { display: inline-flex; align-items: center; gap: .5rem; white-space: nowrap; flex-shrink: 0; font-size: 1.125rem; font-weight: 650; }
 .site-nav-tabs {
   display: flex;
   flex-wrap: wrap;

@@ -3,11 +3,8 @@ import { cookies } from "next/headers";
 import { DashboardIcon } from "@/components/dashboard-icon";
 import { fetchCoursesApi, type Course } from "@/lib/courses-api";
 
-const courseDescriptions: Record<string, string> = {
-  ICS31: "Learn Python fundamentals, from variables and loops to functions and collections.",
-  ICS32: "Build Python programs that work with files, modules, and libraries.",
-  ICS33: "Explore intermediate Python with iterators, generators, and program design.",
-};
+import { courseDescription, courseSchema, SITE_URL } from "@/lib/seo";
+import { JsonLd } from "@/components/json-ld";
 
 type Progress = { id: number; completed: number; total: number };
 
@@ -35,10 +32,12 @@ export async function CourseList() {
   if (courses.length === 0) return <p>No courses have been added yet.</p>;
 
   return (
+    <>
+    <JsonLd data={{ "@context": "https://schema.org", "@type": "ItemList", itemListElement: courses.filter(courseDescription).map((course, index) => ({ "@type": "ListItem", position: index + 1, url: `${SITE_URL}/courses/${course.id}`, item: courseSchema(course) })) }} />
     <ul className="catalog-grid">
       {courses.map((course) => {
         const code = course.course_code.replace(/^ics\s*(\d+)$/i, "ICS $1");
-        const description = courseDescriptions[course.course_code.replace(/\s/g, "").toUpperCase()];
+        const description = courseDescription(course);
         const record = progress.get(course.id);
         const percent = record && record.total > 0
           ? Math.round((record.completed / record.total) * 100)
@@ -68,5 +67,6 @@ export async function CourseList() {
         );
       })}
     </ul>
+    </>
   );
 }

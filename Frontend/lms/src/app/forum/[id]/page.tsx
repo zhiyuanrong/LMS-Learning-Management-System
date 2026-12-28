@@ -1,3 +1,4 @@
+import { privateMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
@@ -8,6 +9,8 @@ import { DeletePostButton } from "../delete-post-button";
 import { MessageButton } from "../message-button";
 import { ReplyThread } from "../reply-thread";
 import styles from "../forum.module.css";
+
+export const metadata = { ...privateMetadata, title: "Discussion" };
 
 function groupReplies(replies: Reply[]) {
   const children = new Map<number | null, Reply[]>();

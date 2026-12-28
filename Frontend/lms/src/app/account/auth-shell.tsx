@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import type { ReactNode } from "react";
 import styles from "./account.module.css";
 
@@ -9,11 +10,11 @@ export function AuthShell({ children }: { children: ReactNode }) {
       <section className={styles.formPanel} aria-labelledby="account-heading">
         <header className={styles.controls}>
           <Link href="/" className={styles.close} aria-label="Close authentication">×</Link>
-          <Link href="/" className={styles.brand} aria-label="999 HUB dashboard">999 HUB</Link>
+          <Link href="/" className={styles.brand} aria-label="999 HUB dashboard"><Image src="/brand/logo-small.png" alt="" width={30} height={30} unoptimized />999 HUB</Link>
         </header>
         <div className={styles.card}>{children}</div>
       </section>
-      <div className={styles.blankPanel} aria-hidden="true" />
+      <div className={styles.artPanel} aria-hidden="true" />
     </div>
   );
 }

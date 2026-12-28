@@ -1,3 +1,4 @@
+import { privateMetadata } from "@/lib/seo";
 import { Suspense } from "react";
 import Link from "next/link";
 import { AuthStage } from "../account/auth-shell";
@@ -6,7 +7,7 @@ import { ResendForm } from "../account/resend-form";
 import styles from "../account/account.module.css";
 import { ForgotForm } from "./forgot-form";
 
-export const metadata = { title: "Forgot password | 999 HUB" };
+export const metadata = { ...privateMetadata, title: "Forgot password" };
 
 async function ForgotContent({ searchParams }: { searchParams: Promise<{ sent?: string }> }) {
   const { sent } = await searchParams;

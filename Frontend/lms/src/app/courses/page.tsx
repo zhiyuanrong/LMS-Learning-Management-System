@@ -1,3 +1,6 @@
+import { pageMetadata } from "@/lib/seo";
+
+export const metadata = pageMetadata("Courses", "Browse Python courses and practice materials for UCI ICS 31, ICS 32, and ICS 33.", "/courses");
 import { Suspense } from "react";
 import { CourseList } from "@/components/course-list";
 

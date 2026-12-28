@@ -1,3 +1,4 @@
+import { privateMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
@@ -5,6 +6,8 @@ import { Suspense } from "react";
 import { QuizForm, type QuizQuestion } from "./quiz-form";
 import type { LatestAttempt } from "./quiz-result-types";
 import styles from "./quiz.module.css";
+
+export const metadata = { ...privateMetadata, title: "Quiz" };
 
 type Props = { params: Promise<{ quizId: string }> };
 

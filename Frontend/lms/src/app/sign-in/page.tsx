@@ -1,8 +1,9 @@
+import { privateMetadata } from "@/lib/seo";
 import { Suspense } from "react";
 import { AccountPage } from "../account/account-page";
 import styles from "../account/account.module.css";
 
-export const metadata = { title: "Sign in | 999 HUB" };
+export const metadata = { ...privateMetadata, title: "Sign in" };
 
 async function VerifiedNotice({ searchParams }: { searchParams: Promise<{ verified?: string; reset?: string }> }) {
   const { verified, reset } = await searchParams;

@@ -1,3 +1,4 @@
+import { privateMetadata } from "@/lib/seo";
 import { Suspense } from "react";
 import { AuthStage } from "../account/auth-shell";
 import { pendingEmail } from "../account/pending-email";
@@ -5,7 +6,7 @@ import { ResendForm } from "../account/resend-form";
 import styles from "../account/account.module.css";
 import { VerificationForm } from "./verification-form";
 
-export const metadata = { title: "Verify email | 999 HUB", referrer: "no-referrer" as const };
+export const metadata = { ...privateMetadata, title: "Verify email", referrer: "no-referrer" as const };
 
 async function VerificationContent({ searchParams }: { searchParams: Promise<{ token?: string | string[] }> }) {
   const { token } = await searchParams;

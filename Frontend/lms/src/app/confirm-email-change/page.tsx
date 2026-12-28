@@ -1,9 +1,10 @@
+import { privateMetadata } from "@/lib/seo";
 import { Suspense } from "react";
 import { AuthStage } from "../account/auth-shell";
 import styles from "../account/account.module.css";
 import { ConfirmEmailForm } from "./confirm-email-form";
 
-export const metadata = { title: "Confirm new email | 999 HUB", referrer: "no-referrer" as const };
+export const metadata = { ...privateMetadata, title: "Confirm new email", referrer: "no-referrer" as const };
 
 async function Confirmation({ searchParams }: { searchParams: Promise<{ token?: string | string[] }> }) {
   const { token } = await searchParams;

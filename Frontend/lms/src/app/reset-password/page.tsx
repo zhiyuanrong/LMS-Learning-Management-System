@@ -1,3 +1,4 @@
+import { privateMetadata } from "@/lib/seo";
 import { Suspense } from "react";
 import Link from "next/link";
 import { AuthStage } from "../account/auth-shell";
@@ -5,7 +6,7 @@ import { checkResetLink } from "../account/actions";
 import { ResetForm } from "./reset-form";
 import styles from "../account/account.module.css";
 
-export const metadata = { title: "Reset password | 999 HUB", referrer: "no-referrer" as const };
+export const metadata = { ...privateMetadata, title: "Reset password", referrer: "no-referrer" as const };
 
 async function ResetContent({ searchParams }: { searchParams: Promise<{ uid?: string; token?: string }> }) {
   const { uid, token } = await searchParams;
