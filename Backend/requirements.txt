@@ -2,3 +2,4 @@ Django==6.1.4
 psycopg[binary]>=3.3,<4
 gunicorn>=23,<25
 whitenoise>=6.9,<7
+google-auth[requests]>=2.40,<3

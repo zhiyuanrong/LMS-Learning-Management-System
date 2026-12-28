@@ -112,3 +112,11 @@
 .usernameFeedback[data-state="available"] .usernameTrack > span { background: #25995c; }
 .usernameFeedback:is([data-state="taken"], [data-state="invalid"]) { color: var(--danger); }
 .usernameFeedback:is([data-state="taken"], [data-state="invalid"]) .usernameTrack > span { background: #d14343; }
+
+.googleSection { display: grid; gap: .8rem; margin-top: 1.2rem; }
+.googleSection[hidden], .googleButton[hidden] { display: none; }
+.googleDivider { display: flex; align-items: center; gap: .85rem; color: var(--muted-text); font-size: .85rem; }
+.googleDivider::before, .googleDivider::after { content: ""; height: 1px; background: var(--border); flex: 1; }
+.googleButton { width: 100%; min-height: 40px; display: flex; justify-content: center; }
+.googleRetry { background: none; color: var(--text); border: 1px solid var(--border); border-radius: .45rem; padding: .65rem; cursor: pointer; }
+.form .googleCancel { color: var(--text); background: var(--background); }

@@ -1,12 +1,13 @@
 "use server";
 
+import { randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import type { AccountError } from "./account-types";
 import { forgetEmail, pendingEmail, rememberEmail, type PendingKind } from "./pending-email";
 
-type AccountAction = "sign-in" | "sign-up" | "sign-out" | "verify-email" | "resend-verification" | "forgot-password" | "check-reset" | "reset-password" | "update-name" | "request-email-change" | "confirm-email-change";
+type AccountAction = "google-sign-in" | "sign-in" | "sign-up" | "sign-out" | "verify-email" | "resend-verification" | "forgot-password" | "check-reset" | "reset-password" | "update-name" | "request-email-change" | "confirm-email-change";
 
 function responseCookie(response: Response, name: string) {
   return response.headers.getSetCookie()
@@ -46,7 +47,7 @@ async function updateSession(action: AccountAction, data: Record<string, FormDat
 
   if (action === "sign-out") {
     jar.delete("sessionid");
-  } else if (action === "sign-in") {
+  } else if (action === "sign-in" || action === "google-sign-in") {
     const cookie = responseCookie(response, "sessionid");
     const key = cookie?.slice("sessionid=".length);
     if (!key) return { error: "Could not start your session. Try signing in again." };
@@ -149,4 +150,36 @@ export async function confirmEmailChange(token: string, _previous: string | null
   if (error) return error.error;
   revalidatePath("/profile");
   redirect("/profile?email-changed=1");
+}
+
+
+const googleNonceCookie = "lms_google_nonce";
+
+export async function beginGoogleSignIn() {
+  if (!process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID) return null;
+  const nonce = randomBytes(32).toString("hex");
+  (await cookies()).set(googleNonceCookie, nonce, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "strict",
+    path: "/",
+    maxAge: 600,
+  });
+  return nonce;
+}
+
+export async function submitGoogleSignIn(credential: string, username?: string, password?: string): Promise<AccountError | null> {
+  const jar = await cookies();
+  const nonce = jar.get(googleNonceCookie)?.value;
+  if (!nonce || typeof credential !== "string" || credential.length > 8192) {
+    return { error: "Start Google sign-in again.", code: "google_restart" };
+  }
+  const error = await updateSession("google-sign-in", {
+    credential, nonce, username: username ?? null, password: password ?? null,
+  });
+  if (error) return error;
+  jar.delete(googleNonceCookie);
+  await forgetEmail("verification");
+  await forgetEmail("reset");
+  return null;
 }

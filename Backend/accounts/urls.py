@@ -1,5 +1,6 @@
 from django.urls import path
 from . import views
+from .google_signin import account_google_sign_in
 
 urlpatterns = [
     path("username-available/", views.account_username_available, name="account-username-available"),
@@ -7,6 +8,7 @@ urlpatterns = [
     path("request-email-change/", views.account_request_email_change, name="account-request-email-change"),
     path("confirm-email-change/", views.account_confirm_email_change, name="account-confirm-email-change"),
     path("csrf/", views.account_csrf, name="account-csrf"),
+    path("google-sign-in/", account_google_sign_in, name="account-google-sign-in"),
     path("sign-in/", views.account_sign_in, name="account-sign-in"),
     path("sign-up/", views.account_sign_up, name="account-sign-up"),
     path("sign-out/", views.account_sign_out, name="account-sign-out"),

@@ -25,3 +25,14 @@ class PendingEmailChange(models.Model):
     token_digest = models.CharField(max_length=64, unique=True)
     fingerprint = models.CharField(max_length=64)
     expires_at = models.DateTimeField()
+
+
+class GoogleIdentity(models.Model):
+    """Stable Google subject, separate from the user's mutable email address."""
+
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
+        related_name="google_identity",
+    )
+    subject = models.CharField(max_length=255, unique=True)
+    linked_at = models.DateTimeField(auto_now_add=True)
