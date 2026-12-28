@@ -3,16 +3,36 @@ import logging
 
 from django.middleware.csrf import get_token
 from django.db import DatabaseError, transaction
-from django.db.models import Count
+from django.db.models import Count, IntegerField, OuterRef, Subquery, Sum, Value
+from django.db.models.functions import Coalesce
 from django.http import HttpResponse, JsonResponse
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
-from .models import Bookmark, Notification, Post, Reply
+from .models import Bookmark, Notification, Post, PostVote, Reply, ReplyVote
 from .notifications import notify_reply
 
 
-def post_data(post):
+def with_votes(queryset, vote_model, target, user):
+    # Independent subqueries prevent the reply/vote joins from multiplying counts.
+    votes = vote_model.objects.filter(**{target: OuterRef("pk")})
+    scores = votes.order_by().values(target).annotate(total=Sum("value")).values("total")
+    viewer_vote = Subquery(votes.filter(user=user).values("value")[:1]) if user.is_authenticated else Value(0)
+    return queryset.annotate(
+        vote_score=Coalesce(Subquery(scores, output_field=IntegerField()), Value(0)),
+        viewer_vote=Coalesce(viewer_vote, Value(0), output_field=IntegerField()),
+    )
+
+
+def vote_data(item, user, owner_id):
+    return {
+        "vote_score": item.vote_score,
+        "viewer_vote": item.viewer_vote,
+        "can_vote": user.is_authenticated and owner_id != user.pk,
+    }
+
+
+def post_data(post, user):
     return {
         "id": post.pk,
         "title": post.title,
@@ -22,10 +42,11 @@ def post_data(post):
         "author": post.user.get_username(),
         "created_at": post.created_at,
         "reply_count": post.reply_count,
+        **vote_data(post, user, post.user_id),
     }
 
 
-def reply_data(reply):
+def reply_data(reply, user):
     return {
         "id": reply.pk,
         "post_id": reply.post_id,
@@ -33,6 +54,7 @@ def reply_data(reply):
         "body": reply.body,
         "author": reply.author.get_username(),
         "created_at": reply.created_at,
+        **vote_data(reply, user, reply.author_id),
     }
 
 
@@ -42,10 +64,10 @@ def post_list(request):
     if request.method == "POST":
         return create_post(request)
 
-    posts = (
+    posts = with_votes(
         Post.objects.select_related("user")
         .annotate(reply_count=Count("replies"))
-        .order_by("-created_at", "-id")
+        .order_by("-created_at", "-id"), PostVote, "post", request.user,
     )
     bookmarked_post_ids = []
     if request.user.is_authenticated:
@@ -54,7 +76,7 @@ def post_list(request):
         )
     return JsonResponse({
         "viewer_id": request.user.pk,
-        "posts": [post_data(post) for post in posts],
+        "posts": [post_data(post, request.user) for post in posts],
         "bookmarked_post_ids": bookmarked_post_ids,
         "notifications": [],  # Notifications are fetched separately.
     })
@@ -66,29 +88,31 @@ def post_detail(request, post_id):
     if request.method == "DELETE":
         if not request.user.is_authenticated:
             return JsonResponse({"error": "Sign in to delete a post."}, status=401)
-        deleted, _ = Post.objects.filter(pk=post_id, user=request.user).delete()
-        if deleted:
-            return HttpResponse(status=204)
-        if Post.objects.filter(pk=post_id).exists():
-            return JsonResponse({"error": "Only the author can delete this post."}, status=403)
-        return JsonResponse({"error": "Post not found."}, status=404)
+        with transaction.atomic():
+            post = Post.objects.select_for_update().filter(pk=post_id).first()
+            if post is None:
+                return JsonResponse({"error": "Post not found."}, status=404)
+            if post.user_id != request.user.pk:
+                return JsonResponse({"error": "Only the author can delete this post."}, status=403)
+            post.delete()
+        return HttpResponse(status=204)
 
-    post = (
+    post = with_votes(
         Post.objects.select_related("user")
         .annotate(reply_count=Count("replies"))
-        .filter(pk=post_id)
-        .first()
-    )
+        .filter(pk=post_id), PostVote, "post", request.user,
+    ).first()
     if post is None:
         return JsonResponse({"error": "Post not found."}, status=404)
 
-    replies = post.replies.select_related("author").order_by("created_at", "id")
+    replies = with_votes(post.replies.select_related("author").order_by("created_at", "id"),
+                         ReplyVote, "reply", request.user)
     return JsonResponse({
-        **post_data(post),
+        **post_data(post, request.user),
         "viewer_id": request.user.pk,
         "can_delete": post.user_id == request.user.pk,
         "replies": [
-            {**reply_data(reply), "can_delete": reply.author_id == request.user.pk}
+            {**reply_data(reply, request.user), "can_delete": reply.author_id == request.user.pk}
             for reply in replies
         ],
     })
@@ -262,3 +286,40 @@ def read_notification(request, notification_id):
     if not updated:
         return JsonResponse({"error": "Notification not found."}, status=404)
     return JsonResponse({"read": True})
+
+
+
+@never_cache
+@require_http_methods(["PUT"])
+@transaction.atomic
+def set_vote(request, post_id, reply_id=None):
+    if not request.user.is_authenticated:
+        return JsonResponse({"error": "Sign in to vote."}, status=401)
+    value = read_payload(request).get("value")
+    if type(value) is not int or value not in (-1, 0, 1):
+        return JsonResponse({"error": "Invalid vote."}, status=400)
+    if not 0 < post_id <= 2**63 - 1 or (reply_id is not None and not 0 < reply_id <= 2**63 - 1):
+        return JsonResponse({"error": "Discussion or reply not found."}, status=404)
+
+    # Match the lock used by reply creation/deletion. Serialize mutations within
+    # a discussion; the database constraint also prevents duplicate votes.
+    post = Post.objects.select_for_update().filter(pk=post_id).first()
+    if post is None:
+        return JsonResponse({"error": "Discussion not found."}, status=404)
+    if reply_id is None:
+        model, target, owner_id = PostVote, {"post": post}, post.user_id
+    else:
+        reply = post.replies.filter(pk=reply_id).first()
+        if reply is None:
+            return JsonResponse({"error": "Reply not found."}, status=404)
+        model, target, owner_id = ReplyVote, {"reply": reply}, reply.author_id
+
+    if owner_id == request.user.pk:
+        return JsonResponse({"error": "You cannot vote on your own content."}, status=403)
+
+    if value == 0:
+        model.objects.filter(user=request.user, **target).delete()
+    else:
+        model.objects.update_or_create(user=request.user, **target, defaults={"value": value})
+    score = model.objects.filter(**target).aggregate(total=Sum("value", default=0))["total"]
+    return JsonResponse({"vote_score": score, "viewer_vote": value})

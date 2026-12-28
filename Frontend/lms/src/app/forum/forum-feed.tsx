@@ -8,6 +8,7 @@ import { postTags, tags, type Feed, type Tag } from "./data";
 import { NotificationList, useNotificationRefresh } from "@/components/forum-notifications";
 import { MessageButton } from "./message-button";
 import { importBookmarks, saveBookmark } from "./actions";
+import { VoteButtons } from "./vote-buttons";
 import styles from "./forum.module.css";
 
 const sections = [
@@ -75,7 +76,7 @@ export function ForumFeed({ feed, message }: { feed?: Feed; message?: string }) 
     && (!query || [post.title, post.body, post.author].some((text) => text.toLowerCase().includes(query))),
   );
   if (section === "Ranking") {
-    posts.sort((a, b) => b.reply_count - a.reply_count || b.created_at.localeCompare(a.created_at));
+    posts.sort((a, b) => (b.vote_score ?? 0) - (a.vote_score ?? 0) || b.reply_count - a.reply_count || b.created_at.localeCompare(a.created_at));
   }
 
   return (
@@ -116,7 +117,7 @@ export function ForumFeed({ feed, message }: { feed?: Feed; message?: string }) 
             <h1 id="forum-heading">Forum</h1>
             {feed && <MessageButton signedIn={feed.viewer_id !== null} />}
           </div>
-          {section === "Ranking" && <p>Discussions with the most replies.</p>}
+          {section === "Ranking" && <p>Discussions ranked by net votes, then replies.</p>}
         </header>
         {bookmarkError && <p role="alert" className={styles.empty}>{bookmarkError}</p>}
         {message ? <p className={styles.empty}>{message}</p> : section === "Notifications" ? (
@@ -128,8 +129,11 @@ export function ForumFeed({ feed, message }: { feed?: Feed; message?: string }) 
               return (
                 <li key={post.id} className={styles.card}>
                   <div className={styles.rail}>
-                    <DashboardIcon name="comment" />
-                    <span aria-label={`${post.reply_count} replies`}>{post.reply_count}</span>
+                    <VoteButtons item={post} postId={post.id} signedIn={feed?.viewer_id != null} vertical />
+                    <div className={styles.replyCount}>
+                      <DashboardIcon name="comment" />
+                      <span aria-label={`${post.reply_count} replies`}>{post.reply_count}</span>
+                    </div>
                   </div>
                   <div className={styles.cardBody}>
                     {labels.length > 0 && (

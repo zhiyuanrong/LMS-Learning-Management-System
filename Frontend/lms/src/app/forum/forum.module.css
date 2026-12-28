@@ -250,3 +250,47 @@
 }
 
 .reply[data-targeted="true"] > .message { background: var(--soft); border-radius: .35rem; padding: .5rem; outline: 1px solid var(--border); }
+
+.voteWidget { display: grid; gap: .25rem; justify-items: start; }
+.votes {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: .15rem;
+  color: var(--muted-text);
+  border: 1px solid var(--border);
+  border-radius: .55rem;
+  background: var(--soft);
+  padding: .1rem;
+}
+.votes[data-vertical="true"] { flex-direction: column; border: 0; background: transparent; }
+.votes button {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 0;
+  border-radius: .35rem;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.votes button svg { width: 1.15rem; height: 1.15rem; }
+.votes button:not(:disabled):hover, .votes button:focus-visible { background: var(--surface); }
+.votes button:focus-visible { outline: 2px solid var(--accent); }
+.votes button:disabled { cursor: default; }
+.votes .upvote[aria-pressed="true"] { color: #18733a; background: #18733a18; }
+.votes .downvote[aria-pressed="true"] { color: var(--danger); background: color-mix(in srgb, var(--danger) 12%, transparent); }
+:global(html[data-theme="dark"]) .votes .upvote[aria-pressed="true"] { color: #42c75f; background: #42c75f18; }
+@media (prefers-color-scheme: dark) {
+  :global(html:not([data-theme="light"])) .votes .upvote[aria-pressed="true"] { color: #42c75f; background: #42c75f18; }
+}
+.voteScore { min-width: 1.2rem; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--text); }
+.voteSignIn { font-size: .75rem; color: var(--muted-text); }
+.voteError { font-size: .75rem; color: var(--danger); max-width: 12rem; overflow-wrap: anywhere; }
+.rail .voteError { max-width: 2.8rem; }
+.replyCount { display: grid; justify-items: center; gap: .15rem; margin-block: .25rem .75rem; }
+.threadActions { flex-wrap: wrap; align-items: center; }
+.reply .replyAction { margin-top: 0; }

@@ -2,6 +2,7 @@
 
 import { forumMutation } from "./forum-mutation";
 import { revalidatePath } from "next/cache";
+import type { VoteValue } from "./data";
 
 export async function submitMessage(
   postId: number | null,
@@ -58,6 +59,22 @@ export async function deletePost(postId: number, replyId?: number): Promise<stri
   if (!result.response?.ok) {
     const body: { error?: string } | undefined = await result.response?.json().catch(() => undefined);
     return body?.error ?? result.error ?? "Could not delete this item. Try again.";
+  }
+  revalidatePath("/forum");
+  revalidatePath(`/forum/${postId}`);
+  return null;
+}
+
+
+export async function saveVote(postId: number, replyId: number | null, value: VoteValue): Promise<string | null> {
+  if (!Number.isSafeInteger(postId) || postId < 1 ||
+      (replyId !== null && (!Number.isSafeInteger(replyId) || replyId < 1)) ||
+      ![-1, 0, 1].includes(value)) return "Invalid vote.";
+  const target = replyId === null ? "" : `replies/${replyId}/`;
+  const result = await forumMutation(`/api/forum/posts/${postId}/${target}vote/`, "PUT", { value });
+  if (!result.response?.ok) {
+    const body: { error?: string } | undefined = await result.response?.json().catch(() => undefined);
+    return body?.error ?? result.error ?? "Could not save your vote. Try again.";
   }
   revalidatePath("/forum");
   revalidatePath(`/forum/${postId}`);

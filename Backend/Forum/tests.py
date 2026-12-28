@@ -312,3 +312,106 @@ class NotificationTests(TestCase):
             response = self.client.get(self.inbox)
         self.assertEqual(response.status_code, 503)
         self.assertEqual(response.json()["code"], "notification_store_unavailable")
+
+
+class VoteTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        users = get_user_model().objects
+        cls.author = users.create_user(username="vote-author")
+        cls.reader = users.create_user(username="vote-reader")
+        cls.other = users.create_user(username="vote-other")
+        cls.post = Post.objects.create(user=cls.author, title="Help", body="Question")
+        cls.reply = Reply.objects.create(post=cls.post, author=cls.author, body="Answer")
+        cls.url = f"/api/forum/posts/{cls.post.pk}/"
+        cls.post_vote = cls.url + "vote/"
+        cls.reply_vote = cls.url + f"replies/{cls.reply.pk}/vote/"
+
+    def vote(self, url, value):
+        return self.client.put(url, {"value": value}, content_type="application/json")
+
+    def test_votes_are_idempotent_changeable_and_independent(self):
+        from .models import PostVote, ReplyVote
+
+        self.client.force_login(self.reader)
+        for _ in range(2):
+            self.assertEqual(self.vote(self.post_vote, 1).json(), {"vote_score": 1, "viewer_vote": 1})
+        self.assertEqual(PostVote.objects.count(), 1)
+        self.assertEqual(self.vote(self.post_vote, -1).json(), {"vote_score": -1, "viewer_vote": -1})
+        self.assertEqual(self.vote(self.reply_vote, 1).json(), {"vote_score": 1, "viewer_vote": 1})
+        self.client.force_login(self.other)
+        self.assertEqual(self.vote(self.post_vote, 1).json(), {"vote_score": 0, "viewer_vote": 1})
+        self.assertEqual(self.client.get(self.url).json()["replies"][0]["viewer_vote"], 0)
+        self.client.force_login(self.reader)
+        self.assertEqual(self.vote(self.post_vote, 0).json(), {"vote_score": 1, "viewer_vote": 0})
+        self.assertEqual(self.vote(self.reply_vote, 0).json(), {"vote_score": 0, "viewer_vote": 0})
+        self.assertEqual(PostVote.objects.count(), 1)
+        self.assertEqual(ReplyVote.objects.count(), 0)
+
+    def test_guests_own_content_invalid_values_and_cross_thread(self):
+        for url in (self.post_vote, self.reply_vote):
+            self.assertEqual(self.vote(url, 1).status_code, 401)
+            self.client.force_login(self.author)
+            self.assertEqual(self.vote(url, 1).status_code, 403)
+            self.client.force_login(self.reader)
+            for value in (True, "1", 2, -2, None, 1.0):
+                self.assertEqual(self.vote(url, value).status_code, 400)
+            self.client.logout()
+        self.client.force_login(self.reader)
+        different = Post.objects.create(user=self.author, title="Other", body="Other")
+        self.assertEqual(self.vote(f"/api/forum/posts/{different.pk}/replies/{self.reply.pk}/vote/", 1).status_code, 404)
+        self.assertEqual(self.vote("/api/forum/posts/999999999999999999999/vote/", 1).status_code, 404)
+
+    def test_counts_not_multiplied_and_viewer_fields_private(self):
+        Reply.objects.create(post=self.post, author=self.author, body="Another")
+        for user in (self.reader, self.other):
+            self.client.force_login(user)
+            self.vote(self.post_vote, 1)
+            self.vote(self.reply_vote, -1)
+        feed = self.client.get("/api/forum/posts/").json()["posts"][0]
+        detail = self.client.get(self.url).json()
+        for item in (feed, detail):
+            self.assertEqual((item["reply_count"], item["vote_score"], item["viewer_vote"], item["can_vote"]),
+                             (2, 2, 1, True))
+        self.assertEqual(detail["replies"][0]["vote_score"], -2)
+        self.client.logout()
+        detail = self.client.get(self.url).json()
+        self.assertEqual((detail["vote_score"], detail["viewer_vote"], detail["can_vote"]), (2, 0, False))
+        self.assertEqual(detail["replies"][0]["viewer_vote"], 0)
+
+    def test_votes_require_csrf(self):
+        from django.test import Client
+
+        client = Client(enforce_csrf_checks=True)
+        client.force_login(self.reader)
+        self.assertEqual(client.put(self.post_vote, {"value": 1}, content_type="application/json").status_code, 403)
+        token = client.get("/api/forum/csrf/").json()["token"]
+        self.assertEqual(client.put(self.post_vote, {"value": 1}, content_type="application/json",
+                                    HTTP_X_CSRFTOKEN=token).status_code, 200)
+
+    def test_cascade_deletion(self):
+        from .models import PostVote, ReplyVote
+
+        self.client.force_login(self.reader)
+        self.vote(self.post_vote, 1)
+        self.vote(self.reply_vote, 1)
+        self.client.force_login(self.author)
+        self.assertEqual(self.client.delete(self.url).status_code, 204)
+        self.assertFalse(PostVote.objects.exists())
+        self.assertFalse(ReplyVote.objects.exists())
+
+    def test_query_count_does_not_grow_with_posts_or_replies(self):
+        from django.db import connection
+        from django.test.utils import CaptureQueriesContext
+
+        self.client.force_login(self.reader)
+        def query_count(url):
+            with CaptureQueriesContext(connection) as queries:
+                self.assertEqual(self.client.get(url).status_code, 200)
+            return len(queries)
+
+        baseline = [query_count("/api/forum/posts/"), query_count(self.url)]
+        for i in range(10):
+            Post.objects.create(user=self.author, title=f"Post {i}", body="Body")
+            Reply.objects.create(post=self.post, author=self.author, body=f"Reply {i}")
+        self.assertEqual([query_count("/api/forum/posts/"), query_count(self.url)], baseline)

@@ -75,3 +75,27 @@ class Notification(models.Model):
             models.Index(fields=["recipient", "-id"], name="forum_notification_recent"),
             models.Index(fields=["recipient", "read"], name="forum_notification_unread"),
         ]
+
+
+class PostVote(models.Model):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    post = models.ForeignKey(Post, on_delete=models.CASCADE, related_name="votes")
+    value = models.SmallIntegerField()
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["post", "user"], name="unique_forum_post_vote"),
+            models.CheckConstraint(condition=models.Q(value__in=[-1, 1]), name="valid_forum_post_vote"),
+        ]
+
+
+class ReplyVote(models.Model):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    reply = models.ForeignKey(Reply, on_delete=models.CASCADE, related_name="votes")
+    value = models.SmallIntegerField()
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["reply", "user"], name="unique_forum_reply_vote"),
+            models.CheckConstraint(condition=models.Q(value__in=[-1, 1]), name="valid_forum_reply_vote"),
+        ]

@@ -16,6 +16,8 @@ const icons = {
   clock: <><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></>,
   clipboard: <><path d="M9 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="m8 14 3 3 5-5"/></>,
   pencil: <><path d="m15 5 4 4M4 20l4-1 12-12a2.8 2.8 0 0 0-4-4L4 15z"/></>,
+  upvote: <path d="M12 19V5m-6 6 6-6 6 6"/>,
+  downvote: <path d="M12 5v14m-6-6 6 6 6-6"/>,
   arrow: <path d="M4 12h15m-6-6 6 6-6 6"/>,
 } satisfies Record<string, ReactNode>;
 

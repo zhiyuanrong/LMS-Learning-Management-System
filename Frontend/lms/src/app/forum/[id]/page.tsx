@@ -8,6 +8,7 @@ import { ForumAuthor } from "../forum-author";
 import { DeletePostButton } from "../delete-post-button";
 import { MessageButton } from "../message-button";
 import { ReplyThread } from "../reply-thread";
+import { VoteButtons } from "../vote-buttons";
 import styles from "../forum.module.css";
 
 export const metadata = { ...privateMetadata, title: "Discussion" };
@@ -71,6 +72,7 @@ async function Discussion({ params, searchParams }: DiscussionProps) {
         <ForumAuthor name={post.author} date={post.created_at} />
         <p className={styles.message}>{post.body}</p>
         <footer className={styles.threadActions}>
+          <VoteButtons item={post} postId={post.id} signedIn={post.viewer_id !== null} />
           <MessageButton signedIn={post.viewer_id !== null} postId={post.id} />
           {post.can_delete && <DeletePostButton postId={post.id} />}
         </footer>

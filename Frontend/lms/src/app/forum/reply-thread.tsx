@@ -5,6 +5,7 @@ import type { Reply } from "./data";
 import { DeletePostButton } from "./delete-post-button";
 import { ForumAuthor } from "./forum-author";
 import { MessageButton } from "./message-button";
+import { VoteButtons } from "./vote-buttons";
 import styles from "./forum.module.css";
 
 type ThreadReply = Reply & { replyingTo?: string };
@@ -26,6 +27,7 @@ function ReplyItem({ reply, postId, signedIn }: { reply: ThreadReply; postId: nu
         {reply.body}
       </p>
       <footer className={styles.threadActions}>
+        <VoteButtons item={reply} postId={postId} replyId={reply.id} signedIn={signedIn} />
         <MessageButton signedIn={signedIn} postId={postId} parentId={reply.id} />
         {reply.can_delete && <DeletePostButton postId={postId} replyId={reply.id} />}
       </footer>
