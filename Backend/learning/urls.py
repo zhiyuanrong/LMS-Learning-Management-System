@@ -1,6 +1,6 @@
 from django.urls import path
 
-from .lesson_progress_views import lesson_quiz, lesson_status, recent_lessons, record_lesson_reading
+from .lesson_progress_views import lesson_quiz, lesson_status, recent_lessons, record_lesson_reading, quiz_job_status
 from .views import (
     course_detail,
     course_list,
@@ -14,6 +14,7 @@ from .views import (
 )
 
 urlpatterns = [
+    path("quizzes/<int:quiz_id>/jobs/<int:job_id>/", quiz_job_status, name="quiz-job-status"),
     path("quizzes/<int:quiz_id>/", lesson_quiz, name="lesson-quiz"),
     path("lessons/<int:lesson_id>/progress/", lesson_status, name="lesson-status"),
     path("lessons/<int:lesson_id>/reading/", record_lesson_reading, name="lesson-reading"),

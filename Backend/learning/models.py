@@ -164,3 +164,33 @@ class QuizCompletion(models.Model):
                 name="valid_latest_quiz_score",
             ),
         ]
+
+
+class QuizGradingJob(models.Model):
+    """Durable grading work; never expose work (hidden tests) to a browser."""
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    quiz = models.ForeignKey(Quiz, on_delete=models.CASCADE)
+    request_id = models.UUIDField()
+    status = models.CharField(max_length=12, default="queued", choices=[
+        ("queued", "Queued"), ("running", "Running"), ("completed", "Completed"), ("failed", "Failed"),
+    ])
+    work = models.JSONField(default=list)
+    review = models.JSONField(default=dict)
+    attempts = models.PositiveSmallIntegerField(default=0)
+    available_at = models.DateTimeField(default=timezone.now)
+    lease_until = models.DateTimeField(null=True)
+    lease_token = models.UUIDField(null=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["user", "request_id"], name="unique_quiz_request"),
+            models.UniqueConstraint(fields=["user"], condition=models.Q(status__in=["queued", "running"]),
+                                    name="one_active_quiz_job_per_user"),
+            # Even during overlapping Render deployments, only one grading job runs at once.
+            models.UniqueConstraint(fields=["status"], condition=models.Q(status="running"),
+                                    name="one_running_quiz_job"),
+        ]
+        indexes = [models.Index(fields=["status", "available_at", "id"]),
+                   models.Index(fields=["user", "quiz", "-id"])]

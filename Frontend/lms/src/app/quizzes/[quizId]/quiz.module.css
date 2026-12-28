@@ -156,3 +156,28 @@
 /* An older attempt may have its aggregate score but no question-level answers. */
 .questionUnknown { --question-color: var(--muted-text); border-color: var(--border); }
 .missedTitle > .unknownStatus { color: var(--muted-text); }
+
+.gradingPanel {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  padding: 24px;
+  border: 1px solid var(--border, #7775);
+  border-radius: 12px;
+}
+
+.gradingPanel h2, .gradingPanel p { margin: 0; }
+.gradingPanel button { padding: .55rem .8rem; background: var(--accent); color: var(--accent-text); font: inherit; border: 0; border-radius: .4rem; cursor: pointer; }
+.gradingSpinner {
+  width: 28px;
+  height: 28px;
+  border: 3px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: gradeSpin 0.8s linear infinite;
+}
+
+@keyframes gradeSpin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .gradingSpinner { animation: none; }
+}

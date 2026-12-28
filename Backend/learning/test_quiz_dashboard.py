@@ -7,6 +7,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from .code_grader import GraderUnavailable
+from .quiz_queue import run_one
 from .models import Choice, Course, Lesson, Questions, Quiz, QuizCompletion, LessonSection, LessonProgress
 
 
@@ -30,15 +31,18 @@ class QuizDashboardTests(TestCase):
     def post(self, answers):
         return self.client.post(self.url, json.dumps(answers), content_type="application/json")
 
-    @patch("learning.lesson_progress_views.grade_source", return_value=True)
+    @patch("learning.quiz_queue.grade_source", return_value=True)
     def test_latest_score_matches_review_and_retake_replaces_it(self, grade):
         self.client.force_login(self.user)
         response = self.post({str(self.mc.pk): str(self.correct.pk), str(self.coding.pk): "def f(): return 4"})
-        self.assertEqual(response.status_code, 200)
-        self.assertEqual(self.client.get(self.url).json()["latest_attempt"], response.json())
+        self.assertEqual(response.status_code, 202)
+        self.assertTrue(run_one())
+        job = self.client.get(reverse("quiz-job-status", args=[self.quiz.pk, response.json()["grading_job"]["id"]])).json()
+        result = job["result"]
+        self.assertEqual(self.client.get(self.url).json()["latest_attempt"], result)
         first = self.row()
         self.assertTrue(first["completed"])
-        self.assertEqual((first["score_correct"], first["score_total"]), (response.json()["correct"], response.json()["total"]))
+        self.assertEqual((first["score_correct"], first["score_total"]), (result["correct"], result["total"]))
         self.assertEqual((first["score_correct"], first["score_total"]), (2, 2))
         self.assertTrue(first["graded_at"])
         course = self.client.get(reverse("my-profile")).json()["courses"][0]
@@ -76,14 +80,15 @@ class QuizDashboardTests(TestCase):
         self.assertFalse(self.row()["completed"])
         self.assertIsNone(self.row()["score_correct"])
 
-    @patch("learning.lesson_progress_views.grade_source", side_effect=GraderUnavailable("offline"))
+    @patch("learning.quiz_queue.grade_source", side_effect=GraderUnavailable("offline"))
     def test_grading_failure_does_not_replace_score(self, grade):
         self.client.force_login(self.user)
         self.post({str(self.mc.pk): str(self.correct.pk)})
         first = self.row()
         previous = self.client.get(self.url).json()["latest_attempt"]
         response = self.post({str(self.coding.pk): "def f(): return 4"})
-        self.assertEqual(response.status_code, 503)
+        self.assertEqual(response.status_code, 202)
+        self.assertTrue(run_one())
         self.assertEqual(self.row(), first)
         self.assertEqual(self.client.get(self.url).json()["latest_attempt"], previous)
 

@@ -20,3 +20,8 @@ export type QuizResult = {
 
 // Older attempts preserved the score but not the individual answers.
 export type LatestAttempt = QuizResult | { correct: number | null; total: number | null };
+
+export type GradingJob =
+  | { id: number; status: "queued" | "running" }
+  | { id: number; status: "completed"; result: QuizResult }
+  | { id: number; status: "failed"; error: string; answers: Record<number, string> };

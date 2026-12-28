@@ -2,9 +2,9 @@
 
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
-import type { QuizResult } from "./quiz-result-types";
+import type { GradingJob, QuizResult } from "./quiz-result-types";
 
-export async function submitQuiz(quizId: number, _previous: unknown, form: FormData): Promise<QuizResult | { error: string }> {
+export async function submitQuiz(quizId: number, _previous: unknown, form: FormData): Promise<QuizResult | { error: string } | { grading_job: GradingJob }> {
   if (!Number.isSafeInteger(quizId) || quizId < 1) return { error: "Quiz not found." };
   const session = (await cookies()).get("sessionid");
   if (!session) return { error: "Sign in to submit this quiz." };
@@ -27,12 +27,14 @@ export async function submitQuiz(quizId: number, _previous: unknown, form: FormD
       Origin: base.origin,
       "X-CSRFToken": token,
       "Content-Type": "application/json",
+      ...(form.get("requestId") ? { "X-Quiz-Request-Id": String(form.get("requestId")) } : {}),
     },
     body: JSON.stringify(answers),
     cache: "no-store",
   }).catch(() => null);
   const result = await response?.json().catch(() => null);
   if (!response?.ok || !result) return { error: result?.error ?? "Could not submit your quiz." };
+  if (result.grading_job) return { grading_job: result.grading_job as GradingJob };
   if (!Array.isArray(result.question_results)) return { error: "Quiz review is unavailable. Restart the backend with the latest version." };
   revalidatePath("/");
   revalidatePath("/quizzes");

@@ -7,6 +7,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from .code_grader import GraderUnavailable
+from .quiz_queue import run_one
 from .models import Choice, Course, Lesson, LessonProgress, LessonSection, Questions, Quiz, StudyDay
 
 
@@ -64,14 +65,16 @@ class ReadingActivityTests(TestCase):
         self.assertEqual(self.post_quiz({str(self.mc.pk): str(self.choice.pk)}).status_code, 200)
         self.assertEqual(StudyDay.objects.count(), 1)
 
-    @patch("learning.lesson_progress_views.grade_source", return_value=False)
+    @patch("learning.quiz_queue.grade_source", return_value=False)
     def test_wrong_coding_answer_counts(self, grade):
         self.client.force_login(self.user)
-        self.assertEqual(self.post_quiz({str(self.coding.pk): "def f(): return 0"}).status_code, 200)
+        self.assertEqual(self.post_quiz({str(self.coding.pk): "def f(): return 0"}).status_code, 202)
+        self.assertTrue(run_one())
         self.assertEqual(StudyDay.objects.count(), 1)
 
-    @patch("learning.lesson_progress_views.grade_source", side_effect=GraderUnavailable("offline"))
+    @patch("learning.quiz_queue.grade_source", side_effect=GraderUnavailable("offline"))
     def test_grading_error_does_not_count(self, grade):
         self.client.force_login(self.user)
-        self.assertEqual(self.post_quiz({str(self.coding.pk): "def f(): return 4"}).status_code, 503)
+        self.assertEqual(self.post_quiz({str(self.coding.pk): "def f(): return 4"}).status_code, 202)
+        self.assertTrue(run_one())
         self.assertEqual(StudyDay.objects.count(), 0)

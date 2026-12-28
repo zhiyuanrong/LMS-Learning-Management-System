@@ -3,7 +3,7 @@
 Render settings:
 - Runtime: Python 3; branch: main; region: Ohio; root directory: Backend.
 - Build command: `pip install -r requirements.txt && python manage.py collectstatic --noinput`
-- Start command: `python manage.py migrate --noinput && gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 60`
+- Start command: `bash start-with-quiz-queue.sh`
 - Health check path: `/healthz/`.
 - Use a single free instance for this beta setup. The start command applies pending
   migrations; review migrations and back up the database before deploying.

@@ -6,7 +6,8 @@ from django.test import TestCase
 from django.urls import reverse
 
 from .code_grader import GraderUnavailable
-from .models import Choice, Course, Lesson, Questions, Quiz, QuizCompletion
+from .models import Choice, Course, Lesson, Questions, Quiz, QuizCompletion, QuizGradingJob
+from .quiz_queue import run_one
 
 
 class MixedQuizTests(TestCase):
@@ -27,6 +28,14 @@ class MixedQuizTests(TestCase):
     def post(self, answers):
         return self.client.post(self.url, json.dumps(answers), content_type="application/json")
 
+    def finish(self, response):
+        self.assertEqual(response.status_code, 202)
+        job_id = response.json()["grading_job"]["id"]
+        self.assertTrue(run_one())
+        job = self.client.get(reverse("quiz-job-status", args=[self.quiz.pk, job_id])).json()
+        self.assertEqual(job["status"], "completed")
+        return job["result"]
+
     def test_public_api_does_not_leak_solutions(self):
         response = self.client.get(self.url)
         question = response.json()["questions"][1]
@@ -34,30 +43,31 @@ class MixedQuizTests(TestCase):
         self.assertNotIn("test_code", question)
         self.assertNotIn("reference_solution", question)
 
-    @patch("learning.lesson_progress_views.grade_source", return_value=True)
+    @patch("learning.quiz_queue.grade_source", return_value=True)
     def test_mixed_quiz_scores(self, remote):
         self.client.force_login(self.user)
-        response = self.post(self.answers)
-        self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.json()["correct"], 2)
-        self.assertEqual(response.json()["coding_correct"], 1)
+        result = self.finish(self.post(self.answers))
+        self.assertEqual(result["correct"], 2)
+        self.assertEqual(result["coding_correct"], 1)
         remote.assert_called_once_with("def f(): return 4", "assert f() == 4")
         self.assertTrue(QuizCompletion.objects.filter(user=self.user, quiz=self.quiz).exists())
 
-    @patch("learning.lesson_progress_views.grade_source", return_value=False)
+    @patch("learning.quiz_queue.grade_source", return_value=False)
     def test_wrong_code_not_accepted(self, remote):
         self.client.force_login(self.user)
-        response = self.post(self.answers)
-        self.assertEqual(response.json()["correct"], 1)
-        self.assertFalse(response.json()["coding_results"][0]["passed"])
+        result = self.finish(self.post(self.answers))
+        self.assertEqual(result["correct"], 1)
+        self.assertFalse(result["coding_results"][0]["passed"])
 
-    @patch("learning.lesson_progress_views.grade_source", side_effect=GraderUnavailable("offline"))
+    @patch("learning.quiz_queue.grade_source", side_effect=GraderUnavailable("offline"))
     def test_grader_offline_does_not_finish_quiz(self, remote):
         self.client.force_login(self.user)
-        self.assertEqual(self.post(self.answers).status_code, 503)
+        self.assertEqual(self.post(self.answers).status_code, 202)
+        self.assertTrue(run_one())
+        self.assertEqual(QuizGradingJob.objects.get().status, "queued")
         self.assertFalse(QuizCompletion.objects.filter(user=self.user, quiz=self.quiz).exists())
 
-    @patch("learning.lesson_progress_views.grade_source")
+    @patch("learning.quiz_queue.grade_source")
     def test_unanswered_and_anonymous(self, remote):
         self.assertEqual(self.post(self.answers).status_code, 401)
         self.client.force_login(self.user)
@@ -76,16 +86,15 @@ class MixedQuizTests(TestCase):
         self.assertEqual(self.post({str(self.coding.pk): 123}).status_code, 400)
         remote.assert_not_called()
 
-    @patch("learning.lesson_progress_views.grade_source", return_value=True)
+    @patch("learning.quiz_queue.grade_source", return_value=True)
     def test_coding_only_with_unanswered_mc(self, remote):
         self.client.force_login(self.user)
-        partial = self.post({str(self.coding.pk): "def f(): return 4"})
-        self.assertEqual(partial.status_code, 200)
-        self.assertEqual(partial.json()["correct"], 1)
-        self.assertEqual(partial.json()["unanswered"], 1)
+        result = self.finish(self.post({str(self.coding.pk): "def f(): return 4"}))
+        self.assertEqual(result["correct"], 1)
+        self.assertEqual(result["unanswered"], 1)
         remote.assert_called_once()
 
-    @patch("learning.lesson_progress_views.grade_source")
+    @patch("learning.quiz_queue.grade_source")
     def test_named_starter_is_public_but_unchanged_starter_skips(self, remote):
         self.coding.prompt = "Write text_files(directory) returning a sorted list of immediate .txt file names, not directories."
         self.coding.save()
@@ -153,12 +162,11 @@ class RunnerClientTests(TestCase):
 class QuizReviewTests(TestCase):
     setUp = MixedQuizTests.setUp
     post = MixedQuizTests.post
-    @patch("learning.lesson_progress_views.grade_source", return_value=False)
+    finish = MixedQuizTests.finish
+    @patch("learning.quiz_queue.grade_source", return_value=False)
     def test_review_contains_every_question_and_no_hidden_tests(self, remote):
         self.client.force_login(self.user)
-        response = self.post(self.answers)
-        self.assertEqual(response.status_code, 200)
-        review = response.json()["question_results"]
+        review = self.finish(self.post(self.answers))["question_results"]
         self.assertEqual(len(review), 2)
         self.assertEqual(review[0]["status"], "correct")
         self.assertEqual(review[0]["selected_choice_id"], self.choice.pk)
@@ -168,7 +176,7 @@ class QuizReviewTests(TestCase):
         self.assertNotIn("test_code", review[1])
         self.assertNotIn("reference_solution", review[1])
 
-    @patch("learning.lesson_progress_views.grade_source")
+    @patch("learning.quiz_queue.grade_source")
     def test_review_wrong_choice_and_skipped_code(self, remote):
         wrong = Choice.objects.create(question=self.choice.question, position=2, prompt="5", is_correct=False)
         self.client.force_login(self.user)

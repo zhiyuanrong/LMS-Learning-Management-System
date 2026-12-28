@@ -1,7 +1,7 @@
 import json
-from concurrent.futures import ThreadPoolExecutor
+import uuid
 
-from django.core.cache import cache
+from django.contrib.auth import get_user_model
 
 from django.db import transaction
 from django.db.models import Count, Exists, OuterRef, Value
@@ -11,10 +11,11 @@ from django.shortcuts import get_object_or_404
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST, require_http_methods
 
-from .code_grader import MAX_CODE_LENGTH, GraderUnavailable, grade_source
+from .code_grader import MAX_CODE_LENGTH
+from .quiz_queue import ACTIVE, MAX_PENDING, enqueue_lock, save_completion, serialize_job
 from .quiz_starters import starter_for
 from .quiz_explanations import explanation_for
-from .models import Lesson, LessonProgress, Quiz, QuizCompletion, StudyDay
+from .models import Lesson, LessonProgress, Quiz, QuizCompletion, QuizGradingJob, StudyDay
 
 
 @never_cache
@@ -103,7 +104,12 @@ def lesson_quiz(request, quiz_id):
             latest_attempt = completion.latest_review or {
                 "correct": completion.score_correct, "total": completion.score_total,
             }
+        job = (QuizGradingJob.objects.defer("work", "review").filter(user=request.user, quiz=quiz).order_by("-pk").first()
+               if request.user.is_authenticated else None)
+        pending_job = serialize_job(job) if job and (job.status in ACTIVE or (job.status == "failed" and
+            (completion is None or completion.graded_at is None or job.created_at > completion.graded_at))) else None
         return JsonResponse({
+            "grading_job": pending_job,
             "id": quiz.pk,
             "title": quiz.title,
             "course_id": quiz.lesson.course_id,
@@ -128,6 +134,11 @@ def lesson_quiz(request, quiz_id):
         return JsonResponse({"error": "This quiz has no questions yet."}, status=400)
     if not isinstance(answers, dict) or not answers.keys() <= {str(question.pk) for question in questions}:
         return JsonResponse({"error": "Invalid quiz answers."}, status=400)
+
+    try:
+        request_id = uuid.UUID(request.headers["X-Quiz-Request-Id"]) if "X-Quiz-Request-Id" in request.headers else uuid.uuid4()
+    except ValueError:
+        return JsonResponse({"error": "Invalid submission ID."}, status=400)
 
     correct = 0
     multiple_choice_total = 0
@@ -160,20 +171,9 @@ def lesson_quiz(request, quiz_id):
             return JsonResponse({"error": "Choose a valid multiple-choice answer."}, status=400)
         correct += choices[answer].is_correct
 
-    if coding_jobs:
-        # Use a shared cache in production; keep one submission per user in flight.
-        lock_key = f"quiz-grade:{request.user.pk}"
-        if not cache.add(lock_key, 1, timeout=30):
-            return JsonResponse({"error": "Please wait before submitting another quiz."}, status=429)
-        try:
-            with ThreadPoolExecutor(max_workers=3) as executor:
-                futures = [(qid, executor.submit(grade_source, source, tests))
-                           for qid, source, tests in coding_jobs]
-                coding_results.extend({"id": qid, "passed": future.result(), "skipped": False} for qid, future in futures)
-        except GraderUnavailable as exc:
-            return JsonResponse({"error": str(exc)}, status=503)
-        finally:
-            cache.delete(lock_key)
+    if len(coding_jobs) > 10:
+        return JsonResponse({"error": "Too many coding questions in this quiz."}, status=400)
+    coding_results.extend({"id": qid, "passed": False, "skipped": False} for qid, _, _ in coding_jobs)
 
     ordered_ids = {q.pk: i for i, q in enumerate(questions)}
     coding_results.sort(key=lambda result: ordered_ids[result["id"]])
@@ -208,15 +208,37 @@ def lesson_quiz(request, quiz_id):
                       coding_correct=coding_correct, coding_total=len(coding_results),
                       coding_results=coding_results)
     with transaction.atomic():
-        QuizCompletion.objects.update_or_create(
-            user=request.user, quiz=quiz,
-            defaults={
-                "score_correct": result["correct"],
-                "score_total": result["total"],
-                "graded_at": timezone.now(),
-                "latest_review": result,
-            },
-        )
-        if skipped < len(questions):
-            record_study_day(request.user)
+        enqueue_lock()
+        get_user_model().objects.select_for_update().get(pk=request.user.pk)
+        existing = QuizGradingJob.objects.filter(user=request.user, request_id=request_id).first()
+        if existing:
+            if existing.quiz_id != quiz.pk:
+                return JsonResponse({"error": "Submission ID belongs to another quiz."}, status=409)
+            return JsonResponse({"grading_job": serialize_job(existing)}, status=202 if existing.status in ACTIVE else 200)
+        active = QuizGradingJob.objects.filter(user=request.user, status__in=ACTIVE).first()
+        if active:
+            if active.quiz_id == quiz.pk:
+                return JsonResponse({"grading_job": serialize_job(active)}, status=202)
+            return JsonResponse({"error": "You already have a quiz waiting for grading. Please finish that attempt first.",
+                                 "quiz_id": active.quiz_id}, status=409)
+        if coding_jobs:
+            if QuizGradingJob.objects.filter(status__in=ACTIVE).count() >= MAX_PENDING:
+                return JsonResponse({"error": "Grading queue is full. Please try again shortly."}, status=429)
+            job = QuizGradingJob.objects.create(user=request.user, quiz=quiz, request_id=request_id,
+                                                work=coding_jobs, review=result)
+            return JsonResponse({"grading_job": serialize_job(job)}, status=202)
+        save_completion(request.user.pk, quiz.pk, result)
+        # Store explicit idempotency IDs for immediate submissions too.
+        if "X-Quiz-Request-Id" in request.headers:
+            QuizGradingJob.objects.create(user=request.user, quiz=quiz, request_id=request_id,
+                                          status="completed", review=result)
     return JsonResponse(result)
+
+
+@never_cache
+@require_GET
+def quiz_job_status(request, quiz_id, job_id):
+    if not request.user.is_authenticated:
+        return JsonResponse({"error": "Sign in to view this submission."}, status=401)
+    job = get_object_or_404(QuizGradingJob.objects.defer("work", "review"), pk=job_id, quiz_id=quiz_id, user=request.user)
+    return JsonResponse(serialize_job(job))

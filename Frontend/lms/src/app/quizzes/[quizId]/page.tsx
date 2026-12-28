@@ -4,7 +4,7 @@ import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { QuizForm, type QuizQuestion } from "./quiz-form";
-import type { LatestAttempt } from "./quiz-result-types";
+import type { GradingJob, LatestAttempt } from "./quiz-result-types";
 import styles from "./quiz.module.css";
 
 export const metadata = { ...privateMetadata, title: "Quiz" };
@@ -23,7 +23,7 @@ async function QuizContent({ params }: Props) {
   if (response?.status === 404) notFound();
   if (!response?.ok) return <p>Could not load this quiz.</p>;
 
-  const quiz: { id: number; title: string; course_id: number; signed_in: boolean; questions: QuizQuestion[]; latest_attempt?: LatestAttempt | null } = await response.json();
+  const quiz: { id: number; title: string; course_id: number; signed_in: boolean; questions: QuizQuestion[]; latest_attempt?: LatestAttempt | null; grading_job?: GradingJob | null } = await response.json();
   return (
     <article className={styles.page}>
       <Link href={`/courses/${quiz.course_id}`}>← Back to course</Link>
@@ -31,7 +31,7 @@ async function QuizContent({ params }: Props) {
       {quiz.questions.length === 0 || quiz.questions.some((question) => question.kind !== "coding" && question.choices.length === 0)
         ? <p>This quiz is not ready yet.</p>
         : quiz.signed_in
-          ? <QuizForm key={quiz.id} quizId={quiz.id} questions={quiz.questions} latestAttempt={quiz.latest_attempt ?? null} />
+          ? <QuizForm key={quiz.id} quizId={quiz.id} questions={quiz.questions} latestAttempt={quiz.latest_attempt ?? null} gradingJob={quiz.grading_job ?? null} />
           : <p><Link href="/sign-in">Sign in</Link> to take this quiz.</p>}
     </article>
   );
