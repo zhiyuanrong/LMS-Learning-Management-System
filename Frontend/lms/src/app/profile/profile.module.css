@@ -38,6 +38,8 @@
 .courseLink:hover, .courseLink:focus-visible, .activityLink:hover, .activityLink:focus-visible { background: var(--soft); }
 .progress { display: grid; gap: .2rem; padding: .45rem; }
 .progress progress { width: 100%; height: .5rem; accent-color: var(--accent); }
+.courseAverage { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: .25rem .75rem; margin-bottom: .25rem; font-size: .875rem; color: var(--muted-text); }
+.courseAverage strong { color: var(--text); font-size: 1rem; font-variant-numeric: tabular-nums; }
 .activityLink { display: flex; align-items: start; gap: .6rem; }
 
 @media (max-width: 46rem) {

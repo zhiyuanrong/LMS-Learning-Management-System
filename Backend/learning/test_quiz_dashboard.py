@@ -4,6 +4,7 @@ from unittest.mock import patch
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
+from django.utils import timezone
 
 from .code_grader import GraderUnavailable
 from .models import Choice, Course, Lesson, Questions, Quiz, QuizCompletion, LessonSection, LessonProgress
@@ -40,12 +41,16 @@ class QuizDashboardTests(TestCase):
         self.assertEqual((first["score_correct"], first["score_total"]), (response.json()["correct"], response.json()["total"]))
         self.assertEqual((first["score_correct"], first["score_total"]), (2, 2))
         self.assertTrue(first["graded_at"])
+        course = self.client.get(reverse("my-profile")).json()["courses"][0]
+        self.assertEqual((course["course_average"], course["quizzes_taken"]), (100.0, 1))
         response = self.post({})
         self.assertEqual(response.status_code, 200)
         self.assertEqual(self.client.get(self.url).json()["latest_attempt"], response.json())
         second = self.row()
         self.assertEqual((second["score_correct"], second["score_total"]), (0, 2))
         self.assertEqual(second["completed_at"], first["completed_at"])
+        course = self.client.get(reverse("my-profile")).json()["courses"][0]
+        self.assertEqual((course["course_average"], course["quizzes_taken"]), (0.0, 1))
         self.assertEqual(QuizCompletion.objects.filter(user=self.user, quiz=self.quiz).count(), 1)
 
     def test_legacy_completion_is_not_a_zero_score(self):
@@ -108,3 +113,29 @@ class QuizDashboardTests(TestCase):
         empty = Lesson.objects.create(course=lesson.course, lesson_name="No quiz")
         response = self.client.get(f"/api/courses/{lesson.course_id}/lessons/{empty.pk}/")
         self.assertIsNone(response.json()["quiz_id"])
+
+
+    def test_profile_course_average_weights_each_graded_quiz_equally(self):
+        course = self.quiz.lesson.course
+        quiz_b = Quiz.objects.create(lesson=Lesson.objects.create(course=course, lesson_name="B"), title="B")
+        ungraded = Quiz.objects.create(lesson=Lesson.objects.create(course=course, lesson_name="Legacy"), title="Legacy")
+        Quiz.objects.create(lesson=Lesson.objects.create(course=course, lesson_name="Untaken"), title="Untaken")
+        other_course = Course.objects.create(course_code="ICS 32", course_name="Other")
+        other_quiz = Quiz.objects.create(lesson=Lesson.objects.create(course=other_course, lesson_name="C"), title="C")
+        zero_course = Course.objects.create(course_code="ICS 33", course_name="Zero")
+        zero_quiz = Quiz.objects.create(lesson=Lesson.objects.create(course=zero_course, lesson_name="D"), title="D")
+        now = timezone.now()
+        QuizCompletion.objects.create(user=self.user, quiz=self.quiz, score_correct=1, score_total=2, graded_at=now)
+        QuizCompletion.objects.create(user=self.user, quiz=quiz_b, score_correct=9, score_total=10, graded_at=now)
+        QuizCompletion.objects.create(user=self.user, quiz=ungraded)
+        QuizCompletion.objects.create(user=self.other, quiz=self.quiz, score_correct=2, score_total=2, graded_at=now)
+        QuizCompletion.objects.create(user=self.other, quiz=other_quiz, score_correct=1, score_total=1, graded_at=now)
+        QuizCompletion.objects.create(user=self.user, quiz=zero_quiz, score_correct=0, score_total=3, graded_at=now)
+        LessonSection.objects.create(lesson=self.quiz.lesson, title="One")
+        LessonSection.objects.create(lesson=self.quiz.lesson, title="Two")
+
+        self.client.force_login(self.user)
+        rows = {row["id"]: row for row in self.client.get(reverse("my-profile")).json()["courses"]}
+        self.assertEqual((rows[course.pk]["course_average"], rows[course.pk]["quizzes_taken"]), (70.0, 2))
+        self.assertEqual((rows[other_course.pk]["course_average"], rows[other_course.pk]["quizzes_taken"]), (None, 0))
+        self.assertEqual((rows[zero_course.pk]["course_average"], rows[zero_course.pk]["quizzes_taken"]), (0.0, 1))

@@ -15,7 +15,7 @@ type Profile = {
   joined_at: string;
   completed_sections: number;
   study_days: number;
-  courses: { id: number; course_code: string; course_name: string; total: number; completed: number }[];
+  courses: { id: number; course_code: string; course_name: string; total: number; completed: number; quizzes_taken?: number; course_average?: number | null }[];
 
 };
 
@@ -115,12 +115,19 @@ async function ProfileContent() {
                     <span className={styles.meta}>{course.course_name}</span>
                   </Link>
                   <div className={styles.progress}>
+                    <div className={styles.courseAverage}>
+                      <span>Course average</span>
+                      <strong>{course.course_average == null ? "—" : `${course.course_average.toFixed(1)}%`}</strong>
+                    </div>
                     {course.total > 0 ? (
                       <>
                         <progress aria-label={`${courseCode(course.course_code)} section progress`} value={course.completed} max={course.total} />
                         <span className={styles.meta}>{course.completed} / {course.total} sections</span>
                       </>
                     ) : <span className={styles.meta}>No sections yet</span>}
+                    {course.quizzes_taken !== undefined && (
+                      <span className={styles.meta}>{course.quizzes_taken === 0 ? "No graded quizzes yet" : `${course.quizzes_taken} graded quiz${course.quizzes_taken === 1 ? "" : "zes"}`}</span>
+                    )}
                   </div>
                 </li>
               ))}

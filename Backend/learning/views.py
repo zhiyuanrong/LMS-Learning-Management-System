@@ -5,7 +5,7 @@ from django.http import JsonResponse
 from django.utils import timezone
 from django.views.decorators.http import require_GET
 from .models import Course, Lesson, LessonProgress, LessonSection, Quiz, QuizCompletion, StudyDay
-from django.db.models import Prefetch, Count, F, OuterRef, Q, Subquery, Value
+from django.db.models import Avg, Prefetch, Count, F, OuterRef, Q, Subquery, Value
 from django.db.models.functions import Coalesce, Lower, Replace
 from django.views.decorators.cache import never_cache
 
@@ -147,6 +147,22 @@ def profile(request):
         return JsonResponse({"error": "Sign in to view your profile."}, status=401)
 
     courses = list(course_progress_rows(user))
+    # One completion per user/quiz stores the latest graded attempt.
+    # Aggregate separately from section joins so every quiz has equal weight.
+    grades = {
+        row["quiz__lesson__course_id"]: row
+        for row in QuizCompletion.objects.filter(
+            user=user, score_correct__isnull=False, score_total__gt=0,
+            graded_at__isnull=False,
+        ).order_by().values("quiz__lesson__course_id").annotate(
+            quizzes_taken=Count("id"),
+            course_average=Avg(100.0 * F("score_correct") / F("score_total")),
+        )
+    }
+    for course in courses:
+        grade = grades.get(course["id"])
+        course["quizzes_taken"] = grade["quizzes_taken"] if grade else 0
+        course["course_average"] = round(grade["course_average"], 2) if grade else None
     return JsonResponse({
         "user_id": user.pk,
         "username": user.get_username(),
