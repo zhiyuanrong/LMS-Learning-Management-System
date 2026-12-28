@@ -29,6 +29,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             {children}
           </SiteFrame>
         </Suspense>
+        <Analytics />
       </body>
     </html>
   );
