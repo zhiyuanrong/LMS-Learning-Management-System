@@ -6,7 +6,7 @@ import { Suspense, type ReactNode } from "react";
 import { SiteNav } from "@/components/site-nav";
 import Link from "next/link";
 import "./globals.css";
-
+import { Analytics } from "@vercel/analytics/next";
 export const metadata: Metadata = {
   title: "ICS Learning Hub",
   description: "A learning system for UCI ICS 31, 32, and 33.",
