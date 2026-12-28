@@ -3,37 +3,27 @@
 import { useEffect, useRef } from "react";
 import type { CSSProperties } from "react";
 import type { QuizQuestion } from "./quiz-form";
-import type { QuizResult, QuestionResult } from "./quiz-result-types";
+import type { LatestAttempt, QuestionResult } from "./quiz-result-types";
 import { highlightedLine } from "@/components/python-highlight";
 import styles from "./quiz.module.css";
 
 const statusText = { correct: "Correct", incorrect: "Incorrect", unanswered: "Unanswered" };
 
-export function QuizReview({ questions, result, onRetake }: { questions: QuizQuestion[]; result: QuizResult; onRetake: () => void }) {
+export function QuizReview({ questions, result, onRetake }: { questions: QuizQuestion[]; result: LatestAttempt; onRetake: () => void }) {
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     heading.current?.focus({ preventScroll: true });
     window.scrollTo({ top: 0, behavior: "instant" });
   }, []);
-  // Fast Refresh can retain a submission created by the previous quiz format.
-  // Never interpret missing review details as a perfect score or a wrong answer.
-  if (!Array.isArray(result.question_results)) {
-    return (
-      <section className={styles.reviewBox} aria-label="Previous quiz result">
-        <h2 ref={heading} tabIndex={-1}>Quiz score: {result.correct} / {result.total}</h2>
-        <p>This result was created before detailed quiz reviews were available. Retake the quiz to see the detailed question review.</p>
-        <RetakeButton onRetake={onRetake} />
-      </section>
-    );
-  }
-  const byId = new Map(result.question_results.map((item) => [item.id, item]));
-  const reviewed = questions.flatMap((question, index) => {
-    const item = byId.get(question.id);
-    return item ? [{ question, index, item }] : [];
-  });
-  const missed = reviewed.filter(({ item }) => item.status !== "correct");
-  const percent = result.total ? Math.round(result.correct / result.total * 100) : 0;
-  const wrong = result.total - result.correct - result.unanswered;
+  // Preserve the full layout for legacy attempts without inventing missing answers.
+  const details = "question_results" in result && Array.isArray(result.question_results) ? result : null;
+  const byId = new Map(details?.question_results.map((item) => [item.id, item]) ?? []);
+  const reviewed = questions.map((question, index) => ({ question, index, item: byId.get(question.id) }));
+  const missingDetails = reviewed.filter(({ item }) => !item);
+  const reviewLinks = details ? reviewed.filter(({ item }) => !item || item.status !== "correct") : reviewed;
+  const hasScore = typeof result.correct === "number" && typeof result.total === "number";
+  const percent = typeof result.correct === "number" && typeof result.total === "number" && result.total > 0 ? Math.round(result.correct / result.total * 100) : null;
+  const wrong = details ? details.total - details.correct - details.unanswered : null;
 
   return (
     <section className={styles.review} aria-label="Quiz results">
@@ -42,31 +32,32 @@ export function QuizReview({ questions, result, onRetake }: { questions: QuizQue
           <h2 ref={heading} tabIndex={-1}>Quiz score</h2>
           <div
             className={styles.scoreRing}
-            style={{ "--score": `${percent}%` } as CSSProperties}
+            style={{ "--score": `${percent ?? 0}%` } as CSSProperties}
             role="img"
-            aria-label={`${percent} percent, ${result.correct} of ${result.total} correct`}
+            aria-label={percent === null ? "Previous quiz score unavailable" : `${percent} percent, ${result.correct} of ${result.total} correct`}
           >
-            <div className={styles.scoreCenter}><strong>{percent}%</strong><span>{result.correct} / {result.total}</span></div>
+            <div className={styles.scoreCenter}><strong>{percent === null ? "—" : `${percent}%`}</strong><span>{hasScore ? `${result.correct} / ${result.total}` : "Completed"}</span></div>
           </div>
           <dl className={styles.scoreBreakdown}>
-            <div><dt><span className={styles.correctDot} />Correct</dt><dd>{result.correct}</dd></div>
-            <div><dt><span className={styles.wrongDot} />Incorrect</dt><dd>{wrong}</dd></div>
-            <div><dt><span className={styles.blankDot} />Unanswered</dt><dd>{result.unanswered}</dd></div>
+            <div><dt><span className={styles.correctDot} />Correct</dt><dd>{result.correct ?? "—"}</dd></div>
+            <div><dt><span className={styles.wrongDot} />Incorrect</dt><dd>{wrong ?? "—"}</dd></div>
+            <div><dt><span className={styles.blankDot} />Unanswered</dt><dd>{details?.unanswered ?? "—"}</dd></div>
           </dl>
           <div className={styles.subscores}>
-            <ScoreRow label="Multiple choice" correct={result.mc_correct ?? reviewed.filter(({ question, item }) => question.kind === "mc" && item.status === "correct").length} total={result.mc_total ?? questions.filter((q) => q.kind === "mc").length} />
-            {questions.some((q) => q.kind === "coding") && <ScoreRow label="Coding" correct={result.coding_correct ?? 0} total={result.coding_total ?? 0} />}
+            <ScoreRow label="Multiple choice" correct={details ? details.mc_correct ?? (missingDetails.length === 0 ? reviewed.filter(({ question, item }) => question.kind === "mc" && item?.status === "correct").length : null) : null} total={details?.mc_total ?? questions.filter((q) => q.kind === "mc").length} />
+            {questions.some((q) => q.kind === "coding") && <ScoreRow label="Coding" correct={details ? details.coding_correct ?? (missingDetails.length === 0 ? reviewed.filter(({ question, item }) => question.kind === "coding" && item?.status === "correct").length : null) : null} total={details?.coding_total ?? questions.filter((q) => q.kind === "coding").length} />}
           </div>
+          {!details && <p className={styles.hint}>Only the overall score was saved for this earlier attempt. A new attempt will include detailed results.</p>}
           <RetakeButton onRetake={onRetake} />
         </div>
         <div className={styles.reviewBox}>
-          <h2>Questions to review <span className={styles.missedCount}>{missed.length}</span></h2>
-          {missed.length === 0 ? <p className={styles.hint}>You answered every question correctly.</p> :
+          <h2>{details ? "Questions to review" : "Questions"} <span className={styles.missedCount}>{reviewLinks.length}</span></h2>
+          {reviewLinks.length === 0 ? <p className={styles.hint}>{missingDetails.length ? "Detailed answers are unavailable." : "You answered every question correctly."}</p> :
             <ul className={styles.missedList}>
-              {missed.map(({ question, index, item }) => (
+              {reviewLinks.map(({ question, index, item }) => (
                 <li key={question.id}>
                   <a href={`#review-question-${question.id}`}>
-                    <span className={styles.missedTitle}>Question {index + 1}<span>{statusText[item.status]}</span></span>
+                    <span className={styles.missedTitle}>Question {index + 1}<span className={!item ? styles.unknownStatus : undefined}>{item ? statusText[item.status] : "Not recorded"}</span></span>
                     <span className={styles.missedPrompt}>{question.prompt}</span>
                   </a>
                 </li>
@@ -77,17 +68,17 @@ export function QuizReview({ questions, result, onRetake }: { questions: QuizQue
       <div className={styles.reviewQuestions}>
         <h2>Question review</h2>
         {reviewed.map(({ question, index, item }) => (
-          <article id={`review-question-${question.id}`} key={question.id} className={`${styles.reviewQuestion} ${item.status === "correct" ? styles.questionCorrect : styles.questionMissed}`}>
+          <article id={`review-question-${question.id}`} key={question.id} className={`${styles.reviewQuestion} ${!item ? styles.questionUnknown : item.status === "correct" ? styles.questionCorrect : styles.questionMissed}`}>
             <header className={styles.questionHeader}>
               <h3>Question {index + 1}</h3>
-              <span className={styles.questionStatus}>{item.status === "correct" ? "✓" : item.status === "incorrect" ? "×" : "–"} {statusText[item.status]}</span>
-              <span className={styles.pointLabel}>{item.status === "correct" ? 1 : 0} / 1</span>
+              <span className={styles.questionStatus}>{item ? `${item.status === "correct" ? "✓" : item.status === "incorrect" ? "×" : "–"} ${statusText[item.status]}` : "Answer not recorded"}</span>
+              <span className={styles.pointLabel}>{item ? item.status === "correct" ? 1 : 0 : "—"} / 1</span>
             </header>
             <p className={styles.reviewPrompt}>{question.prompt}</p>
-            {question.kind === "coding" ? <CodingReview item={item} /> : <ChoiceReview question={question} item={item} />}
+            {question.kind === "coding" ? item ? <CodingReview item={item} /> : <p className={styles.hint}>Your previous code and feedback are unavailable.</p> : <ChoiceReview question={question} item={item} />}
           </article>
         ))}
-        {reviewed.length !== questions.length && <p role="alert">Some review details are unavailable. You can retake the quiz to get a fresh result.</p>}
+        {details && missingDetails.length > 0 && <p role="alert">Some review details are unavailable. You can retake the quiz to get a fresh result.</p>}
         <div className={styles.reviewActions}>
           <RetakeButton onRetake={onRetake} />
         </div>
@@ -100,20 +91,20 @@ function RetakeButton({ onRetake }: { onRetake: () => void }) {
   return <button type="button" className={styles.reviewRetake} onClick={onRetake}>Retake quiz</button>;
 }
 
-function ScoreRow({ label, correct, total }: { label: string; correct: number; total: number }) {
+function ScoreRow({ label, correct, total }: { label: string; correct: number | null; total: number }) {
   return <div className={styles.scoreRow}>
-    <div><span>{label}</span><strong>{correct} / {total}</strong></div>
-    <div className={styles.subscoreTrack}><span style={{ width: `${total ? correct / total * 100 : 0}%` }} /></div>
+    <div><span>{label}</span><strong>{correct ?? "—"} / {total}</strong></div>
+    <div className={styles.subscoreTrack}>{correct !== null && <span style={{ width: `${total ? correct / total * 100 : 0}%` }} />}</div>
   </div>;
 }
 
-function ChoiceReview({ question, item }: { question: QuizQuestion; item: QuestionResult }) {
-  const correctIds = item.correct_choice_ids ?? [];
+function ChoiceReview({ question, item }: { question: QuizQuestion; item?: QuestionResult }) {
+  const correctIds = item?.correct_choice_ids ?? [];
   return <>
     <ol className={styles.reviewChoices}>
       {question.choices.map((choice, index) => {
         const isCorrect = correctIds.includes(choice.id);
-        const selected = item.selected_choice_id === choice.id;
+        const selected = item?.selected_choice_id === choice.id;
         const className = isCorrect ? styles.choiceCorrect : selected ? styles.choiceWrong : "";
         return <li key={choice.id} className={`${styles.reviewChoice} ${className}`}>
           <span className={styles.choiceLetter}>{String.fromCharCode(65 + index)}</span>
@@ -123,8 +114,8 @@ function ChoiceReview({ question, item }: { question: QuizQuestion; item: Questi
       })}
     </ol>
     <div className={styles.explanation}>
-      <h4>Explanation</h4>
-      <p>{item.explanation || (correctIds.length ? `Correct answer: ${question.choices.filter((choice) => correctIds.includes(choice.id)).map((choice) => choice.prompt).join(", ")}. An explanation has not been added for this question yet.` : "An answer key has not been added for this question.")}</p>
+      <h4>{item ? "Explanation" : "Previous answer"}</h4>
+      <p>{!item ? "Your previous answer and feedback are unavailable." : item.explanation || (correctIds.length ? `Correct answer: ${question.choices.filter((choice) => correctIds.includes(choice.id)).map((choice) => choice.prompt).join(", ")}. An explanation has not been added for this question yet.` : "An answer key has not been added for this question.")}</p>
     </div>
   </>;
 }

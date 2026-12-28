@@ -152,3 +152,7 @@
     transition: width .55s cubic-bezier(.22, 1, .36, 1);
   }
 }
+
+/* An older attempt may have its aggregate score but no question-level answers. */
+.questionUnknown { --question-color: var(--muted-text); border-color: var(--border); }
+.missedTitle > .unknownStatus { color: var(--muted-text); }

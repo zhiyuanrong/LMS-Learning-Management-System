@@ -27,17 +27,7 @@ export function QuizForm({ quizId, questions, latestAttempt }: { quizId: number;
   }
 
   if (attempt === 0 && latestAttempt) {
-    if ("question_results" in latestAttempt) {
-      return <QuizReview questions={questions} result={latestAttempt} onRetake={retake} />;
-    }
-    return (
-      <section className={styles.reviewBox} aria-label="Previous quiz result">
-        <h2>{latestAttempt.correct !== null && latestAttempt.total !== null
-          ? `Quiz score: ${latestAttempt.correct} / ${latestAttempt.total}` : "Quiz completed"}</h2>
-        <p>Detailed answers were not saved for this earlier attempt. Retake the quiz to get a full review.</p>
-        <button type="button" className={styles.reviewRetake} onClick={retake}>Retake quiz</button>
-      </section>
-    );
+    return <QuizReview questions={questions} result={latestAttempt} onRetake={retake} />;
   }
 
   // Remount the action state and all editors for every new attempt.
