@@ -105,6 +105,7 @@ export function ForumNotificationsProvider({ children }: { children: ReactNode }
 }
 
 export function useNotificationAccount() { return useContext(InboxContext).setAccount; }
+export function useNotificationRefresh() { return useContext(InboxContext).refresh; }
 
 export function NotificationList({ onNavigate, variant = "popover" }: { onNavigate?: () => void; variant?: "popover" | "feed" }) {
   const emptyClass = variant === "feed" ? `${styles.empty} ${styles.feedEmpty}` : styles.empty;

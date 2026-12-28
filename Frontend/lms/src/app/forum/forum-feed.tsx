@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { ForumAuthor } from "./forum-author";
 import { DashboardIcon } from "@/components/dashboard-icon";
 import { postTags, tags, type Feed, type Tag } from "./data";
-import { NotificationList } from "@/components/forum-notifications";
+import { NotificationList, useNotificationRefresh } from "@/components/forum-notifications";
 import { MessageButton } from "./message-button";
 import { importBookmarks, saveBookmark } from "./actions";
 import styles from "./forum.module.css";
@@ -19,6 +19,7 @@ const sections = [
 
 export function ForumFeed({ feed, message }: { feed?: Feed; message?: string }) {
   const [section, setSection] = useState<(typeof sections)[number]["label"]>("Newest");
+  const refreshNotifications = useNotificationRefresh();
   const [search, setSearch] = useState("");
   const [tag, setTag] = useState<Tag | null>(null);
   const key = feed?.viewer_id != null ? `forum-bookmarks:${feed.viewer_id}` : null;
@@ -82,7 +83,10 @@ export function ForumFeed({ feed, message }: { feed?: Feed; message?: string }) 
       <aside className={styles.sidebar} aria-label="Forum navigation">
         <div className={styles.sections}>
           {sections.map(({ label, icon }) => (
-            <button key={label} type="button" aria-pressed={section === label} onClick={() => setSection(label)}>
+            <button key={label} type="button" aria-pressed={section === label} onClick={() => {
+              setSection(label);
+              if (label === "Notifications") refreshNotifications();
+            }}>
               <DashboardIcon name={icon} />
               {label}
             </button>
