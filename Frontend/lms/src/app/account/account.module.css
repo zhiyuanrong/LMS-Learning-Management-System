@@ -120,6 +120,11 @@
 .googleSection[hidden], .googleButton[hidden] { display: none; }
 .googleDivider { display: flex; align-items: center; gap: .85rem; color: var(--muted-text); font-size: .85rem; }
 .googleDivider::before, .googleDivider::after { content: ""; height: 1px; background: var(--border); flex: 1; }
-.googleButton { width: 100%; min-height: 40px; display: flex; justify-content: center; }
+.googleButton {
+  width: 100%; min-width: 0; min-height: 40px; display: flex; justify-content: center;
+  /* The SDK supplies the button theme. Keep its iframe on its native canvas scheme
+     to avoid a browser-inserted white background from a parent/iframe mismatch. */
+  color-scheme: light;
+}
 .googleRetry { background: none; color: var(--text); border: 1px solid var(--border); border-radius: .45rem; padding: .65rem; cursor: pointer; }
 .form .googleCancel { color: var(--text); background: var(--background); }

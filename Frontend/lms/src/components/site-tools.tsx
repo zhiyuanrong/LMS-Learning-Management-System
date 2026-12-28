@@ -1,15 +1,10 @@
 "use client";
 
-import { useEffect, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { NotificationMenu } from "./forum-notifications";
 import { DashboardIcon } from "./dashboard-icon";
 
 export function SiteTools({ children }: { children: ReactNode }) {
-  useEffect(() => {
-    const saved = localStorage.getItem("lms-appearance");
-    if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved;
-  }, []);
-
   function toggleTheme() {
     const root = document.documentElement;
     const dark = root.dataset.theme === "dark" ||

@@ -11,6 +11,12 @@ export function SiteFrame({ navigation, children }: { navigation: ReactNode; chi
   const pathname = usePathname();
   const isAccountPage = accountRoutes.has(pathname.replace(/\/$/, ""));
 
+  // Account routes omit the navigation, so restore the preference here for every page.
+  useEffect(() => {
+    const saved = localStorage.getItem("lms-appearance");
+    if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved;
+  }, []);
+
   const main = useRef<HTMLElement>(null);
   const previousPath = useRef(pathname);
 

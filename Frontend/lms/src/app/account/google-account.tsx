@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import Script from "next/script";
 import { useRouter } from "next/navigation";
 import { beginGoogleSignIn, submitGoogleSignIn } from "./actions";
@@ -15,7 +15,7 @@ type GoogleIdentity = {
     callback: (result: { credential?: string }) => void;
   }) => void;
   renderButton: (element: HTMLElement, options: {
-    theme: "outline";
+    theme: "outline" | "filled_black";
     size: "large";
     text: "continue_with";
     width: number;
@@ -29,6 +29,8 @@ export function GoogleAccount({ children, signUp }: { children: ReactNode; signU
   const router = useRouter();
   const host = useRef<HTMLDivElement>(null);
   const loaded = useRef(false);
+  const identityRef = useRef<GoogleIdentity | null>(null);
+  const renderedStyle = useRef("");
   const busy = useRef(false);
   const token = useRef("");
   const [stage, setStage] = useState<Stage>(null);
@@ -40,6 +42,47 @@ export function GoogleAccount({ children, signUp }: { children: ReactNode; signU
   const [error, setError] = useState("");
   const [usernameError, setUsernameError] = useState("");
   const availability = useUsernameAvailability(username, false, stage === "choose");
+
+  // Google owns the iframe; choose its supported theme instead of recoloring its contents.
+  const renderGoogleButton = useCallback(() => {
+    const identity = identityRef.current;
+    const element = host.current;
+    if (!identity || !element || !element.clientWidth) return;
+    const preference = document.documentElement.dataset.theme;
+    const dark = preference === "dark" ||
+      (!preference && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    const theme = dark ? "filled_black" : "outline";
+    const width = Math.min(400, element.clientWidth);
+    const style = `${theme}:${width}`;
+    if (renderedStyle.current === style) return;
+    try {
+      element.replaceChildren();
+      identity.renderButton(element, { theme, size: "large", text: "continue_with", width });
+      renderedStyle.current = style;
+      setReady(true);
+    } catch {
+      identityRef.current = null;
+      setReady(false);
+      setError("Google sign-in could not load. You can still sign in with email.");
+      setRestart(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!clientId) return;
+    const root = document.documentElement;
+    const media = window.matchMedia("(prefers-color-scheme: dark)");
+    const themeObserver = new MutationObserver(renderGoogleButton);
+    themeObserver.observe(root, { attributes: true, attributeFilter: ["data-theme"] });
+    media.addEventListener("change", renderGoogleButton);
+    const sizeObserver = new ResizeObserver(renderGoogleButton);
+    if (host.current) sizeObserver.observe(host.current);
+    return () => {
+      themeObserver.disconnect();
+      media.removeEventListener("change", renderGoogleButton);
+      sizeObserver.disconnect();
+    };
+  }, [renderGoogleButton]);
 
   async function send(credential: string, name?: string, existingPassword?: string) {
     if (busy.current) return;
@@ -87,6 +130,8 @@ export function GoogleAccount({ children, signUp }: { children: ReactNode; signU
   }
 
   async function initialize() {
+    identityRef.current = null;
+    renderedStyle.current = "";
     setReady(false);
     setRestart(false);
     setError("");
@@ -105,12 +150,8 @@ export function GoogleAccount({ children, signUp }: { children: ReactNode; signU
           void send(credential);
         },
       });
-      host.current.replaceChildren();
-      identity.renderButton(host.current, {
-        theme: "outline", size: "large", text: "continue_with",
-        width: Math.min(400, Math.max(200, host.current.clientWidth || 320)),
-      });
-      setReady(true);
+      identityRef.current = identity;
+      renderGoogleButton();
     } catch {
       setError("Google sign-in could not load. You can still sign in with email.");
       setRestart(true);
