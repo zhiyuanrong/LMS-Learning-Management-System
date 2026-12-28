@@ -17,13 +17,14 @@ export type Post = VoteState & {
   author: string;
   created_at: string;
   reply_count: number;
+  is_pinned?: boolean;
 };
 
 export function postTags(post: Post): Tag[] {
   return Array.isArray(post.tags) ? post.tags : post.tag ? [post.tag] : [];
 }
 
-export type Reply = VoteState & {
+export type Reply = {
   id: number;
   post_id: number;
   parent_id: number | null;
@@ -37,7 +38,7 @@ export type Feed = {
   viewer_id: number | null;
   posts: Post[];
   bookmarked_post_ids: number[];
-  notifications: (Omit<Reply, keyof VoteState> & { post_title: string })[];
+  notifications: (Reply & { post_title: string })[];
 };
 
 const dateFormat = new Intl.DateTimeFormat("en-US", {

@@ -331,25 +331,23 @@ class VoteTests(TestCase):
         return self.client.put(url, {"value": value}, content_type="application/json")
 
     def test_votes_are_idempotent_changeable_and_independent(self):
-        from .models import PostVote, ReplyVote
+        from .models import PostVote
 
         self.client.force_login(self.reader)
         for _ in range(2):
             self.assertEqual(self.vote(self.post_vote, 1).json(), {"vote_score": 1, "viewer_vote": 1})
         self.assertEqual(PostVote.objects.count(), 1)
         self.assertEqual(self.vote(self.post_vote, -1).json(), {"vote_score": -1, "viewer_vote": -1})
-        self.assertEqual(self.vote(self.reply_vote, 1).json(), {"vote_score": 1, "viewer_vote": 1})
+        self.assertEqual(self.vote(self.reply_vote, 1).status_code, 404)
         self.client.force_login(self.other)
         self.assertEqual(self.vote(self.post_vote, 1).json(), {"vote_score": 0, "viewer_vote": 1})
-        self.assertEqual(self.client.get(self.url).json()["replies"][0]["viewer_vote"], 0)
+        self.assertNotIn("viewer_vote", self.client.get(self.url).json()["replies"][0])
         self.client.force_login(self.reader)
         self.assertEqual(self.vote(self.post_vote, 0).json(), {"vote_score": 1, "viewer_vote": 0})
-        self.assertEqual(self.vote(self.reply_vote, 0).json(), {"vote_score": 0, "viewer_vote": 0})
         self.assertEqual(PostVote.objects.count(), 1)
-        self.assertEqual(ReplyVote.objects.count(), 0)
 
     def test_guests_own_content_invalid_values_and_cross_thread(self):
-        for url in (self.post_vote, self.reply_vote):
+        for url in (self.post_vote,):
             self.assertEqual(self.vote(url, 1).status_code, 401)
             self.client.force_login(self.author)
             self.assertEqual(self.vote(url, 1).status_code, 403)
@@ -367,17 +365,16 @@ class VoteTests(TestCase):
         for user in (self.reader, self.other):
             self.client.force_login(user)
             self.vote(self.post_vote, 1)
-            self.vote(self.reply_vote, -1)
         feed = self.client.get("/api/forum/posts/").json()["posts"][0]
         detail = self.client.get(self.url).json()
         for item in (feed, detail):
             self.assertEqual((item["reply_count"], item["vote_score"], item["viewer_vote"], item["can_vote"]),
                              (2, 2, 1, True))
-        self.assertEqual(detail["replies"][0]["vote_score"], -2)
+        self.assertNotIn("vote_score", detail["replies"][0])
         self.client.logout()
         detail = self.client.get(self.url).json()
         self.assertEqual((detail["vote_score"], detail["viewer_vote"], detail["can_vote"]), (2, 0, False))
-        self.assertEqual(detail["replies"][0]["viewer_vote"], 0)
+        self.assertNotIn("viewer_vote", detail["replies"][0])
 
     def test_votes_require_csrf(self):
         from django.test import Client
@@ -394,7 +391,8 @@ class VoteTests(TestCase):
 
         self.client.force_login(self.reader)
         self.vote(self.post_vote, 1)
-        self.vote(self.reply_vote, 1)
+        # Previously stored reply votes remain intact until their target is deleted.
+        ReplyVote.objects.create(reply=self.reply, user=self.reader, value=1)
         self.client.force_login(self.author)
         self.assertEqual(self.client.delete(self.url).status_code, 204)
         self.assertFalse(PostVote.objects.exists())
@@ -415,3 +413,70 @@ class VoteTests(TestCase):
             Post.objects.create(user=self.author, title=f"Post {i}", body="Body")
             Reply.objects.create(post=self.post, author=self.author, body=f"Reply {i}")
         self.assertEqual([query_count("/api/forum/posts/"), query_count(self.url)], baseline)
+
+
+
+class PinAndEditTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        users = get_user_model().objects
+        cls.owner = users.create_user(username="owner")
+        cls.other = users.create_user(username="other")
+        cls.staff = users.create_user(username="moderator", is_staff=True)
+        cls.post = Post.objects.create(user=cls.owner, title="Welcome", body="Hi", tags=["General"])
+        cls.newer = Post.objects.create(user=cls.other, title="Newer", body="Hello")
+        cls.reply = Reply.objects.create(post=cls.post, author=cls.other, body="Thanks")
+        cls.url = f"/api/forum/posts/{cls.post.pk}/"
+
+    def put(self, endpoint, payload):
+        return self.client.put(self.url + endpoint + "/", payload, content_type="application/json")
+
+    def test_pin_and_unpin_are_staff_only_and_order_the_feed(self):
+        self.assertEqual(self.put("pin", {"pinned": True}).status_code, 401)
+        self.client.force_login(self.owner)
+        self.assertEqual(self.put("pin", {"pinned": True}).status_code, 403)
+        self.client.force_login(self.staff)
+        self.assertEqual(self.put("pin", {"pinned": "true"}).status_code, 400)
+        self.assertEqual(self.put("pin", {"pinned": True}).status_code, 200)
+        self.assertTrue(self.client.get(self.url).json()["can_pin"])
+        self.client.logout()
+        feed = self.client.get("/api/forum/posts/").json()["posts"]
+        self.assertEqual(feed[0]["id"], self.post.pk)
+        self.assertTrue(feed[0]["is_pinned"])
+        self.assertFalse(self.client.get(self.url).json()["can_pin"])
+        self.client.force_login(self.staff)
+        self.assertEqual(self.put("pin", {"pinned": False}).status_code, 200)
+        self.assertEqual(self.client.get("/api/forum/posts/").json()["posts"][0]["id"], self.newer.pk)
+
+    def test_edit_is_owner_only_and_preserves_existing_content_relationships(self):
+        from .models import PostVote
+        payload = {"title": "Welcome! 🎉", "body": "Happy studying! 💚👩🏽‍💻", "is_pinned": False}
+        self.assertEqual(self.put("edit", payload).status_code, 401)
+        for user in (self.other, self.staff):
+            self.client.force_login(user)
+            self.assertEqual(self.put("edit", payload).status_code, 403)
+        self.client.force_login(self.staff)
+        self.put("pin", {"pinned": True})
+        PostVote.objects.create(post=self.post, user=self.other, value=1)
+        self.client.force_login(self.owner)
+        self.assertEqual(self.put("edit", {"title": "", "body": "Hi"}).status_code, 400)
+        self.assertEqual(self.put("edit", payload).status_code, 200)
+        detail = self.client.get(self.url).json()
+        self.assertEqual((detail["title"], detail["body"]), (payload["title"], payload["body"]))
+        self.assertEqual((detail["is_pinned"], detail["tags"], detail["reply_count"], detail["vote_score"]),
+                         (True, ["General"], 1, 1))
+        self.assertEqual(detail["replies"][0]["id"], self.reply.pk)
+
+    def test_emoji_round_trip_in_new_post_and_comment(self):
+        self.client.force_login(self.owner)
+        body = "Let's study 📚🐍! 👩🏽‍💻"
+        response = self.client.post("/api/forum/posts/", {"title": "Hello 👋", "body": body}, content_type="application/json")
+        self.assertEqual(response.status_code, 201)
+        url = f"/api/forum/posts/{response.json()['id']}/"
+        self.client.force_login(self.other)
+        response = self.client.post(url + "replies/", {"body": "Thanks! 🙌💚"}, content_type="application/json")
+        self.assertEqual(response.status_code, 201)
+        detail = self.client.get(url).json()
+        self.assertEqual(detail["title"], "Hello 👋")
+        self.assertEqual(detail["body"], body)
+        self.assertEqual(detail["replies"][0]["body"], "Thanks! 🙌💚")

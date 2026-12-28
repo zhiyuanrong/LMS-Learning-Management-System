@@ -9,7 +9,7 @@ from django.http import HttpResponse, JsonResponse
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
-from .models import Bookmark, Notification, Post, PostVote, Reply, ReplyVote
+from .models import Bookmark, Notification, Post, PostVote, Reply
 from .notifications import notify_reply
 
 
@@ -36,6 +36,7 @@ def post_data(post, user):
     return {
         "id": post.pk,
         "title": post.title,
+        "is_pinned": post.is_pinned,
         "body": post.body,
         "tag": post.tags[0] if post.tags else None,
         "tags": post.tags,
@@ -46,7 +47,7 @@ def post_data(post, user):
     }
 
 
-def reply_data(reply, user):
+def reply_data(reply):
     return {
         "id": reply.pk,
         "post_id": reply.post_id,
@@ -54,7 +55,6 @@ def reply_data(reply, user):
         "body": reply.body,
         "author": reply.author.get_username(),
         "created_at": reply.created_at,
-        **vote_data(reply, user, reply.author_id),
     }
 
 
@@ -67,7 +67,7 @@ def post_list(request):
     posts = with_votes(
         Post.objects.select_related("user")
         .annotate(reply_count=Count("replies"))
-        .order_by("-created_at", "-id"), PostVote, "post", request.user,
+        .order_by("-is_pinned", "-created_at", "-id"), PostVote, "post", request.user,
     )
     bookmarked_post_ids = []
     if request.user.is_authenticated:
@@ -105,14 +105,14 @@ def post_detail(request, post_id):
     if post is None:
         return JsonResponse({"error": "Post not found."}, status=404)
 
-    replies = with_votes(post.replies.select_related("author").order_by("created_at", "id"),
-                         ReplyVote, "reply", request.user)
+    replies = post.replies.select_related("author").order_by("created_at", "id")
     return JsonResponse({
         **post_data(post, request.user),
         "viewer_id": request.user.pk,
         "can_delete": post.user_id == request.user.pk,
+        "can_pin": request.user.is_authenticated and request.user.is_staff,
         "replies": [
-            {**reply_data(reply, request.user), "can_delete": reply.author_id == request.user.pk}
+            {**reply_data(reply), "can_delete": reply.author_id == request.user.pk}
             for reply in replies
         ],
     })
@@ -292,27 +292,21 @@ def read_notification(request, notification_id):
 @never_cache
 @require_http_methods(["PUT"])
 @transaction.atomic
-def set_vote(request, post_id, reply_id=None):
+def set_vote(request, post_id):
     if not request.user.is_authenticated:
         return JsonResponse({"error": "Sign in to vote."}, status=401)
     value = read_payload(request).get("value")
     if type(value) is not int or value not in (-1, 0, 1):
         return JsonResponse({"error": "Invalid vote."}, status=400)
-    if not 0 < post_id <= 2**63 - 1 or (reply_id is not None and not 0 < reply_id <= 2**63 - 1):
-        return JsonResponse({"error": "Discussion or reply not found."}, status=404)
+    if not 0 < post_id <= 2**63 - 1:
+        return JsonResponse({"error": "Discussion not found."}, status=404)
 
     # Match the lock used by reply creation/deletion. Serialize mutations within
     # a discussion; the database constraint also prevents duplicate votes.
     post = Post.objects.select_for_update().filter(pk=post_id).first()
     if post is None:
         return JsonResponse({"error": "Discussion not found."}, status=404)
-    if reply_id is None:
-        model, target, owner_id = PostVote, {"post": post}, post.user_id
-    else:
-        reply = post.replies.filter(pk=reply_id).first()
-        if reply is None:
-            return JsonResponse({"error": "Reply not found."}, status=404)
-        model, target, owner_id = ReplyVote, {"reply": reply}, reply.author_id
+    model, target, owner_id = PostVote, {"post": post}, post.user_id
 
     if owner_id == request.user.pk:
         return JsonResponse({"error": "You cannot vote on your own content."}, status=403)
@@ -323,3 +317,39 @@ def set_vote(request, post_id, reply_id=None):
         model.objects.update_or_create(user=request.user, **target, defaults={"value": value})
     score = model.objects.filter(**target).aggregate(total=Sum("value", default=0))["total"]
     return JsonResponse({"vote_score": score, "viewer_vote": value})
+
+
+@never_cache
+@require_http_methods(["PUT"])
+def set_pin(request, post_id):
+    if not request.user.is_authenticated:
+        return JsonResponse({"error": "Sign in to continue."}, status=401)
+    if not request.user.is_staff:
+        return JsonResponse({"error": "Only staff can pin posts."}, status=403)
+    pinned = read_payload(request).get("pinned")
+    if type(pinned) is not bool:
+        return JsonResponse({"error": "Invalid pin state."}, status=400)
+    if not 0 < post_id <= 2**63 - 1:
+        return JsonResponse({"error": "Discussion not found."}, status=404)
+    if not Post.objects.filter(pk=post_id).update(is_pinned=pinned):
+        return JsonResponse({"error": "Discussion not found."}, status=404)
+    return JsonResponse({"is_pinned": pinned})
+
+
+@never_cache
+@require_http_methods(["PUT"])
+def edit_post(request, post_id):
+    if not request.user.is_authenticated:
+        return JsonResponse({"error": "Sign in to continue."}, status=401)
+    if not 0 < post_id <= 2**63 - 1:
+        return JsonResponse({"error": "Discussion not found."}, status=404)
+    data = read_payload(request)
+    title, body = text_field(data, "title"), text_field(data, "body")
+    if not title or len(title) > 200 or not body:
+        return JsonResponse({"error": "Enter a title and a message."}, status=400)
+    # Update only the content; preserve author, tags, pin, votes and replies.
+    if not Post.objects.filter(pk=post_id, user=request.user).update(title=title, body=body):
+        if Post.objects.filter(pk=post_id).exists():
+            return JsonResponse({"error": "Only the author can edit this post."}, status=403)
+        return JsonResponse({"error": "Discussion not found."}, status=404)
+    return JsonResponse({"id": post_id})

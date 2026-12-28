@@ -66,12 +66,10 @@ export async function deletePost(postId: number, replyId?: number): Promise<stri
 }
 
 
-export async function saveVote(postId: number, replyId: number | null, value: VoteValue): Promise<string | null> {
+export async function saveVote(postId: number, value: VoteValue): Promise<string | null> {
   if (!Number.isSafeInteger(postId) || postId < 1 ||
-      (replyId !== null && (!Number.isSafeInteger(replyId) || replyId < 1)) ||
       ![-1, 0, 1].includes(value)) return "Invalid vote.";
-  const target = replyId === null ? "" : `replies/${replyId}/`;
-  const result = await forumMutation(`/api/forum/posts/${postId}/${target}vote/`, "PUT", { value });
+  const result = await forumMutation(`/api/forum/posts/${postId}/vote/`, "PUT", { value });
   if (!result.response?.ok) {
     const body: { error?: string } | undefined = await result.response?.json().catch(() => undefined);
     return body?.error ?? result.error ?? "Could not save your vote. Try again.";
@@ -79,4 +77,25 @@ export async function saveVote(postId: number, replyId: number | null, value: Vo
   revalidatePath("/forum");
   revalidatePath(`/forum/${postId}`);
   return null;
+}
+
+
+async function updateDiscussion(postId: number, endpoint: "pin" | "edit", payload: object): Promise<string | null> {
+  if (!Number.isSafeInteger(postId) || postId < 1) return "Discussion not found.";
+  const result = await forumMutation(`/api/forum/posts/${postId}/${endpoint}/`, "PUT", payload);
+  if (!result.response?.ok) {
+    const body: { error?: string } | undefined = await result.response?.json().catch(() => undefined);
+    return body?.error ?? result.error ?? "Could not update this discussion.";
+  }
+  revalidatePath("/forum");
+  revalidatePath(`/forum/${postId}`);
+  return null;
+}
+
+export async function setPinned(postId: number, pinned: boolean) {
+  return updateDiscussion(postId, "pin", { pinned });
+}
+
+export async function editDiscussion(postId: number, form: FormData) {
+  return updateDiscussion(postId, "edit", { title: form.get("title"), body: form.get("body") });
 }

@@ -294,3 +294,7 @@
 .replyCount { display: grid; justify-items: center; gap: .15rem; margin-block: .25rem .75rem; }
 .threadActions { flex-wrap: wrap; align-items: center; }
 .reply .replyAction { margin-top: 0; }
+
+.pinned { display: inline-flex; align-items: center; gap: .3rem; color: var(--accent); font-size: .78rem; font-weight: 650; margin-bottom: .45rem; }
+.pinned svg { width: .95rem; height: .95rem; }
+.iconAction[aria-pressed="true"] { color: var(--accent); background: var(--soft); }

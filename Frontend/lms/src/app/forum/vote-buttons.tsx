@@ -7,10 +7,9 @@ import { saveVote } from "./actions";
 import type { VoteState, VoteValue } from "./data";
 import styles from "./forum.module.css";
 
-export function VoteButtons({ item, postId, replyId = null, signedIn, vertical = false }: {
+export function VoteButtons({ item, postId, signedIn, vertical = false }: {
   item: VoteState;
   postId: number;
-  replyId?: number | null;
   signedIn: boolean;
   vertical?: boolean;
 }) {
@@ -24,7 +23,7 @@ export function VoteButtons({ item, postId, replyId = null, signedIn, vertical =
       viewer_vote: next,
     }),
   );
-  const target = replyId === null ? "discussion" : "reply";
+  const target = "discussion";
   const disabledReason = !signedIn ? "Sign in to vote" : !item.can_vote ? "You cannot vote on your own content" : undefined;
 
   function choose(direction: -1 | 1) {
@@ -35,7 +34,7 @@ export function VoteButtons({ item, postId, replyId = null, signedIn, vertical =
     startTransition(async () => {
       setVote(next);
       try {
-        setError(await saveVote(postId, replyId, next));
+        setError(await saveVote(postId, next));
       } catch {
         setError("Could not save your vote. Try again.");
       } finally {

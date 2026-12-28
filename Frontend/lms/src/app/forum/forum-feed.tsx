@@ -76,7 +76,7 @@ export function ForumFeed({ feed, message }: { feed?: Feed; message?: string }) 
     && (!query || [post.title, post.body, post.author].some((text) => text.toLowerCase().includes(query))),
   );
   if (section === "Ranking") {
-    posts.sort((a, b) => (b.vote_score ?? 0) - (a.vote_score ?? 0) || b.reply_count - a.reply_count || b.created_at.localeCompare(a.created_at));
+    posts.sort((a, b) => Number(!!b.is_pinned) - Number(!!a.is_pinned) || (b.vote_score ?? 0) - (a.vote_score ?? 0) || b.reply_count - a.reply_count || b.created_at.localeCompare(a.created_at));
   }
 
   return (
@@ -117,7 +117,7 @@ export function ForumFeed({ feed, message }: { feed?: Feed; message?: string }) 
             <h1 id="forum-heading">Forum</h1>
             {feed && <MessageButton signedIn={feed.viewer_id !== null} />}
           </div>
-          {section === "Ranking" && <p>Discussions ranked by net votes, then replies.</p>}
+          {section === "Ranking" && <p>Pinned posts first, then discussions ranked by net votes.</p>}
         </header>
         {bookmarkError && <p role="alert" className={styles.empty}>{bookmarkError}</p>}
         {message ? <p className={styles.empty}>{message}</p> : section === "Notifications" ? (
@@ -136,6 +136,7 @@ export function ForumFeed({ feed, message }: { feed?: Feed; message?: string }) 
                     </div>
                   </div>
                   <div className={styles.cardBody}>
+                    {post.is_pinned && <span className={styles.pinned}><DashboardIcon name="pin" /> Pinned</span>}
                     {labels.length > 0 && (
                       <div className={styles.postTags}>
                         {labels.map((value) => <span key={value} className={styles.tag} data-tag={value}>{value}</span>)}

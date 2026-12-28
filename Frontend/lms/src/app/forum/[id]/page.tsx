@@ -9,6 +9,8 @@ import { DeletePostButton } from "../delete-post-button";
 import { MessageButton } from "../message-button";
 import { ReplyThread } from "../reply-thread";
 import { VoteButtons } from "../vote-buttons";
+import { DiscussionControls } from "../discussion-controls";
+import { DashboardIcon } from "@/components/dashboard-icon";
 import styles from "../forum.module.css";
 
 export const metadata = { ...privateMetadata, title: "Discussion" };
@@ -58,11 +60,12 @@ async function Discussion({ params, searchParams }: DiscussionProps) {
     return <p className={styles.empty}>The discussion could not be loaded.</p>;
   }
 
-  const post: Post & { replies: Reply[]; viewer_id: number | null; can_delete?: boolean } = await response.json();
+  const post: Post & { replies: Reply[]; viewer_id: number | null; can_delete?: boolean; can_pin?: boolean } = await response.json();
   const labels = postTags(post);
   return (
     <>
       <article className={styles.thread}>
+        {post.is_pinned && <span className={styles.pinned}><DashboardIcon name="pin" /> Pinned</span>}
         {labels.length > 0 && (
           <div className={styles.postTags}>
             {labels.map((value) => <span key={value} className={styles.tag} data-tag={value}>{value}</span>)}
@@ -74,6 +77,7 @@ async function Discussion({ params, searchParams }: DiscussionProps) {
         <footer className={styles.threadActions}>
           <VoteButtons item={post} postId={post.id} signedIn={post.viewer_id !== null} />
           <MessageButton signedIn={post.viewer_id !== null} postId={post.id} />
+          <DiscussionControls post={post} canEdit={!!post.can_delete} canPin={!!post.can_pin} />
           {post.can_delete && <DeletePostButton postId={post.id} />}
         </footer>
       </article>
