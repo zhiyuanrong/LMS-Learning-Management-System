@@ -13,6 +13,10 @@ name = "Maya"
 print("Hello,", name)                 # Hello, Maya
 ```
 
+```text
+Hello, Maya
+```
+
 Interactive mode evaluates one expression at a time. A saved script executes statements in order; only explicitly printed results are displayed. In a shell, >>> is the prompt, not something you type. Indentation is part of the language. Save and rerun the file after edits.
 
 ## Getting Started with Python
@@ -64,6 +68,10 @@ b = 4
 c = 7
 a = b + c                            # read both values, add, bind a
 print(a)                             # 11
+```
+
+```text
+11
 ```
 
 A CPU performs operations using machine instructions. Assembly uses human-readable instruction mnemonics; a high-level expression hides register and memory-management details. Python implementations may translate source to bytecode before executing it. Syntax describes acceptable program structure; semantics describes what that program means. A syntax mistake is detected before that code runs, whereas an error such as dividing by zero occurs during execution.
@@ -130,6 +138,16 @@ print(17 // 5, 17 % 5)               # 3 whole groups, 2 left over
 print(-17 // 5, -17 % 5)             # -4 3 (floor, not truncate)
 ```
 
+```text
+4
+62.77
+300
+1024
+-3
+3 2
+-4 3
+```
+
 The operators // and % satisfy a = (a // b) * b + a % b for integers and nonzero b. Parentheses explicitly group an expression. For example 2 ** 3 ** 2 is 2 ** (3 ** 2), while (2 ** 3) ** 2 is 64.
 
 ## Boolean Expressions
@@ -178,6 +196,14 @@ print(1 <= age <= 25)                # True; chained comparison
 
 denominator = 0
 print(denominator != 0 and 10 / denominator > 2)  # False, no division
+```
+
+```text
+True
+True
+False
+True
+False
 ```
 
 | a | b | a and b | a or b |
@@ -242,6 +268,11 @@ x, y = y, x                          # evaluate both RHS values before binding
 print(x, y)                          # 5 8
 ```
 
+```text
+8 5
+5 8
+```
+
 Names are case sensitive. A name can begin with a letter or underscore and may contain digits after the first character. Keywords such as if and for cannot be variable names. Avoid hiding built-in names like list and str. Assignment is a statement, not a mathematical equality declaration.
 
 ## Strings and Indexing
@@ -303,6 +334,14 @@ print(word[1:4])                     # yth
 print(word[:3], word[3:])            # Pyt hon
 print(word[::2], word[::-1])         # Pto nohtyP
 print("th" in word, "TH" in word)    # True False
+```
+
+```text
+P n
+yth
+Pyt hon
+Pto nohtyP
+True False
 ```
 
 | Character | P | y | t | h | o | n |
@@ -382,6 +421,13 @@ items.reverse()                      # mutate existing list
 print(items)                         # [8, 7, 3, 1, 2]
 ```
 
+```text
+[2, 1, 3, 7, 8] 9
+1 3
+[1, 2, 3, 7, 8]
+[8, 7, 3, 1, 2]
+```
+
 Append adds one object, even if it is itself a list. Extend inserts each element from an iterable. Remove searches by value; pop removes by index and returns the removed object. Most mutating list methods return None, so do not assign items = items.sort().
 
 ## Splitting Text, Reading Input, and Importing Modules
@@ -434,6 +480,12 @@ print("a,,b".split(","))              # ['a', '', 'b']
 print(" a   b ".split())              # ['a', 'b']
 ```
 
+```text
+Mia 95 ICS31
+['a', '', 'b']
+['a', 'b']
+```
+
 Input pauses execution until the user enters a line; the returned value is always text. Parsing separates that text into meaningful fields. Do not use eval to convert ordinary user input.
 
 ```python
@@ -444,6 +496,12 @@ radius = 10
 print(math.sqrt(3**2 + 4**2))         # 5.0
 print(round(pi * radius**2, 2))      # 314.16
 print(math.hypot(5, 5) <= radius)    # True, inside disk centered at origin
+```
+
+```text
+5.0
+314.16
+True
 ```
 
 ## Quick Review: Common Traps
@@ -571,6 +629,19 @@ print(list(range(5, 0, -2)))         # [5, 3, 1]
 print(list(range(3, 3)))             # []
 ```
 
+```text
+2
+4
+6
+A
+p
+p
+l
+e
+[5, 3, 1]
+[]
+```
+
 range contains integers at the specified step up to but excluding stop. A negative step counts downward. A zero step raises ValueError. Use a for loop when you can describe what values to visit; no manual increment is necessary.
 
 ## Numbers and Booleans
@@ -613,6 +684,16 @@ print(type(True).__name__)           # bool
 print(3 + 0.5)                       # 3.5
 print(4 / 2, 4 // 2)                # 2.0 2
 print(0.1 + 0.2 == 0.3)             # False: binary floating-point approximation
+```
+
+```text
+int
+float
+complex
+bool
+3.5
+2.0 2
+False
 ```
 
 Python integers grow as needed, constrained by memory; floats have finite precision. Complex numbers support arithmetic but not ordering comparisons such as <. The bool type is a subclass of int, so True + True evaluates to 2, although Boolean arithmetic is rarely the clearest way to write a condition.
@@ -677,6 +758,15 @@ print(bool("False"), bool(""))      # True False
 print(list("abc"))                   # ['a', 'b', 'c']
 ```
 
+```text
+42
+-3
+3.9
+25 credits
+True False
+['a', 'b', 'c']
+```
+
 Nonempty text is truthy regardless of its spelling. Converting "3.9" directly to int fails; use float first only if discarding its decimal portion is intentional. Constructors don't change the original variable unless the result is assigned back.
 
 ## Strings and Type Checking
@@ -728,6 +818,15 @@ print(type(text) is str)            # True
 
 copy = text.lower()
 print(text, copy)                    # Irvine irvine
+```
+
+```text
+IRVINE
+1
+6
+True
+True
+Irvine irvine
 ```
 
 A function receives objects as arguments. A method is accessed through an object or class, and its behavior can depend on that object. Calling a nonexistent method raises AttributeError. Prefer isinstance when values of related subclasses are acceptable.
@@ -940,6 +1039,11 @@ print(message)                       # Hello, Julie!
 print(welcome(greeting="Hi", name="Leo"))  # Hi, Leo!
 ```
 
+```text
+Hello, Julie!
+Hi, Leo!
+```
+
 Required arguments must be supplied. Optional parameters provide default values. Positional arguments bind by order and keyword arguments by name. A docstring is the first string in a function body; help can retrieve it.
 
 ```python
@@ -948,6 +1052,11 @@ def show_welcome(name):
 
 result = show_welcome("Julie")       # prints immediately
 print(result)                        # None: no explicit return
+```
+
+```text
+Welcome, Julie
+None
 ```
 
 Returning a value lets another function use it. Printing shows it to the user. Code after an unconditional return in that path will not run.
@@ -1325,6 +1434,15 @@ assert values == [4, 8, 12]
 for row in range(2):
     for column in range(3):
         print(row, column)
+```
+
+```text
+0 0
+0 1
+0 2
+1 0
+1 1
+1 2
 ```
 
 The nested loop prints six pairs, row 0 columns 0–2 followed by row 1 columns 0–2. The inner loop restarts for each outer iteration. Avoid removing items from a list while traversing it unless you carefully manage positions; building a filtered list is often simpler.
@@ -1707,6 +1825,10 @@ def total(x):
     return base + result
 
 print(total(3))                      # 10
+```
+
+```text
+10
 ```
 
 Trace: total receives 3; base becomes 1; calculate receives 4; doubled becomes 8; calculate returns 9; total returns 10. If calculate mistakenly subtracts 1, the script still finishes but reports 8. This is a logic bug, not a runtime exception.
@@ -2233,6 +2355,12 @@ for employee_id, name in employees.items():
     print(employee_id, name)
 removed = employees.pop(1002)
 assert removed == ["Leo", "Kim"]
+```
+
+```text
+1001 ['Mia', 'Chen']
+1002 ['Leo', 'Kim']
+1003 ['Ana', 'Patel']
 ```
 
 A list index is positional; a dictionary key is user-defined and must be hashable. Bracket lookup of a missing key raises KeyError; get returns the specified default without inserting it. Iterate keys with for key in dict, values with values(), and pairs with items(). A dictionary can replace a long equality-based if chain when a key maps directly to a result.
@@ -2842,6 +2970,10 @@ assert len(values) == 3
 assert isinstance(values, list)
 ```
 
+```text
+Adding: 3
+```
+
 Inheritance makes the subclass reuse superclass behavior. Overriding supplies an alternative method with the same name. Extending adds new work before or after delegating using super. A child can add entirely new methods as well. Do not modify built-in classes when a small independent wrapper is sufficient.
 
 ## Exceptions
@@ -2917,6 +3049,11 @@ assert read_score("90") == 90
 assert read_score("abc") is None
 ```
 
+```text
+finished conversion
+finished conversion
+```
+
 Once a statement raises, Python skips the remaining statements in that try suite and searches for a matching handler. Multiple except clauses distinguish error types; order specific subclasses before broad parent classes. Else runs only on normal try completion. Finally runs during exit even when the try returns or raises.
 
 ## Raising and Defining Exceptions
@@ -2985,6 +3122,10 @@ try:
     q.dequeue()
 except EmptyQueueError as error:
     print(error)
+```
+
+```text
+cannot dequeue from an empty queue
 ```
 
 Clients should not need to know that queue removal uses a list or relies internally on IndexError. A domain-specific exception expresses what the operation means. Raise errors at the point a contract cannot be satisfied. Catch only those errors the caller can handle; avoid silently swallowing unrelated exceptions.
@@ -3058,6 +3199,12 @@ print("{:<10} {:>7.2f}".format(product, cost * weight))
 # morels       69.50
 print(f"{weight:.1%}")                 # 50.0%
 print("a", "b", sep="|", end="!\n")    # a|b!
+```
+
+```text
+morels       69.50
+50.0%
+a|b!
 ```
 
 Field width is a minimum, not a maximum. < left-aligns, > right-aligns, ^ centers and .2f displays two fractional digits.

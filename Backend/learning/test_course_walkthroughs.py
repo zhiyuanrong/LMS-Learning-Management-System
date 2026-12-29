@@ -7,6 +7,7 @@ from django.db import connection
 from django.test import TestCase
 
 from learning.course_walkthroughs import append_walkthrough_v1, walkthroughs_v1
+from learning.course_audit_v3 import correct_walkthrough
 from learning.models import Course, LessonSection, Quiz
 
 
@@ -26,7 +27,7 @@ class CourseWalkthroughTests(TestCase):
                 section.title,
             )
             if key in examples:
-                body = examples[key]
+                body = correct_walkthrough(examples[key])
                 self.assertIn(body, section.text)
                 self.assertEqual(section.text.count(body), 1)
                 if "## Quick Review: Common Traps" in section.text:

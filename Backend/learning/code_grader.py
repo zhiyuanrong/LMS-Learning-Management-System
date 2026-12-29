@@ -15,7 +15,7 @@ class GraderUnavailable(Exception):
 
 MAX_CODE_LENGTH = 12_000
 HARNESS = """
-import contextlib, io, sqlite3, tempfile
+import ast, contextlib, io, sqlite3, tempfile
 from pathlib import Path
 
 def raises(expected, operation):
@@ -28,6 +28,38 @@ def raises(expected, operation):
 def fail_with(manager):
     with manager:
         raise ValueError("intentional")
+
+
+def has_recursive_function(tree, tail=False):
+    # A recursive helper is equally valid as a directly recursive public function.
+    for function in ast.walk(tree):
+        if not isinstance(function, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            continue
+        for node in ast.walk(function):
+            if tail:
+                if not isinstance(node, ast.Return):
+                    continue
+                node = node.value
+                # A conditional expression may put the recursive call in either
+                # return branch without adding work after the recursive call.
+                candidates = [node]
+                while candidates:
+                    candidate = candidates.pop()
+                    if isinstance(candidate, ast.IfExp):
+                        candidates.extend((candidate.body, candidate.orelse))
+                    elif isinstance(candidate, ast.Call) and isinstance(candidate.func, ast.Name) and candidate.func.id == function.name:
+                        return True
+                continue
+            if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == function.name:
+                return True
+    return False
+
+def run_as_import(source):
+    imported = {"__name__": "lms_student_import"}
+    captured = io.StringIO()
+    with contextlib.redirect_stdout(captured):
+        exec(compile(source, "<import check>", "exec"), imported)
+    return captured.getvalue()
 
 with tempfile.TemporaryDirectory() as sandbox_dir:
     root = Path(sandbox_dir)
@@ -50,7 +82,9 @@ with tempfile.TemporaryDirectory() as sandbox_dir:
     scope = dict(student_ns)
     scope.update(ns=student_ns, output=buffer.getvalue(), raises=raises,
                  fail_with=fail_with, make_dir=make_dir, make_file=make_file,
-                 io=io, contextlib=contextlib, sqlite3=sqlite3)
+                 io=io, contextlib=contextlib, sqlite3=sqlite3, ast=ast,
+                 student_source=STUDENT_CODE, student_tree=ast.parse(STUDENT_CODE),
+                 has_recursive_function=has_recursive_function, run_as_import=run_as_import)
     exec(compile(TEST_CODE, "<checks>", "exec"), scope)
 print("LMS_CHECKS_PASSED")
 """

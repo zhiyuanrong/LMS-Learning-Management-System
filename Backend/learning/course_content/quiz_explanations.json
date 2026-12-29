@@ -271,14 +271,6 @@
     "answer": "Agree on framing and meaning of messages",
     "explanation": "A protocol defines how messages are delimited, interpreted and answered on top of the byte stream."
   },
-  "What does an empty bytes result from recv indicate on a blocking connected TCP socket?": {
-    "answer": "Peer has closed its sending side",
-    "explanation": "On a blocking connected TCP socket, a zero-length read means end of stream from the peer, not merely a temporary absence of data."
-  },
-  "Which structure holds unique elements?": {
-    "answer": "set",
-    "explanation": "A set keeps unique hashable elements and provides efficient membership testing."
-  },
   "What does namedtuple provide?": {
     "answer": "Tuple fields accessible by name",
     "explanation": "namedtuple supports tuple indexing and unpacking while giving each field an attribute name."
@@ -518,10 +510,6 @@
   "Which case represents asymptotic worst-case linear search?": {
     "answer": "Target absent from an n-item list",
     "explanation": "If the target is absent, linear search must inspect all n items before concluding it is missing."
-  },
-  "What is the worst-case time of binary search on a sorted list?": {
-    "answer": "O(log n)",
-    "explanation": "Binary search halves the remaining candidate range at each step, requiring logarithmically many comparisons."
   },
   "What prerequisite does ordinary binary search require?": {
     "answer": "Items ordered consistently with comparison",
@@ -798,5 +786,17 @@
   "What does a Protocol primarily describe?": {
     "answer": "Expected structural behavior for type checking",
     "explanation": "Protocols describe required attributes and methods structurally for static type checking, without requiring explicit inheritance."
+  },
+  "What does an empty bytes result from recv(n), with n > 0, indicate on a blocking connected TCP socket?": {
+    "answer": "Peer has closed its sending side",
+    "explanation": "On a blocking connected TCP socket, a zero-length read means end of stream from the peer, not merely a temporary absence of data."
+  },
+  "Which built-in collection enforces unique elements?": {
+    "answer": "set",
+    "explanation": "A set keeps unique hashable elements and provides efficient membership testing."
+  },
+  "What is the worst-case time of binary search on a sorted Python list (assuming constant-time comparisons)?": {
+    "answer": "O(log n)",
+    "explanation": "Binary search halves the remaining candidate range at each step, requiring logarithmically many comparisons."
   }
 }

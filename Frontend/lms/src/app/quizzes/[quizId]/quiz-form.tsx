@@ -16,7 +16,8 @@ export type QuizQuestion = {
   choices: { id: number; prompt: string }[];
 };
 
-export function QuizForm({ quizId, questions, latestAttempt, gradingJob }: { quizId: number; questions: QuizQuestion[]; latestAttempt: LatestAttempt | null; gradingJob: GradingJob | null }) {
+export function QuizForm({ quizId, questions: initialQuestions, latestAttempt, gradingJob }: { quizId: number; questions: QuizQuestion[]; latestAttempt: LatestAttempt | null; gradingJob: GradingJob | null }) {
+  const [questions, setQuestions] = useState(initialQuestions);
   const [attempt, setAttempt] = useState(0);
   const [draft, setDraft] = useState<Record<number, string>>({});
 
@@ -25,6 +26,15 @@ export function QuizForm({ quizId, questions, latestAttempt, gradingJob }: { qui
     if (window.location.hash) {
       window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
     }
+    // Shuffle in the event handler, not during rendering or hydration. IDs are unchanged.
+    setQuestions(questions.map((question) => {
+      const choices = [...question.choices];
+      for (let i = choices.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [choices[i], choices[j]] = [choices[j], choices[i]];
+      }
+      return { ...question, choices };
+    }));
     setDraft(restore);
     setAttempt((current) => current + 1);
   }

@@ -1,4 +1,5 @@
 import json
+import random
 import uuid
 
 from django.contrib.auth import get_user_model
@@ -89,6 +90,13 @@ def recent_lessons(request):
     ]})
 
 
+def shuffled_choices(question):
+    # Only presentation order changes. Persisted choice IDs and grading stay intact.
+    choices = [{"id": choice.pk, "prompt": choice.prompt} for choice in question.choices.all()]
+    random.SystemRandom().shuffle(choices)
+    return choices
+
+
 @never_cache
 @require_http_methods(["GET", "POST"])
 def lesson_quiz(request, quiz_id):
@@ -118,9 +126,8 @@ def lesson_quiz(request, quiz_id):
             "latest_attempt": latest_attempt,
             "questions": [
                 {"id": question.pk, "prompt": question.prompt, "kind": question.kind,
-                 "starter_code": starter_for(question.prompt) if question.kind == "coding" else "", "choices": [
-                    {"id": choice.pk, "prompt": choice.prompt} for choice in question.choices.all()
-                ]}
+                 "starter_code": starter_for(question.prompt) if question.kind == "coding" else "",
+                 "choices": shuffled_choices(question)}
                 for question in questions
             ],
         })

@@ -2,6 +2,7 @@ import styles from "../../course-detail.module.css";
 import { CopyCode } from "./copy-code";
 import { parseMarkdownTable } from "./markdown-table";
 import { parseInlineContent } from "./inline-content";
+import { splitSectionBlocks } from "./section-blocks";
 
 import { highlightedLine } from "@/components/python-highlight";
 
@@ -9,7 +10,7 @@ function CodeBlock({ code, language }: { code: string; language: string }) {
   return (
     <div className={styles.codeBlock}>
       <div className={styles.codeHeader}>
-        <span>{language === "python" ? "Python" : "Terminal"}</span>
+        <span>{language === "python" ? "Python" : language === "sql" ? "SQL" : "Terminal"}</span>
         <CopyCode code={code} />
       </div>
       <pre className={styles.codeBody} tabIndex={0}><code>
@@ -33,7 +34,7 @@ function inlineText(text: string) {
 }
 
 export function SectionContent({ text }: { text: string }) {
-  const blocks = text.split(/^```(python|bash|text)\r?\n([\s\S]*?)\r?\n```[ \t]*$/gm);
+  const blocks = splitSectionBlocks(text);
   return blocks.map((block, index) => {
     if (index % 3 === 1) {
       const content = blocks[index + 1];

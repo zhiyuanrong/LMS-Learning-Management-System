@@ -473,6 +473,33 @@ def receive_one_line(host: str, port: int) -> str:
             return line.rstrip("\n")
 ```
 
+### Try both ends of a TCP connection locally
+
+The example above is a client function that requires a server. This standalone demonstration uses only your own computer. The operating system chooses an unused port, so no external server is required.
+
+```python
+import socket
+
+with socket.socket() as listener:
+    listener.bind(("127.0.0.1", 0))
+    listener.listen()
+    host, port = listener.getsockname()
+
+    with socket.create_connection((host, port), timeout=2) as client:
+        peer, _ = listener.accept()
+        with peer:
+            client.sendall(b"hello\n")
+            with peer.makefile("r", encoding="utf-8") as incoming:
+                message = incoming.readline().rstrip("\n")
+                print(message)
+```
+
+```text
+hello
+```
+
+The listener accepts a local client. The client sends bytes with a newline; the receiving stream collects a complete line and decodes UTF-8. The with blocks close the sockets after the demonstration.
+
 **How it works.** `create_connection()` establishes a TCP connection. `readline()` waits for the protocol's newline delimiter, while the nested `with` statements close both wrappers.
 
 ## Named Tuples, Sets, and Dictionaries
@@ -1023,7 +1050,7 @@ while running:
         if event.type == pygame.QUIT:
             running = False
 
-    position += 80 * seconds
+    position = (position + 80 * seconds) % 640  # wrap at the right edge
     screen.fill((20, 24, 32))
     pygame.draw.circle(screen, (80, 200, 120), (int(position), 180), 15)
     pygame.display.flip()
@@ -1032,7 +1059,7 @@ pygame.quit()
 ```
 
 ```text
-A window displays a green circle moving at approximately 80 pixels per second.
+A window displays a green circle moving at approximately 80 pixels per second and wrapping to the left edge.
 ```
 
 **How it works.** `tick(60)` limits the loop and reports elapsed milliseconds. Multiplying velocity by elapsed seconds makes motion depend on time rather than frame count.

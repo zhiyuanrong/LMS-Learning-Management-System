@@ -1,0 +1,1172 @@
+[
+  {
+    "course": "ICS31",
+    "lesson": "Python Fundamentals",
+    "position": 9,
+    "old": {
+      "prompt": "Calculate the area of a rectangle with width 7 and height 4, and print the result.",
+      "solution": "width = 7\nheight = 4\nprint(width * height)  # 28",
+      "tests": "assert output.split() == [\"28\"]"
+    },
+    "new": {
+      "prompt": "Calculate the area of a rectangle with width 7 and height 4, and print the result.",
+      "solution": "width = 7\nheight = 4\nprint(width * height)  # 28",
+      "tests": "assert output.split() == [\"28\"]\nassert any(isinstance(n, ast.BinOp) and isinstance(n.op, ast.Mult) for n in ast.walk(student_tree))"
+    }
+  },
+  {
+    "course": "ICS31",
+    "lesson": "Python Fundamentals",
+    "position": 10,
+    "old": {
+      "prompt": "Given words = [\"cat\", \"dog\"], append \"bird\" and print the last word and the length.",
+      "solution": "words = [\"cat\", \"dog\"]\nwords.append(\"bird\")\nprint(words[-1], len(words))  # bird 3",
+      "tests": "assert output.split() == [\"bird\", \"3\"]"
+    },
+    "new": {
+      "prompt": "Given words = [\"cat\", \"dog\"], append \"bird\" and print the last word and the length.",
+      "solution": "words = [\"cat\", \"dog\"]\nwords.append(\"bird\")\nprint(words[-1], len(words))  # bird 3",
+      "tests": "assert output.split() == [\"bird\", \"3\"]\nassert any(isinstance(n, ast.Attribute) and n.attr == \"append\" for n in ast.walk(student_tree))"
+    }
+  },
+  {
+    "course": "ICS31",
+    "lesson": "Python Fundamentals",
+    "position": 11,
+    "old": {
+      "prompt": "Given text = \"  Maya,95  \", extract the name and score using string methods; convert the score to int and print score + 5.",
+      "solution": "text = \"  Maya,95  \"\nname, score = text.strip().split(\",\")\nprint(name, int(score) + 5)  # Maya 100",
+      "tests": "assert output.split() == [\"Maya\", \"100\"]"
+    },
+    "new": {
+      "prompt": "Given text = \"  Maya,95  \", extract the name and score using string methods; convert the score to int and print both the name and score + 5, separated by a space.",
+      "solution": "text = \"  Maya,95  \"\nname, score = text.strip().split(\",\")\nprint(name, int(score) + 5)  # Maya 100",
+      "tests": "assert output.split() == [\"Maya\", \"100\"]\nassert any(isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id == \"int\" for n in ast.walk(student_tree))\nassert output.strip()==\"Maya 100\""
+    }
+  },
+  {
+    "course": "ICS31",
+    "lesson": "Loops, Data Types, and Conditionals",
+    "position": 9,
+    "old": {
+      "prompt": "Use a for loop to print the multiples of three from 3 through 15 inclusive.",
+      "solution": "for n in range(3, 16, 3):\n    print(n)",
+      "tests": "assert output.split() == [\"3\", \"6\", \"9\", \"12\", \"15\"]"
+    },
+    "new": {
+      "prompt": "Use a for loop to print the multiples of three from 3 through 15 inclusive.",
+      "solution": "for n in range(3, 16, 3):\n    print(n)",
+      "tests": "assert output.split() == [\"3\", \"6\", \"9\", \"12\", \"15\"]\nassert any(isinstance(n, ast.For) for n in ast.walk(student_tree)); assert output.strip().splitlines() == [\"3\",\"6\",\"9\",\"12\",\"15\"]"
+    }
+  },
+  {
+    "course": "ICS31",
+    "lesson": "Loops, Data Types, and Conditionals",
+    "position": 10,
+    "old": {
+      "prompt": "Given a text value age = \"17\", convert it to an integer and print Adult if it is at least 18, otherwise Minor.",
+      "solution": "age = \"17\"\nif int(age) >= 18:\n    print(\"Adult\")\nelse:\n    print(\"Minor\")",
+      "tests": "assert output.strip() == \"Minor\""
+    },
+    "new": {
+      "prompt": "Given a text value age = \"17\", convert it to an integer and print Adult if it is at least 18, otherwise Minor.",
+      "solution": "age = \"17\"\nif int(age) >= 18:\n    print(\"Adult\")\nelse:\n    print(\"Minor\")",
+      "tests": "assert output.strip() == \"Minor\"\nassert any(isinstance(n, ast.If) or isinstance(n, ast.IfExp) for n in ast.walk(student_tree)); assert any(isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id == \"int\" for n in ast.walk(student_tree))"
+    }
+  },
+  {
+    "course": "ICS31",
+    "lesson": "Loops, Data Types, and Conditionals",
+    "position": 11,
+    "old": {
+      "prompt": "Use a loop to print only uppercase letters from \"aBcD\" (one per line).",
+      "solution": "for character in \"aBcD\":\n    if character.isupper():\n        print(character)  # B then D",
+      "tests": "assert output.split() == [\"B\", \"D\"]"
+    },
+    "new": {
+      "prompt": "Use a loop to print only uppercase letters from \"aBcD\" (one per line).",
+      "solution": "for character in \"aBcD\":\n    if character.isupper():\n        print(character)  # B then D",
+      "tests": "assert output.split() == [\"B\", \"D\"]\nassert output.strip().splitlines() == [\"B\",\"D\"]; assert any(isinstance(n, (ast.For, ast.While)) for n in ast.walk(student_tree))"
+    }
+  },
+  {
+    "course": "ICS31",
+    "lesson": "Functions, Tuples, and Control Flow",
+    "position": 9,
+    "old": {
+      "prompt": "Write first_even(values), returning the first even value's index or -1 if none exists.",
+      "solution": "def first_even(values):\n    for i in range(len(values)):\n        if values[i] % 2 == 0:\n            return i\n    return -1\nassert first_even([3, 8, 4]) == 1\nassert first_even([]) == -1",
+      "tests": "assert first_even([3,8,4]) == 1; assert first_even([1,3]) == -1; assert first_even([]) == -1; assert first_even([-2,1]) == 0"
+    },
+    "new": {
+      "prompt": "Write first_even(values), returning the first even value's index or -1 if none exists.",
+      "solution": "def first_even(values):\n    for i in range(len(values)):\n        if values[i] % 2 == 0:\n            return i\n    return -1\nassert first_even([3, 8, 4]) == 1\nassert first_even([]) == -1",
+      "tests": "assert first_even([3,8,4]) == 1; assert first_even([1,3]) == -1; assert first_even([]) == -1; assert first_even([-2,1]) == 0\nassert first_even([1,0,4]) == 1; assert first_even([2,4]) == 0"
+    }
+  },
+  {
+    "course": "ICS31",
+    "lesson": "Functions, Tuples, and Control Flow",
+    "position": 10,
+    "old": {
+      "prompt": "Write count_positive(values) using a loop and a counter.",
+      "solution": "def count_positive(values):\n    count = 0\n    for value in values:\n        if value > 0:\n            count += 1\n    return count\nassert count_positive([-2, 0, 5, 7]) == 2",
+      "tests": "assert count_positive([-2,0,5,7]) == 2; assert count_positive([]) == 0; assert count_positive([-1,0]) == 0"
+    },
+    "new": {
+      "prompt": "Write count_positive(values) using a loop and a counter.",
+      "solution": "def count_positive(values):\n    count = 0\n    for value in values:\n        if value > 0:\n            count += 1\n    return count\nassert count_positive([-2, 0, 5, 7]) == 2",
+      "tests": "assert count_positive([-2,0,5,7]) == 2; assert count_positive([]) == 0; assert count_positive([-1,0]) == 0\nassert count_positive([1,1,0,-3,2]) == 3; assert any(isinstance(n, (ast.For, ast.While)) for n in ast.walk(student_tree))"
+    }
+  },
+  {
+    "course": "ICS31",
+    "lesson": "Functions, Tuples, and Control Flow",
+    "position": 11,
+    "old": {
+      "prompt": "Write row_totals(grid) returning a list containing the sum of each row, using nested loops.",
+      "solution": "def row_totals(grid):\n    result = []\n    for row in grid:\n        total = 0\n        for value in row:\n            total += value\n        result.append(total)\n    return result\nassert row_totals([[2, 3], [], [4]]) == [5, 0, 4]",
+      "tests": "assert row_totals([[2,3],[],[4]]) == [5,0,4]; assert row_totals([]) == []; assert row_totals([[-1,1]]) == [0]"
+    },
+    "new": {
+      "prompt": "Write row_totals(grid) returning a list containing the sum of each row, using nested loops.",
+      "solution": "def row_totals(grid):\n    result = []\n    for row in grid:\n        total = 0\n        for value in row:\n            total += value\n        result.append(total)\n    return result\nassert row_totals([[2, 3], [], [4]]) == [5, 0, 4]",
+      "tests": "assert row_totals([[2,3],[],[4]]) == [5,0,4]; assert row_totals([]) == []; assert row_totals([[-1,1]]) == [0]\nassert row_totals([[],[10,-3],[1,2,3]]) == [0,7,6]; assert any(isinstance(n,(ast.For,ast.While)) and any(isinstance(k,(ast.For,ast.While)) for st in n.body for k in ast.walk(st)) for n in ast.walk(student_tree))"
+    }
+  },
+  {
+    "course": "ICS31",
+    "lesson": "Designing, Debugging, and Testing Programs",
+    "position": 9,
+    "old": {
+      "prompt": "Write clean_words(words), returning a list of nonempty stripped lowercase strings.",
+      "solution": "def clean_words(words):\n    result = []\n    for word in words:\n        clean = word.strip().lower()\n        if clean:\n            result.append(clean)\n    return result\nassert clean_words([\" A \", \"\", \" B\"]) == [\"a\", \"b\"]",
+      "tests": "assert clean_words([\" A \",\"\",\" B\"]) == [\"a\",\"b\"]; assert clean_words([\" \",\"  CA T \"]) == [\"ca t\"]; assert clean_words([]) == []"
+    },
+    "new": {
+      "prompt": "Write clean_words(words), returning a list of nonempty stripped lowercase strings.",
+      "solution": "def clean_words(words):\n    result = []\n    for word in words:\n        clean = word.strip().lower()\n        if clean:\n            result.append(clean)\n    return result\nassert clean_words([\" A \", \"\", \" B\"]) == [\"a\", \"b\"]",
+      "tests": "assert clean_words([\" A \",\"\",\" B\"]) == [\"a\",\"b\"]; assert clean_words([\" \",\"  CA T \"]) == [\"ca t\"]; assert clean_words([]) == []\nassert clean_words([\" X Y \",\"\\t\",\"  A  \",\"a\"]) == [\"x y\",\"a\",\"a\"]"
+    }
+  },
+  {
+    "course": "ICS31",
+    "lesson": "Designing, Debugging, and Testing Programs",
+    "position": 10,
+    "old": {
+      "prompt": "Write a function above_limit(values, limit) and three assertions testing below, equal, and above the boundary. Keep values strictly greater than limit.",
+      "solution": "def above_limit(values, limit):\n    return [v for v in values if v > limit]\nassert above_limit([4], 5) == []\nassert above_limit([5], 5) == []\nassert above_limit([6], 5) == [6]",
+      "tests": "assert above_limit([4,5,6],5) == [6]; assert above_limit([-1,0,1],-1) == [0,1]; assert above_limit([],0) == []"
+    },
+    "new": {
+      "prompt": "Write a function above_limit(values, limit) and three assertions testing below, equal, and above the boundary. Keep values strictly greater than limit.",
+      "solution": "def above_limit(values, limit):\n    return [v for v in values if v > limit]\nassert above_limit([4], 5) == []\nassert above_limit([5], 5) == []\nassert above_limit([6], 5) == [6]",
+      "tests": "assert above_limit([4,5,6],5) == [6]; assert above_limit([-1,0,1],-1) == [0,1]; assert above_limit([],0) == []\nassert above_limit([8,6,8,7],7)==[8,8]; assert sum(isinstance(n,ast.Assert) for n in ast.walk(student_tree)) >= 3"
+    }
+  },
+  {
+    "course": "ICS31",
+    "lesson": "Designing, Debugging, and Testing Programs",
+    "position": 11,
+    "old": {
+      "prompt": "Write parse(line) to parse the command \"addmovie Star Night, 2024, 8.5\" into a title, integer year, and float rating. Do not split the title at its space.",
+      "solution": "def parse(line):\n    command, _, payload = line.partition(\" \")\n    title, year, rating = payload.split(\",\")\n    return title.strip(), int(year), float(rating)\nassert parse(\"addmovie Star Night, 2024, 8.5\") == (\"Star Night\", 2024, 8.5)",
+      "tests": "assert parse(\"addmovie Star Night, 2024, 8.5\") == (\"Star Night\",2024,8.5); assert parse(\"addmovie New Day, 2000, 6\") == (\"New Day\",2000,6.0)"
+    },
+    "new": {
+      "prompt": "Write parse(line) to parse the command \"addmovie Star Night, 2024, 8.5\" into a title, integer year, and float rating. Do not split the title at its space.",
+      "solution": "def parse(line):\n    command, _, payload = line.partition(\" \")\n    title, year, rating = payload.split(\",\")\n    return title.strip(), int(year), float(rating)\nassert parse(\"addmovie Star Night, 2024, 8.5\") == (\"Star Night\", 2024, 8.5)",
+      "tests": "assert parse(\"addmovie Star Night, 2024, 8.5\") == (\"Star Night\",2024,8.5); assert parse(\"addmovie New Day, 2000, 6\") == (\"New Day\",2000,6.0)\nassert parse(\"addmovie A  B, 1999, 7.25\") == (\"A  B\",1999,7.25)"
+    }
+  },
+  {
+    "course": "ICS31",
+    "lesson": "Files and Dictionaries",
+    "position": 9,
+    "old": {
+      "prompt": "Write count_words(text) returning each word's frequency as a dictionary, assuming whitespace-separated words.",
+      "solution": "def count_words(text):\n    counts = {}\n    for word in text.split():\n        counts[word] = counts.get(word, 0) + 1\n    return counts\nassert count_words(\"a b a\") == {\"a\": 2, \"b\": 1}",
+      "tests": "assert count_words(\"a b a\") == {\"a\":2,\"b\":1}; assert count_words(\"\") == {}; assert count_words(\"hi hi\\nthere\") == {\"hi\":2,\"there\":1}"
+    },
+    "new": {
+      "prompt": "Write count_words(text) returning each word's frequency as a dictionary, assuming whitespace-separated words.",
+      "solution": "def count_words(text):\n    counts = {}\n    for word in text.split():\n        counts[word] = counts.get(word, 0) + 1\n    return counts\nassert count_words(\"a b a\") == {\"a\": 2, \"b\": 1}",
+      "tests": "assert count_words(\"a b a\") == {\"a\":2,\"b\":1}; assert count_words(\"\") == {}; assert count_words(\"hi hi\\nthere\") == {\"hi\":2,\"there\":1}\nassert count_words(\"A a A\\t!\")=={\"A\":2,\"a\":1,\"!\":1}"
+    }
+  },
+  {
+    "course": "ICS31",
+    "lesson": "Files and Dictionaries",
+    "position": 10,
+    "old": {
+      "prompt": "Write longest_line(path) returning the longest line (ignore newline characters), or \"\" for empty files.",
+      "solution": "def longest_line(path):\n    longest = \"\"\n    with open(path, encoding=\"utf-8\") as f:\n        for raw in f:\n            line = raw.rstrip(\"\\n\\r\")\n            if len(line) > len(longest):\n                longest = line\n    return longest",
+      "tests": "p=make_file(\"one\\nlongest\\nx\\n\"); assert longest_line(p) == \"longest\"; assert longest_line(make_file(\"\")) == \"\""
+    },
+    "new": {
+      "prompt": "Write longest_line(path) returning the longest line (ignore newline characters), or \"\" for empty files.",
+      "solution": "def longest_line(path):\n    longest = \"\"\n    with open(path, encoding=\"utf-8\") as f:\n        for raw in f:\n            line = raw.rstrip(\"\\n\\r\")\n            if len(line) > len(longest):\n                longest = line\n    return longest",
+      "tests": "p=make_file(\"one\\nlongest\\nx\\n\"); assert longest_line(p) == \"longest\"; assert longest_line(make_file(\"\")) == \"\"\nassert longest_line(make_file(\"one\\nlast line\")) == \"last line\"; assert longest_line(make_file(\"\\n\\n\")) == \"\""
+    }
+  },
+  {
+    "course": "ICS31",
+    "lesson": "Files and Dictionaries",
+    "position": 11,
+    "old": {
+      "prompt": "Write merge_counts(first, second) returning a new dictionary with counts added for shared keys, without changing either input.",
+      "solution": "def merge_counts(first, second):\n    result = first.copy()\n    for key, value in second.items():\n        result[key] = result.get(key, 0) + value\n    return result\nassert merge_counts({\"a\": 2}, {\"a\": 3, \"b\": 1}) == {\"a\": 5, \"b\": 1}",
+      "tests": "a={\"a\":2}; b={\"a\":3,\"b\":1}; assert merge_counts(a,b) == {\"a\":5,\"b\":1}; assert a == {\"a\":2} and b == {\"a\":3,\"b\":1}; assert merge_counts({}, {}) == {}"
+    },
+    "new": {
+      "prompt": "Write merge_counts(first, second) returning a new dictionary with counts added for shared keys, without changing either input.",
+      "solution": "def merge_counts(first, second):\n    result = first.copy()\n    for key, value in second.items():\n        result[key] = result.get(key, 0) + value\n    return result\nassert merge_counts({\"a\": 2}, {\"a\": 3, \"b\": 1}) == {\"a\": 5, \"b\": 1}",
+      "tests": "a={\"a\":2}; b={\"a\":3,\"b\":1}; assert merge_counts(a,b) == {\"a\":5,\"b\":1}; assert a == {\"a\":2} and b == {\"a\":3,\"b\":1}; assert merge_counts({}, {}) == {}\na={\"x\":1}; b={\"y\":2}; merged=merge_counts(a,b); assert merged=={\"x\":1,\"y\":2} and merged is not a and merged is not b"
+    }
+  },
+  {
+    "course": "ICS31",
+    "lesson": "Namespaces, Classes, and Advanced Topics",
+    "position": 9,
+    "old": {
+      "prompt": "Create a Rectangle class with width, height, and area() returning the product.",
+      "solution": "class Rectangle:\n    def __init__(self, width, height):\n        self.width = width\n        self.height = height\n    def area(self):\n        return self.width * self.height\nassert Rectangle(3, 4).area() == 12",
+      "tests": "assert Rectangle(3,4).area() == 12; assert Rectangle(0,4).area() == 0; assert Rectangle(2,5).area() == 10"
+    },
+    "new": {
+      "prompt": "Create a Rectangle class with width, height, and area() returning the product.",
+      "solution": "class Rectangle:\n    def __init__(self, width, height):\n        self.width = width\n        self.height = height\n    def area(self):\n        return self.width * self.height\nassert Rectangle(3, 4).area() == 12",
+      "tests": "assert Rectangle(3,4).area() == 12; assert Rectangle(0,4).area() == 0; assert Rectangle(2,5).area() == 10\nr=Rectangle(2,3); s=Rectangle(5,6); assert r.width==2 and r.height==3 and s.area()==30 and r.area()==6"
+    }
+  },
+  {
+    "course": "ICS31",
+    "lesson": "Namespaces, Classes, and Advanced Topics",
+    "position": 10,
+    "old": {
+      "prompt": "Define EmptyQueueError and a Queue class whose dequeue raises it if empty.",
+      "solution": "class EmptyQueueError(Exception):\n    pass\nclass Queue:\n    def __init__(self):\n        self.items = []\n    def enqueue(self, value):\n        self.items.append(value)\n    def dequeue(self):\n        if not self.items:\n            raise EmptyQueueError(\"empty\")\n        return self.items.pop(0)",
+      "tests": "q=Queue(); raises(EmptyQueueError,q.dequeue); q.enqueue(3); q.enqueue(4); assert q.dequeue() == 3 and q.dequeue() == 4; raises(EmptyQueueError,q.dequeue)"
+    },
+    "new": {
+      "prompt": "Define EmptyQueueError and a Queue class whose dequeue raises it if empty.",
+      "solution": "class EmptyQueueError(Exception):\n    pass\nclass Queue:\n    def __init__(self):\n        self.items = []\n    def enqueue(self, value):\n        self.items.append(value)\n    def dequeue(self):\n        if not self.items:\n            raise EmptyQueueError(\"empty\")\n        return self.items.pop(0)",
+      "tests": "q=Queue(); raises(EmptyQueueError,q.dequeue); q.enqueue(3); q.enqueue(4); assert q.dequeue() == 3 and q.dequeue() == 4; raises(EmptyQueueError,q.dequeue)\nassert issubclass(EmptyQueueError,Exception); a,b=Queue(),Queue(); a.enqueue(None); raises(EmptyQueueError,b.dequeue); assert a.dequeue() is None"
+    }
+  },
+  {
+    "course": "ICS31",
+    "lesson": "Namespaces, Classes, and Advanced Topics",
+    "position": 11,
+    "old": {
+      "prompt": "Write sum_digits(n) recursively for nonnegative integers, returning the sum of decimal digits.",
+      "solution": "def sum_digits(n):\n    if n < 10:\n        return n\n    return n % 10 + sum_digits(n // 10)\nassert sum_digits(3124) == 10",
+      "tests": "assert sum_digits(3124) == 10; assert sum_digits(0) == 0; assert sum_digits(999) == 27"
+    },
+    "new": {
+      "prompt": "Write sum_digits(n) recursively for nonnegative integers, returning the sum of decimal digits.",
+      "solution": "def sum_digits(n):\n    if n < 10:\n        return n\n    return n % 10 + sum_digits(n // 10)\nassert sum_digits(3124) == 10",
+      "tests": "assert sum_digits(3124) == 10; assert sum_digits(0) == 0; assert sum_digits(999) == 27\nassert sum_digits(10001)==2 and sum_digits(7)==7; assert has_recursive_function(student_tree)"
+    }
+  },
+  {
+    "course": "ICS32",
+    "lesson": "Files, Paths, and Exceptions",
+    "position": 9,
+    "old": {
+      "prompt": "Write text_files(directory) returning a sorted list of immediate .txt file names, not directories.",
+      "solution": "from pathlib import Path\ndef text_files(directory):\n    return sorted(p.name for p in Path(directory).iterdir() if p.is_file() and p.suffix == \".txt\")",
+      "tests": "d=make_dir(); (d/\"a.txt\").write_text(\"\"); (d/\"z.txt\").write_text(\"\"); (d/\"folder.txt\").mkdir(); (d/\"a.py\").write_text(\"\"); assert text_files(d) == [\"a.txt\",\"z.txt\"]; assert text_files(make_dir()) == []"
+    },
+    "new": {
+      "prompt": "Write text_files(directory) returning a sorted list of immediate .txt file names, not directories.",
+      "solution": "from pathlib import Path\ndef text_files(directory):\n    return sorted(p.name for p in Path(directory).iterdir() if p.is_file() and p.suffix == \".txt\")",
+      "tests": "d=make_dir(); (d/\"a.txt\").write_text(\"\"); (d/\"z.txt\").write_text(\"\"); (d/\"folder.txt\").mkdir(); (d/\"a.py\").write_text(\"\"); assert text_files(d) == [\"a.txt\",\"z.txt\"]; assert text_files(make_dir()) == []\nd=make_dir(); (d/\"nested\").mkdir(); (d/\"nested\"/\"inner.txt\").write_text(\"\"); (d/\"b.txt\").write_text(\"\"); assert text_files(d)==[\"b.txt\"]"
+    }
+  },
+  {
+    "course": "ICS32",
+    "lesson": "Files, Paths, and Exceptions",
+    "position": 10,
+    "old": {
+      "prompt": "Write read_or_empty(path) returning the UTF-8 contents or \"\" only when the file is missing.",
+      "solution": "from pathlib import Path\ndef read_or_empty(path):\n    try:\n        return Path(path).read_text(encoding=\"utf-8\")\n    except FileNotFoundError:\n        return \"\"",
+      "tests": "assert read_or_empty(make_file(\"hi\\n\")) == \"hi\\n\"; assert read_or_empty(make_dir()/\"missing\") == \"\""
+    },
+    "new": {
+      "prompt": "Write read_or_empty(path) returning the UTF-8 contents or \"\" only when the file is missing.",
+      "solution": "from pathlib import Path\ndef read_or_empty(path):\n    try:\n        return Path(path).read_text(encoding=\"utf-8\")\n    except FileNotFoundError:\n        return \"\"",
+      "tests": "assert read_or_empty(make_file(\"hi\\n\")) == \"hi\\n\"; assert read_or_empty(make_dir()/\"missing\") == \"\"\nraises(IsADirectoryError, lambda:read_or_empty(make_dir())); p=make_dir()/\"bad.txt\"; p.write_bytes(b\"\\xff\"); raises(UnicodeDecodeError,lambda:read_or_empty(p))"
+    }
+  },
+  {
+    "course": "ICS32",
+    "lesson": "Files, Paths, and Exceptions",
+    "position": 11,
+    "old": {
+      "prompt": "Write parse_numbers(lines) returning successfully parsed integers and skipping lines that raise ValueError.",
+      "solution": "def parse_numbers(lines):\n    result = []\n    for line in lines:\n        try:\n            result.append(int(line))\n        except ValueError:\n            pass\n    return result\nassert parse_numbers([\"2\",\"bad\",\"-1\"]) == [2,-1]",
+      "tests": "assert parse_numbers([\"2\",\"bad\",\"-1\"]) == [2,-1]; assert parse_numbers([\"\", \"3.4\"]) == []; assert parse_numbers([]) == []"
+    },
+    "new": {
+      "prompt": "Write parse_numbers(lines) returning successfully parsed integers and skipping lines that raise ValueError.",
+      "solution": "def parse_numbers(lines):\n    result = []\n    for line in lines:\n        try:\n            result.append(int(line))\n        except ValueError:\n            pass\n    return result\nassert parse_numbers([\"2\",\"bad\",\"-1\"]) == [2,-1]",
+      "tests": "assert parse_numbers([\"2\",\"bad\",\"-1\"]) == [2,-1]; assert parse_numbers([\"\", \"3.4\"]) == []; assert parse_numbers([]) == []\nassert parse_numbers([\" +7 \",\"-0\",\"4e2\",\"-3\",\"  \"])==[7,0,-3]"
+    }
+  },
+  {
+    "course": "ICS32",
+    "lesson": "Modules, Testing, and Recursion",
+    "position": 9,
+    "old": {
+      "prompt": "Implement factorial(n) recursively for nonnegative integers.",
+      "solution": "def factorial(n):\n    if n == 0:\n        return 1\n    return n * factorial(n - 1)\nassert factorial(4) == 24",
+      "tests": "assert factorial(0) == 1; assert factorial(5) == 120; assert factorial(3) == 6"
+    },
+    "new": {
+      "prompt": "Implement factorial(n) recursively for nonnegative integers.",
+      "solution": "def factorial(n):\n    if n == 0:\n        return 1\n    return n * factorial(n - 1)\nassert factorial(4) == 24",
+      "tests": "assert factorial(0) == 1; assert factorial(5) == 120; assert factorial(3) == 6\nassert factorial(1)==1 and factorial(7)==5040; assert has_recursive_function(student_tree)"
+    }
+  },
+  {
+    "course": "ICS32",
+    "lesson": "Modules, Testing, and Recursion",
+    "position": 10,
+    "old": {
+      "prompt": "Define add(a,b) and a unittest.TestCase named AddTests with at least one test verifying add(2,3) equals 5.",
+      "solution": "import unittest\ndef add(a,b):\n    return a+b\nclass AddTests(unittest.TestCase):\n    def test_add(self):\n        self.assertEqual(add(2,3), 5)",
+      "tests": "import unittest; suite=unittest.defaultTestLoader.loadTestsFromTestCase(AddTests); assert suite.countTestCases() > 0; assert unittest.TextTestRunner(stream=io.StringIO()).run(suite).wasSuccessful(); assert add(9,-4) == 5"
+    },
+    "new": {
+      "prompt": "Define add(a,b) and a unittest.TestCase named AddTests with at least one test verifying add(2,3) equals 5.",
+      "solution": "import unittest\ndef add(a,b):\n    return a+b\nclass AddTests(unittest.TestCase):\n    def test_add(self):\n        self.assertEqual(add(2,3), 5)",
+      "tests": "import unittest; suite=unittest.defaultTestLoader.loadTestsFromTestCase(AddTests); assert suite.countTestCases() > 0; assert unittest.TextTestRunner(stream=io.StringIO()).run(suite).wasSuccessful(); assert add(9,-4) == 5\nassert add(-3,-2)==-5; assert issubclass(AddTests,unittest.TestCase)"
+    }
+  },
+  {
+    "course": "ICS32",
+    "lesson": "Modules, Testing, and Recursion",
+    "position": 11,
+    "old": {
+      "prompt": "Define main() printing \"ready\" and call it only when the file is executed directly.",
+      "solution": "def main():\n    print(\"ready\")\nif __name__ == \"__main__\":\n    main()",
+      "tests": "assert output.strip() == \"ready\"; assert callable(main)"
+    },
+    "new": {
+      "prompt": "Define main() printing \"ready\" and call it only when the file is executed directly.",
+      "solution": "def main():\n    print(\"ready\")\nif __name__ == \"__main__\":\n    main()",
+      "tests": "assert output.strip() == \"ready\"; assert callable(main)\nassert run_as_import(student_source)==\"\""
+    }
+  },
+  {
+    "course": "ICS32",
+    "lesson": "Networks and Protocols",
+    "position": 5,
+    "old": {
+      "prompt": "What does an empty bytes result from recv indicate on a blocking connected TCP socket?",
+      "solution": "",
+      "tests": ""
+    },
+    "new": {
+      "prompt": "What does an empty bytes result from recv(n), with n > 0, indicate on a blocking connected TCP socket?",
+      "solution": "",
+      "tests": ""
+    }
+  },
+  {
+    "course": "ICS32",
+    "lesson": "Networks and Protocols",
+    "position": 6,
+    "old": {
+      "prompt": "Which structure holds unique elements?",
+      "solution": "",
+      "tests": ""
+    },
+    "new": {
+      "prompt": "Which built-in collection enforces unique elements?",
+      "solution": "",
+      "tests": ""
+    }
+  },
+  {
+    "course": "ICS32",
+    "lesson": "Networks and Protocols",
+    "position": 9,
+    "old": {
+      "prompt": "Write encode_line(message) returning UTF-8 bytes terminated by a newline.",
+      "solution": "def encode_line(message):\n    return (message + \"\\n\").encode(\"utf-8\")\nassert encode_line(\"hi\") == b\"hi\\n\"",
+      "tests": "assert encode_line(\"hi\") == b\"hi\\n\"; assert encode_line(\"é\") == \"é\\n\".encode(\"utf-8\")"
+    },
+    "new": {
+      "prompt": "Write encode_line(message) returning UTF-8 bytes terminated by a newline.",
+      "solution": "def encode_line(message):\n    return (message + \"\\n\").encode(\"utf-8\")\nassert encode_line(\"hi\") == b\"hi\\n\"",
+      "tests": "assert encode_line(\"hi\") == b\"hi\\n\"; assert encode_line(\"é\") == \"é\\n\".encode(\"utf-8\")\nassert encode_line(\"\")==b\"\\n\"; assert encode_line(\"猫\")==\"猫\\n\".encode(\"utf-8\")"
+    }
+  },
+  {
+    "course": "ICS32",
+    "lesson": "Networks and Protocols",
+    "position": 10,
+    "old": {
+      "prompt": "Write read_line(stream) that uses the stream's readline() method, raises EOFError on b\"\", decodes UTF-8, and strips a trailing CR/LF.",
+      "solution": "def read_line(stream):\n    raw = stream.readline()\n    if raw == b\"\":\n        raise EOFError()\n    return raw.decode(\"utf-8\").rstrip(\"\\r\\n\")",
+      "tests": "assert read_line(io.BytesIO(b\"abc\\r\\n\")) == \"abc\"; assert read_line(io.BytesIO(b\"\\n\")) == \"\"; raises(EOFError, lambda:read_line(io.BytesIO(b\"\")))"
+    },
+    "new": {
+      "prompt": "Write read_line(stream) that uses the stream's readline() method, raises EOFError on b\"\", decodes UTF-8, and strips a trailing CR/LF.",
+      "solution": "def read_line(stream):\n    raw = stream.readline()\n    if raw == b\"\":\n        raise EOFError()\n    return raw.decode(\"utf-8\").rstrip(\"\\r\\n\")",
+      "tests": "assert read_line(io.BytesIO(b\"abc\\r\\n\")) == \"abc\"; assert read_line(io.BytesIO(b\"\\n\")) == \"\"; raises(EOFError, lambda:read_line(io.BytesIO(b\"\")))\nassert read_line(io.BytesIO(\"猫 \\n\".encode()))==\"猫 \"; assert read_line(io.BytesIO(b\"no newline\"))==\"no newline\""
+    }
+  },
+  {
+    "course": "ICS32",
+    "lesson": "Networks and Protocols",
+    "position": 11,
+    "old": {
+      "prompt": "Write parse_message(line) returning the command and the rest of the line, separated by the first space; return \"\" as the payload when absent.",
+      "solution": "def parse_message(line):\n    command, _, payload = line.partition(\" \")\n    return command, payload\nassert parse_message(\"SEND hello world\") == (\"SEND\", \"hello world\")",
+      "tests": "assert parse_message(\"SEND hello world\") == (\"SEND\",\"hello world\"); assert parse_message(\"QUIT\") == (\"QUIT\",\"\")"
+    },
+    "new": {
+      "prompt": "Write parse_message(line) returning the command and the rest of the line, separated by the first space; return \"\" as the payload when absent.",
+      "solution": "def parse_message(line):\n    command, _, payload = line.partition(\" \")\n    return command, payload\nassert parse_message(\"SEND hello world\") == (\"SEND\", \"hello world\")",
+      "tests": "assert parse_message(\"SEND hello world\") == (\"SEND\",\"hello world\"); assert parse_message(\"QUIT\") == (\"QUIT\",\"\")\nassert parse_message(\"SEND  hi\")==(\"SEND\",\" hi\"); assert parse_message(\"SEND \")==(\"SEND\",\"\")"
+    }
+  },
+  {
+    "course": "ICS32",
+    "lesson": "Classes and Interfaces",
+    "position": 9,
+    "old": {
+      "prompt": "Write a Counter class with increment() and value(), starting at zero.",
+      "solution": "class Counter:\n    def __init__(self):\n        self._count = 0\n    def increment(self):\n        self._count += 1\n    def value(self):\n        return self._count",
+      "tests": "a,b=Counter(),Counter(); assert a.value() == 0; a.increment(); a.increment(); assert a.value() == 2 and b.value() == 0"
+    },
+    "new": {
+      "prompt": "Write a Counter class with increment() and value(), starting at zero.",
+      "solution": "class Counter:\n    def __init__(self):\n        self._count = 0\n    def increment(self):\n        self._count += 1\n    def value(self):\n        return self._count",
+      "tests": "a,b=Counter(),Counter(); assert a.value() == 0; a.increment(); a.increment(); assert a.value() == 2 and b.value() == 0\na,b=Counter(),Counter(); b.increment(); assert a.value()==0 and b.value()==1"
+    }
+  },
+  {
+    "course": "ICS32",
+    "lesson": "Classes and Interfaces",
+    "position": 10,
+    "old": {
+      "prompt": "Write use_speaker(speaker) returning the result of speaker.speak(), without checking its concrete class.",
+      "solution": "def use_speaker(speaker):\n    return speaker.speak()",
+      "tests": "s=type(\"Speaker\",(),{})(); s.speak=lambda:\"test\"; assert use_speaker(s) == \"test\""
+    },
+    "new": {
+      "prompt": "Write use_speaker(speaker) returning the result of speaker.speak(), without checking its concrete class.",
+      "solution": "def use_speaker(speaker):\n    return speaker.speak()",
+      "tests": "s=type(\"Speaker\",(),{})(); s.speak=lambda:\"test\"; assert use_speaker(s) == \"test\"\ns=type(\"Other\",(),{\"speak\":lambda self:42})(); assert use_speaker(s)==42"
+    }
+  },
+  {
+    "course": "ICS32",
+    "lesson": "Classes and Interfaces",
+    "position": 11,
+    "old": {
+      "prompt": "Define a Wallet class supporting deposit(amount) and balance(), with an initial balance of zero.",
+      "solution": "class Wallet:\n    def __init__(self):\n        self._balance = 0\n    def deposit(self, amount):\n        self._balance += amount\n    def balance(self):\n        return self._balance",
+      "tests": "a,b=Wallet(),Wallet(); a.deposit(4); a.deposit(7); assert a.balance() == 11 and b.balance() == 0"
+    },
+    "new": {
+      "prompt": "Define a Wallet class supporting deposit(amount) and balance(), with an initial balance of zero.",
+      "solution": "class Wallet:\n    def __init__(self):\n        self._balance = 0\n    def deposit(self, amount):\n        self._balance += amount\n    def balance(self):\n        return self._balance",
+      "tests": "a,b=Wallet(),Wallet(); a.deposit(4); a.deposit(7); assert a.balance() == 11 and b.balance() == 0\nw=Wallet(); w.deposit(0); w.deposit(2.5); assert w.balance()==2.5"
+    }
+  },
+  {
+    "course": "ICS32",
+    "lesson": "HTTP and Web APIs",
+    "position": 9,
+    "old": {
+      "prompt": "Write build_query(city) returning \"/weather?\" followed by URL-encoded city=<city>.",
+      "solution": "from urllib.parse import urlencode\ndef build_query(city):\n    return \"/weather?\" + urlencode({\"city\": city})\nassert build_query(\"New York\") == \"/weather?city=New+York\"",
+      "tests": "assert build_query(\"New York\") == \"/weather?city=New+York\"; assert build_query(\"A&B\") == \"/weather?city=A%26B\""
+    },
+    "new": {
+      "prompt": "Write build_query(city) returning \"/weather?\" followed by URL-encoded city=<city>.",
+      "solution": "from urllib.parse import urlencode\ndef build_query(city):\n    return \"/weather?\" + urlencode({\"city\": city})\nassert build_query(\"New York\") == \"/weather?city=New+York\"",
+      "tests": "from urllib.parse import parse_qs,urlsplit\nfor city in (\"New York\",\"A&B\",\"São Paulo?\",\"\", \"A+B\"):\n    url=build_query(city)\n    parts=urlsplit(url)\n    assert parts.path==\"/weather\" and not parts.scheme and not parts.netloc and not parts.fragment\n    assert parse_qs(parts.query,keep_blank_values=True)=={\"city\":[city]}"
+    }
+  },
+  {
+    "course": "ICS32",
+    "lesson": "HTTP and Web APIs",
+    "position": 10,
+    "old": {
+      "prompt": "Write temperatures(payload) parsing JSON text {\"days\":[{\"temp\":20},...]} and returning the temperature list.",
+      "solution": "import json\ndef temperatures(payload):\n    return [day[\"temp\"] for day in json.loads(payload)[\"days\"]]\nassert temperatures('{\"days\":[{\"temp\":20}]}') == [20]",
+      "tests": "assert temperatures('{\"days\":[{\"temp\":20},{\"temp\":-2}]}') == [20,-2]; assert temperatures('{\"days\":[]}') == []"
+    },
+    "new": {
+      "prompt": "Write temperatures(payload) parsing JSON text {\"days\":[{\"temp\":20},...]} and returning the temperature list.",
+      "solution": "import json\ndef temperatures(payload):\n    return [day[\"temp\"] for day in json.loads(payload)[\"days\"]]\nassert temperatures('{\"days\":[{\"temp\":20}]}') == [20]",
+      "tests": "assert temperatures('{\"days\":[{\"temp\":20},{\"temp\":-2}]}') == [20,-2]; assert temperatures('{\"days\":[]}') == []\nassert temperatures('{\"days\":[{\"temp\":0},{\"temp\":2.5}]}')==[0,2.5]"
+    }
+  },
+  {
+    "course": "ICS32",
+    "lesson": "HTTP and Web APIs",
+    "position": 11,
+    "old": {
+      "prompt": "Write is_success(status) testing whether an HTTP status code is in the 2xx range.",
+      "solution": "def is_success(status):\n    return 200 <= status < 300\nassert is_success(204) and not is_success(404)",
+      "tests": "assert is_success(200) and is_success(299) and not is_success(199) and not is_success(300)"
+    },
+    "new": {
+      "prompt": "Write is_success(status) testing whether an HTTP status code is in the 2xx range.",
+      "solution": "def is_success(status):\n    return 200 <= status < 300\nassert is_success(204) and not is_success(404)",
+      "tests": "assert is_success(200) and is_success(299) and not is_success(199) and not is_success(300)\nassert is_success(204) and not is_success(404) and not is_success(500)"
+    }
+  },
+  {
+    "course": "ICS32",
+    "lesson": "Two-Dimensional Lists and Test-Driven Development",
+    "position": 9,
+    "old": {
+      "prompt": "Write make_grid(rows,cols) returning independent rows of zeros.",
+      "solution": "def make_grid(rows, cols):\n    return [[0 for _ in range(cols)] for _ in range(rows)]\ng = make_grid(2,2)\ng[0][0] = 1\nassert g[1][0] == 0",
+      "tests": "g=make_grid(3,2); assert g == [[0,0],[0,0],[0,0]]; g[0][0]=1; assert g[1][0] == 0; assert make_grid(0,3) == []"
+    },
+    "new": {
+      "prompt": "Write make_grid(rows,cols) returning independent rows of zeros.",
+      "solution": "def make_grid(rows, cols):\n    return [[0 for _ in range(cols)] for _ in range(rows)]\ng = make_grid(2,2)\ng[0][0] = 1\nassert g[1][0] == 0",
+      "tests": "g=make_grid(3,2); assert g == [[0,0],[0,0],[0,0]]; g[0][0]=1; assert g[1][0] == 0; assert make_grid(0,3) == []\nassert make_grid(2,0)==[[],[]]; g=make_grid(2,1); assert g[0] is not g[1]"
+    }
+  },
+  {
+    "course": "ICS32",
+    "lesson": "Two-Dimensional Lists and Test-Driven Development",
+    "position": 10,
+    "old": {
+      "prompt": "Write in_bounds(grid,r,c) supporting ragged rows and empty grids.",
+      "solution": "def in_bounds(grid,r,c):\n    return 0 <= r < len(grid) and 0 <= c < len(grid[r])\nassert not in_bounds([],0,0)\nassert in_bounds([[1]],0,0)",
+      "tests": "assert in_bounds([[1,2],[]],0,1); assert not in_bounds([[1]],0,-1); assert not in_bounds([],0,0); assert not in_bounds([[1],[]],1,0)"
+    },
+    "new": {
+      "prompt": "Write in_bounds(grid,r,c) supporting ragged rows and empty grids.",
+      "solution": "def in_bounds(grid,r,c):\n    return 0 <= r < len(grid) and 0 <= c < len(grid[r])\nassert not in_bounds([],0,0)\nassert in_bounds([[1]],0,0)",
+      "tests": "assert in_bounds([[1,2],[]],0,1); assert not in_bounds([[1]],0,-1); assert not in_bounds([],0,0); assert not in_bounds([[1],[]],1,0)\nassert in_bounds([[1],[2,3]],1,1) and not in_bounds([[1]],-1,0) and not in_bounds([[1]],1,0)"
+    }
+  },
+  {
+    "course": "ICS32",
+    "lesson": "Two-Dimensional Lists and Test-Driven Development",
+    "position": 11,
+    "old": {
+      "prompt": "Write neighbors(grid,r,c) returning valid up/down/left/right neighbor coordinates in that order.",
+      "solution": "def neighbors(grid,r,c):\n    result = []\n    for dr, dc in [(-1,0),(1,0),(0,-1),(0,1)]:\n        rr, cc = r+dr,c+dc\n        if 0 <= rr < len(grid) and 0 <= cc < len(grid[rr]):\n            result.append((rr,cc))\n    return result\nassert neighbors([[0,0],[0,0]],0,0) == [(1,0),(0,1)]",
+      "tests": "assert neighbors([[0,0],[0,0]],0,0) == [(1,0),(0,1)]; assert neighbors([[0]],0,0) == []"
+    },
+    "new": {
+      "prompt": "Write neighbors(grid,r,c) returning valid up/down/left/right neighbor coordinates in that order.",
+      "solution": "def neighbors(grid,r,c):\n    result = []\n    for dr, dc in [(-1,0),(1,0),(0,-1),(0,1)]:\n        rr, cc = r+dr,c+dc\n        if 0 <= rr < len(grid) and 0 <= cc < len(grid[rr]):\n            result.append((rr,cc))\n    return result\nassert neighbors([[0,0],[0,0]],0,0) == [(1,0),(0,1)]",
+      "tests": "assert neighbors([[0,0],[0,0]],0,0) == [(1,0),(0,1)]; assert neighbors([[0]],0,0) == []\nassert neighbors([[0,0,0],[0,0,0],[0,0,0]],1,1)==[(0,1),(2,1),(1,0),(1,2)]; assert neighbors([[0], [0,0]],1,0)==[(0,0),(1,1)]"
+    }
+  },
+  {
+    "course": "ICS32",
+    "lesson": "Third-Party Libraries and Pygame",
+    "position": 9,
+    "old": {
+      "prompt": "Write move(position, dx, dy) returning a new x,y tuple, where down increases y.",
+      "solution": "def move(position, dx, dy):\n    x,y = position\n    return x+dx,y+dy\nassert move((5,6),-1,2) == (4,8)",
+      "tests": "assert move((5,6),-1,2) == (4,8); assert move((0,0),0,0) == (0,0)"
+    },
+    "new": {
+      "prompt": "Write move(position, dx, dy) returning a new x,y tuple, where down increases y.",
+      "solution": "def move(position, dx, dy):\n    x,y = position\n    return x+dx,y+dy\nassert move((5,6),-1,2) == (4,8)",
+      "tests": "assert move((5,6),-1,2) == (4,8); assert move((0,0),0,0) == (0,0)\nassert move((-2,3),0,-4)==(-2,-1)"
+    }
+  },
+  {
+    "course": "ICS32",
+    "lesson": "Third-Party Libraries and Pygame",
+    "position": 10,
+    "old": {
+      "prompt": "Write clamp_x(x,width,object_width) keeping the left edge of an object inside a screen, assuming object_width <= width.",
+      "solution": "def clamp_x(x,width,object_width):\n    return max(0,min(x,width-object_width))\nassert clamp_x(95,100,20) == 80",
+      "tests": "assert clamp_x(95,100,20) == 80; assert clamp_x(-5,100,20) == 0; assert clamp_x(15,100,20) == 15"
+    },
+    "new": {
+      "prompt": "Write clamp_x(x,width,object_width) keeping the left edge of an object inside a screen, assuming object_width <= width.",
+      "solution": "def clamp_x(x,width,object_width):\n    return max(0,min(x,width-object_width))\nassert clamp_x(95,100,20) == 80",
+      "tests": "assert clamp_x(95,100,20) == 80; assert clamp_x(-5,100,20) == 0; assert clamp_x(15,100,20) == 15\nassert clamp_x(5,20,20)==0 and clamp_x(80,100,20)==80"
+    }
+  },
+  {
+    "course": "ICS32",
+    "lesson": "Third-Party Libraries and Pygame",
+    "position": 11,
+    "old": {
+      "prompt": "Write update_position(position, velocity, dt) returning a new position for time dt using x,y tuples.",
+      "solution": "def update_position(position,velocity,dt):\n    return position[0]+velocity[0]*dt,position[1]+velocity[1]*dt\nassert update_position((1,2),(3,-2),2) == (7,-2)",
+      "tests": "assert update_position((1,2),(3,-2),2) == (7,-2); assert update_position((2,3),(1,2),0) == (2,3)"
+    },
+    "new": {
+      "prompt": "Write update_position(position, velocity, dt) returning a new position for time dt using x,y tuples.",
+      "solution": "def update_position(position,velocity,dt):\n    return position[0]+velocity[0]*dt,position[1]+velocity[1]*dt\nassert update_position((1,2),(3,-2),2) == (7,-2)",
+      "tests": "assert update_position((1,2),(3,-2),2) == (7,-2); assert update_position((2,3),(1,2),0) == (2,3)\nassert update_position((0,0),(2,-4),0.5)==(1,-2)"
+    }
+  },
+  {
+    "course": "ICS32",
+    "lesson": "GUI Programming with Tkinter",
+    "position": 9,
+    "old": {
+      "prompt": "Write a function parse_age(text) returning an int when valid and nonnegative, otherwise None, suitable for a GUI form.",
+      "solution": "def parse_age(text):\n    try:\n        age=int(text)\n        return age if age>=0 else None\n    except ValueError:\n        return None\nassert parse_age(\"21\")==21 and parse_age(\"bad\") is None",
+      "tests": "assert parse_age(\"21\") == 21; assert parse_age(\"-1\") is None; assert parse_age(\"bad\") is None; assert parse_age(\"0\") == 0"
+    },
+    "new": {
+      "prompt": "Write a function parse_age(text) returning an int when valid and nonnegative, otherwise None, suitable for a GUI form.",
+      "solution": "def parse_age(text):\n    try:\n        age=int(text)\n        return age if age>=0 else None\n    except ValueError:\n        return None\nassert parse_age(\"21\")==21 and parse_age(\"bad\") is None",
+      "tests": "assert parse_age(\"21\") == 21; assert parse_age(\"-1\") is None; assert parse_age(\"bad\") is None; assert parse_age(\"0\") == 0\nassert parse_age(\" 18 \")==18 and parse_age(\"3.5\") is None and parse_age(\"\") is None"
+    }
+  },
+  {
+    "course": "ICS32",
+    "lesson": "GUI Programming with Tkinter",
+    "position": 10,
+    "old": {
+      "prompt": "Write make_label(name, score) returning a string suitable for a Tkinter Label, formatted \"Maya: 95\".",
+      "solution": "def make_label(name,score):\n    return f\"{name}: {score}\"\nassert make_label(\"Maya\",95) == \"Maya: 95\"",
+      "tests": "assert make_label(\"Maya\",95) == \"Maya: 95\"; assert make_label(\"Leo\",2) == \"Leo: 2\""
+    },
+    "new": {
+      "prompt": "Write make_label(name, score) returning a string suitable for a Tkinter Label, formatted \"Maya: 95\".",
+      "solution": "def make_label(name,score):\n    return f\"{name}: {score}\"\nassert make_label(\"Maya\",95) == \"Maya: 95\"",
+      "tests": "assert make_label(\"Maya\",95) == \"Maya: 95\"; assert make_label(\"Leo\",2) == \"Leo: 2\"\nassert make_label(\"A B\",0)==\"A B: 0\""
+    }
+  },
+  {
+    "course": "ICS32",
+    "lesson": "GUI Programming with Tkinter",
+    "position": 11,
+    "old": {
+      "prompt": "Define CounterState with click() incrementing count and returning the new count, so a GUI callback can update a label independently.",
+      "solution": "class CounterState:\n    def __init__(self):\n        self.count=0\n    def click(self):\n        self.count+=1\n        return self.count\ns=CounterState()\nassert s.click()==1 and s.click()==2",
+      "tests": "a,b=CounterState(),CounterState(); assert a.click() == 1 and a.click() == 2 and b.click() == 1"
+    },
+    "new": {
+      "prompt": "Define CounterState with click() incrementing count and returning the new count, so a GUI callback can update a label independently.",
+      "solution": "class CounterState:\n    def __init__(self):\n        self.count=0\n    def click(self):\n        self.count+=1\n        return self.count\ns=CounterState()\nassert s.click()==1 and s.click()==2",
+      "tests": "a,b=CounterState(),CounterState(); assert a.click() == 1 and a.click() == 2 and b.click() == 1\ns=CounterState(); assert s.count==0; assert s.click()==1 and s.count==1"
+    }
+  },
+  {
+    "course": "ICS33",
+    "lesson": "Modules and Namespaces",
+    "position": 9,
+    "old": {
+      "prompt": "Write make_counter() returning a function that increases its own counter by one on each call. Two returned counters must be independent.",
+      "solution": "def make_counter():\n    count = 0\n    def increment():\n        nonlocal count\n        count += 1\n        return count\n    return increment\na, b = make_counter(), make_counter()\nassert (a(), a(), b()) == (1, 2, 1)",
+      "tests": "a,b=make_counter(),make_counter(); assert (a(),a(),b(),a()) == (1,2,1,3)"
+    },
+    "new": {
+      "prompt": "Write make_counter() returning a function that increases its own counter by one on each call. Two returned counters must be independent.",
+      "solution": "def make_counter():\n    count = 0\n    def increment():\n        nonlocal count\n        count += 1\n        return count\n    return increment\na, b = make_counter(), make_counter()\nassert (a(), a(), b()) == (1, 2, 1)",
+      "tests": "a,b=make_counter(),make_counter(); assert (a(),a(),b(),a()) == (1,2,1,3)\na=make_counter(); b=make_counter(); assert b()==1 and a()==1 and b()==2"
+    }
+  },
+  {
+    "course": "ICS33",
+    "lesson": "Modules and Namespaces",
+    "position": 10,
+    "old": {
+      "prompt": "Write a module defining multiply(a,b) and a main guard that prints 12 only when the module is directly executed.",
+      "solution": "def multiply(a, b):\n    return a * b\nif __name__ == \"__main__\":\n    print(multiply(3, 4))",
+      "tests": "assert output.strip() == \"12\"; assert multiply(4,5) == 20"
+    },
+    "new": {
+      "prompt": "Write a module defining multiply(a,b) and a main guard that prints 12 only when the module is directly executed.",
+      "solution": "def multiply(a, b):\n    return a * b\nif __name__ == \"__main__\":\n    print(multiply(3, 4))",
+      "tests": "assert output.strip() == \"12\"; assert multiply(4,5) == 20\nassert run_as_import(student_source)==\"\"; assert multiply(-3,4)==-12"
+    }
+  },
+  {
+    "course": "ICS33",
+    "lesson": "Modules and Namespaces",
+    "position": 11,
+    "old": {
+      "prompt": "Define a module variable count = 0 and a function reset_count() that rebinds it to 10.",
+      "solution": "count = 0\ndef reset_count():\n    global count\n    count = 10\nreset_count()\nassert count == 10",
+      "tests": "assert callable(reset_count); ns[\"count\"]=4; reset_count(); assert ns[\"count\"] == 10"
+    },
+    "new": {
+      "prompt": "Define a module variable count = 0 and a function reset_count() that rebinds it to 10.",
+      "solution": "count = 0\ndef reset_count():\n    global count\n    count = 10\nreset_count()\nassert count == 10",
+      "tests": "assert callable(reset_count); ns[\"count\"]=4; reset_count(); assert ns[\"count\"] == 10\nns[\"count\"]=-1; reset_count(); assert ns[\"count\"]==10"
+    }
+  },
+  {
+    "course": "ICS33",
+    "lesson": "Objects, Function Parameters, and Context Managers",
+    "position": 9,
+    "old": {
+      "prompt": "Implement a class Point with an instance x and a classmethod from_double(x) that constructs a Point with twice x.",
+      "solution": "class Point:\n    def __init__(self, x):\n        self.x = x\n    @classmethod\n    def from_double(cls, x):\n        return cls(x * 2)\nassert Point.from_double(3).x == 6",
+      "tests": "assert Point.from_double(4).x == 8; assert Point(3).x == 3; S=type(\"S\",(Point,),{}); assert isinstance(S.from_double(2),S)"
+    },
+    "new": {
+      "prompt": "Implement a class Point with an instance x and a classmethod from_double(x) that constructs a Point with twice x.",
+      "solution": "class Point:\n    def __init__(self, x):\n        self.x = x\n    @classmethod\n    def from_double(cls, x):\n        return cls(x * 2)\nassert Point.from_double(3).x == 6",
+      "tests": "assert Point.from_double(4).x == 8; assert Point(3).x == 3; S=type(\"S\",(Point,),{}); assert isinstance(S.from_double(2),S)\nassert Point.from_double(-2).x==-4; assert Point.from_double(0).x==0"
+    }
+  },
+  {
+    "course": "ICS33",
+    "lesson": "Objects, Function Parameters, and Context Managers",
+    "position": 10,
+    "old": {
+      "prompt": "Write combine(first, /, *rest, label=\"result\") returning (label, sum of the positional values).",
+      "solution": "def combine(first, /, *rest, label=\"result\"):\n    return label, first + sum(rest)\nassert combine(2, 3, label=\"sum\") == (\"sum\", 5)",
+      "tests": "assert combine(2,3,label=\"sum\") == (\"sum\",5); assert combine(4) == (\"result\",4); raises(TypeError,lambda:combine(first=4))"
+    },
+    "new": {
+      "prompt": "Write combine(first, /, *rest, label=\"result\") returning (label, sum of the positional values).",
+      "solution": "def combine(first, /, *rest, label=\"result\"):\n    return label, first + sum(rest)\nassert combine(2, 3, label=\"sum\") == (\"sum\", 5)",
+      "tests": "assert combine(2,3,label=\"sum\") == (\"sum\",5); assert combine(4) == (\"result\",4); raises(TypeError,lambda:combine(first=4))\nassert combine(-2,3,4, label=\"x\")==(\"x\",5); assert combine(0)==(\"result\",0)"
+    }
+  },
+  {
+    "course": "ICS33",
+    "lesson": "Objects, Function Parameters, and Context Managers",
+    "position": 11,
+    "old": {
+      "prompt": "Implement a context manager Flag that sets active=True on enter, returns itself, and restores active=False on exit without suppressing exceptions.",
+      "solution": "class Flag:\n    def __init__(self):\n        self.active = False\n    def __enter__(self):\n        self.active = True\n        return self\n    def __exit__(self, exc_type, exc, tb):\n        self.active = False\n        return False\nf = Flag()\nwith f:\n    assert f.active\nassert not f.active",
+      "tests": "f=Flag(); assert not f.active; assert f.__enter__() is f and f.active; f.__exit__(None,None,None); assert not f.active; raises(ValueError,lambda:fail_with(f)); assert not f.active"
+    },
+    "new": {
+      "prompt": "Implement a context manager Flag that sets active=True on enter, returns itself, and restores active=False on exit without suppressing exceptions.",
+      "solution": "class Flag:\n    def __init__(self):\n        self.active = False\n    def __enter__(self):\n        self.active = True\n        return self\n    def __exit__(self, exc_type, exc, tb):\n        self.active = False\n        return False\nf = Flag()\nwith f:\n    assert f.active\nassert not f.active",
+      "tests": "f=Flag(); assert not f.active; assert f.__enter__() is f and f.active; f.__exit__(None,None,None); assert not f.active; raises(ValueError,lambda:fail_with(f)); assert not f.active\nf=Flag(); with_result=[]\nwith f as entered:\n    assert entered is f and f.active\nassert not f.active"
+    }
+  },
+  {
+    "course": "ICS33",
+    "lesson": "Asymptotic Analysis and Searching",
+    "position": 3,
+    "old": {
+      "prompt": "What is the worst-case time of binary search on a sorted list?",
+      "solution": "",
+      "tests": ""
+    },
+    "new": {
+      "prompt": "What is the worst-case time of binary search on a sorted Python list (assuming constant-time comparisons)?",
+      "solution": "",
+      "tests": ""
+    }
+  },
+  {
+    "course": "ICS33",
+    "lesson": "Asymptotic Analysis and Searching",
+    "position": 9,
+    "old": {
+      "prompt": "Implement linear_find(values, target), returning first matching index or -1.",
+      "solution": "def linear_find(values, target):\n    for i, value in enumerate(values):\n        if value == target:\n            return i\n    return -1\nassert linear_find([4, 2, 4], 4) == 0",
+      "tests": "assert linear_find([4,2,4],4) == 0; assert linear_find([],4) == -1; assert linear_find([1],9) == -1"
+    },
+    "new": {
+      "prompt": "Implement linear_find(values, target), returning first matching index or -1.",
+      "solution": "def linear_find(values, target):\n    for i, value in enumerate(values):\n        if value == target:\n            return i\n    return -1\nassert linear_find([4, 2, 4], 4) == 0",
+      "tests": "assert linear_find([4,2,4],4) == 0; assert linear_find([],4) == -1; assert linear_find([1],9) == -1\nassert linear_find([0,1,1],1)==1 and linear_find([4],4)==0"
+    }
+  },
+  {
+    "course": "ICS33",
+    "lesson": "Asymptotic Analysis and Searching",
+    "position": 10,
+    "old": {
+      "prompt": "Implement iterative binary search returning an index of target in a sorted list, or -1.",
+      "solution": "def binary_find(values, target):\n    low, high = 0, len(values)\n    while low < high:\n        middle = (low + high) // 2\n        if values[middle] == target:\n            return middle\n        if values[middle] < target:\n            low = middle + 1\n        else:\n            high = middle\n    return -1\nassert binary_find([1, 3, 9], 9) == 2\nassert binary_find([], 9) == -1",
+      "tests": "assert binary_find([1,3,9],9) == 2; assert binary_find([],9) == -1; assert binary_find([1,3,9],2) == -1; assert binary_find([1],1) == 0"
+    },
+    "new": {
+      "prompt": "Implement iterative binary search returning an index of target in a sorted list, or -1.",
+      "solution": "def binary_find(values, target):\n    low, high = 0, len(values)\n    while low < high:\n        middle = (low + high) // 2\n        if values[middle] == target:\n            return middle\n        if values[middle] < target:\n            low = middle + 1\n        else:\n            high = middle\n    return -1\nassert binary_find([1, 3, 9], 9) == 2\nassert binary_find([], 9) == -1",
+      "tests": "assert binary_find([1,3,9],9) == 2; assert binary_find([],9) == -1; assert binary_find([1,3,9],2) == -1; assert binary_find([1],1) == 0\nv=[-5,0,2,2,9]; idx=binary_find(v,2); assert idx in (2,3); assert binary_find(v,-5)==0 and binary_find(v,10)==-1"
+    }
+  },
+  {
+    "course": "ICS33",
+    "lesson": "Asymptotic Analysis and Searching",
+    "position": 11,
+    "old": {
+      "prompt": "Write pair_count(n) returning how many pairs (i,j) satisfy 0 <= j < i < n using constant-time arithmetic (for nonnegative integers).",
+      "solution": "def pair_count(n):\n    return n * (n - 1) // 2\nassert pair_count(5) == 10",
+      "tests": "assert pair_count(5)==10; assert pair_count(0)==0; assert pair_count(100)==4950"
+    },
+    "new": {
+      "prompt": "Write pair_count(n) returning how many pairs (i,j) satisfy 0 <= j < i < n using constant-time arithmetic (for nonnegative integers).",
+      "solution": "def pair_count(n):\n    return n * (n - 1) // 2\nassert pair_count(5) == 10",
+      "tests": "assert pair_count(5)==10; assert pair_count(0)==0; assert pair_count(100)==4950\nassert pair_count(1)==0 and pair_count(1000000)==499999500000; assert not any(isinstance(n,(ast.For,ast.While,ast.comprehension)) for n in ast.walk(student_tree))"
+    }
+  },
+  {
+    "course": "ICS33",
+    "lesson": "Databases and SQLite",
+    "position": 9,
+    "old": {
+      "prompt": "Write a Python function add_item(db, name, stock) inserting values into an existing item(name,stock) table using placeholders.",
+      "solution": "def add_item(db, name, stock):\n    db.execute(\"INSERT INTO item(name, stock) VALUES (?, ?)\", (name, stock))",
+      "tests": "db=sqlite3.connect(\":memory:\"); db.execute(\"CREATE TABLE item (name TEXT, stock INTEGER)\"); add_item(db,\"pen\",4); add_item(db,\"a'b\",2); assert db.execute(\"SELECT * FROM item ORDER BY stock\").fetchall()==[(\"a'b\",2),(\"pen\",4)]"
+    },
+    "new": {
+      "prompt": "Write a Python function add_item(db, name, stock) inserting values into an existing item(name,stock) table using placeholders.",
+      "solution": "def add_item(db, name, stock):\n    db.execute(\"INSERT INTO item(name, stock) VALUES (?, ?)\", (name, stock))",
+      "tests": "db=sqlite3.connect(\":memory:\"); db.execute(\"CREATE TABLE item (name TEXT, stock INTEGER)\"); add_item(db,\"pen\",4); add_item(db,\"a'b\",2); assert db.execute(\"SELECT * FROM item ORDER BY stock\").fetchall()==[(\"a'b\",2),(\"pen\",4)]\nadd_item(db,\"zero\",0); assert db.execute(\"SELECT stock FROM item WHERE name=?\",(\"zero\",)).fetchone()==(0,)"
+    }
+  },
+  {
+    "course": "ICS33",
+    "lesson": "Databases and SQLite",
+    "position": 10,
+    "old": {
+      "prompt": "Write a Python function low_stock(db, maximum) returning names and stock values of items with stock <= maximum, ordered by stock.",
+      "solution": "def low_stock(db, maximum):\n    return db.execute(\"SELECT name, stock FROM item WHERE stock <= ? ORDER BY stock\", (maximum,)).fetchall()",
+      "tests": "db=sqlite3.connect(\":memory:\"); db.execute(\"CREATE TABLE item (name TEXT, stock INTEGER)\"); db.executemany(\"INSERT INTO item VALUES (?,?)\",[(\"pen\",4),(\"book\",2),(\"paper\",6)]); assert low_stock(db,4)==[(\"book\",2),(\"pen\",4)]; assert low_stock(db,-1)==[]"
+    },
+    "new": {
+      "prompt": "Write a Python function low_stock(db, maximum) returning names and stock values of items with stock <= maximum, ordered by stock.",
+      "solution": "def low_stock(db, maximum):\n    return db.execute(\"SELECT name, stock FROM item WHERE stock <= ? ORDER BY stock\", (maximum,)).fetchall()",
+      "tests": "db=sqlite3.connect(\":memory:\"); db.execute(\"CREATE TABLE item (name TEXT, stock INTEGER)\"); db.executemany(\"INSERT INTO item VALUES (?,?)\",[(\"pen\",4),(\"book\",2),(\"paper\",6)]); assert low_stock(db,4)==[(\"book\",2),(\"pen\",4)]; assert low_stock(db,-1)==[]\nassert low_stock(db,2)==[(\"book\",2)]; assert low_stock(db,100)==[(\"book\",2),(\"pen\",4),(\"paper\",6)]"
+    }
+  },
+  {
+    "course": "ICS33",
+    "lesson": "Databases and SQLite",
+    "position": 11,
+    "old": {
+      "prompt": "Write SQL (assign it to a Python string named sql) creating enrollment(student_id, course_id) with a composite primary key and foreign keys referencing student(id) and course(id).",
+      "solution": "sql = \"\"\"\nCREATE TABLE enrollment (\n    student_id INTEGER NOT NULL REFERENCES student(id),\n    course_id INTEGER NOT NULL REFERENCES course(id),\n    PRIMARY KEY (student_id, course_id)\n)\n\"\"\"",
+      "tests": "db=sqlite3.connect(\":memory:\"); db.execute(\"PRAGMA foreign_keys=ON\"); db.execute(\"CREATE TABLE student(id INTEGER PRIMARY KEY)\"); db.execute(\"CREATE TABLE course(id INTEGER PRIMARY KEY)\"); db.executescript(sql); db.execute(\"INSERT INTO student VALUES(1)\"); db.execute(\"INSERT INTO course VALUES(2)\"); db.execute(\"INSERT INTO enrollment VALUES(1,2)\"); raises(sqlite3.IntegrityError,lambda:db.execute(\"INSERT INTO enrollment VALUES(1,2)\")); raises(sqlite3.IntegrityError,lambda:db.execute(\"INSERT INTO enrollment VALUES(1,3)\"))"
+    },
+    "new": {
+      "prompt": "Write SQL (assign it to a Python string named sql) creating enrollment(student_id, course_id) with a composite primary key and NOT NULL foreign keys referencing student(id) and course(id).",
+      "solution": "sql = \"\"\"\nCREATE TABLE enrollment (\n    student_id INTEGER NOT NULL REFERENCES student(id),\n    course_id INTEGER NOT NULL REFERENCES course(id),\n    PRIMARY KEY (student_id, course_id)\n)\n\"\"\"",
+      "tests": "db=sqlite3.connect(\":memory:\"); db.execute(\"PRAGMA foreign_keys=ON\"); db.execute(\"CREATE TABLE student(id INTEGER PRIMARY KEY)\"); db.execute(\"CREATE TABLE course(id INTEGER PRIMARY KEY)\"); db.executescript(sql); db.execute(\"INSERT INTO student VALUES(1)\"); db.execute(\"INSERT INTO course VALUES(2)\"); db.execute(\"INSERT INTO enrollment VALUES(1,2)\"); raises(sqlite3.IntegrityError,lambda:db.execute(\"INSERT INTO enrollment VALUES(1,2)\")); raises(sqlite3.IntegrityError,lambda:db.execute(\"INSERT INTO enrollment VALUES(1,3)\"))\nraises(sqlite3.IntegrityError,lambda:db.execute(\"INSERT INTO enrollment VALUES(99,2)\")); raises(sqlite3.IntegrityError,lambda:db.execute(\"INSERT INTO enrollment VALUES(NULL,2)\")); raises(sqlite3.IntegrityError,lambda:db.execute(\"INSERT INTO enrollment VALUES(1,NULL)\"))"
+    }
+  },
+  {
+    "course": "ICS33",
+    "lesson": "Comprehensions and Iteration",
+    "position": 9,
+    "old": {
+      "prompt": "Write positive_flat(rows) to flatten a nested list of integers while keeping only positive numbers, using a comprehension.",
+      "solution": "def positive_flat(rows):\n    return [x for row in rows for x in row if x > 0]\nassert positive_flat([[1,-2], [3]]) == [1,3]",
+      "tests": "assert positive_flat([[1,-2],[3]])==[1,3]; assert positive_flat([[],[-2,0]])==[]"
+    },
+    "new": {
+      "prompt": "Write positive_flat(rows) to flatten a nested list of integers while keeping only positive numbers, using a comprehension.",
+      "solution": "def positive_flat(rows):\n    return [x for row in rows for x in row if x > 0]\nassert positive_flat([[1,-2], [3]]) == [1,3]",
+      "tests": "assert positive_flat([[1,-2],[3]])==[1,3]; assert positive_flat([[],[-2,0]])==[]\nassert positive_flat([[0,2,2],[],[3,-1]])==[2,2,3]; assert any(isinstance(n,ast.ListComp) for n in ast.walk(student_tree))"
+    }
+  },
+  {
+    "course": "ICS33",
+    "lesson": "Comprehensions and Iteration",
+    "position": 10,
+    "old": {
+      "prompt": "Write initial_counts(words) returning a dictionary mapping each nonempty word to its length.",
+      "solution": "def initial_counts(words):\n    return {word: len(word) for word in words if word}\nassert initial_counts([\"hi\", \"\", \"cat\"]) == {\"hi\": 2, \"cat\": 3}",
+      "tests": "assert initial_counts([\"hi\",\"\",\"cat\"])=={\"hi\":2,\"cat\":3}; assert initial_counts([])=={}"
+    },
+    "new": {
+      "prompt": "Write initial_counts(words) returning a dictionary mapping each nonempty word to its length.",
+      "solution": "def initial_counts(words):\n    return {word: len(word) for word in words if word}\nassert initial_counts([\"hi\", \"\", \"cat\"]) == {\"hi\": 2, \"cat\": 3}",
+      "tests": "assert initial_counts([\"hi\",\"\",\"cat\"])=={\"hi\":2,\"cat\":3}; assert initial_counts([])=={}\nassert initial_counts([\"a\",\"a\",\"AB\",\" \"])=={\"a\":1,\"AB\":2,\" \":1}"
+    }
+  },
+  {
+    "course": "ICS33",
+    "lesson": "Comprehensions and Iteration",
+    "position": 11,
+    "old": {
+      "prompt": "Implement a one-shot iterator EvenUntil(stop) that produces 0,2,4,... strictly below stop.",
+      "solution": "class EvenUntil:\n    def __init__(self, stop):\n        self.current, self.stop = 0, stop\n    def __iter__(self):\n        return self\n    def __next__(self):\n        if self.current >= self.stop:\n            raise StopIteration\n        value = self.current\n        self.current += 2\n        return value\nassert list(EvenUntil(5)) == [0, 2, 4]",
+      "tests": "a=EvenUntil(5); assert iter(a) is a; assert list(a)==[0,2,4]; assert list(a)==[]; assert list(EvenUntil(0))==[]"
+    },
+    "new": {
+      "prompt": "Implement a one-shot iterator EvenUntil(stop) that produces 0,2,4,... strictly below stop.",
+      "solution": "class EvenUntil:\n    def __init__(self, stop):\n        self.current, self.stop = 0, stop\n    def __iter__(self):\n        return self\n    def __next__(self):\n        if self.current >= self.stop:\n            raise StopIteration\n        value = self.current\n        self.current += 2\n        return value\nassert list(EvenUntil(5)) == [0, 2, 4]",
+      "tests": "a=EvenUntil(5); assert iter(a) is a; assert list(a)==[0,2,4]; assert list(a)==[]; assert list(EvenUntil(0))==[]\nit=EvenUntil(2); assert next(it)==0; raises(StopIteration,lambda:next(it)); raises(StopIteration,lambda:next(it)); assert list(EvenUntil(-1))==[]"
+    }
+  },
+  {
+    "course": "ICS33",
+    "lesson": "Generators and Lazy Evaluation",
+    "position": 9,
+    "old": {
+      "prompt": "Write running_max(values), yielding the largest value seen so far after each input.",
+      "solution": "def running_max(values):\n    current = None\n    for value in values:\n        if current is None or value > current:\n            current = value\n        yield current\nassert list(running_max([3,1,5])) == [3,3,5]",
+      "tests": "a=running_max([3,1,5]); assert iter(a) is a and next(a)==3 and list(a)==[3,5]; assert list(running_max([-4,-5]))==[-4,-4]; assert list(running_max([]))==[]"
+    },
+    "new": {
+      "prompt": "Write running_max(values), yielding the largest value seen so far after each input.",
+      "solution": "def running_max(values):\n    current = None\n    for value in values:\n        if current is None or value > current:\n            current = value\n        yield current\nassert list(running_max([3,1,5])) == [3,3,5]",
+      "tests": "a=running_max([3,1,5]); assert iter(a) is a and next(a)==3 and list(a)==[3,5]; assert list(running_max([-4,-5]))==[-4,-4]; assert list(running_max([]))==[]\nit=running_max(iter([1,1,0,6])); assert list(it)==[1,1,1,6]"
+    }
+  },
+  {
+    "course": "ICS33",
+    "lesson": "Generators and Lazy Evaluation",
+    "position": 10,
+    "old": {
+      "prompt": "Write positives(values) yielding positive numbers lazily and squares(values) yielding squares. Compose them.",
+      "solution": "def positives(values):\n    for value in values:\n        if value > 0:\n            yield value\ndef squares(values):\n    for value in values:\n        yield value * value\nassert list(squares(positives([-1,2,3]))) == [4,9]",
+      "tests": "assert list(squares(positives([-1,2,3])))==[4,9]; assert iter(positives([])) is not None; assert iter(squares([1])) is not None"
+    },
+    "new": {
+      "prompt": "Write positives(values) yielding positive numbers lazily and squares(values) yielding squares. Compose them.",
+      "solution": "def positives(values):\n    for value in values:\n        if value > 0:\n            yield value\ndef squares(values):\n    for value in values:\n        yield value * value\nassert list(squares(positives([-1,2,3]))) == [4,9]",
+      "tests": "assert list(squares(positives([-1,2,3])))==[4,9]; assert iter(positives([])) is not None; assert iter(squares([1])) is not None\nimport itertools; a=positives(iter([-1,1,2])); b=squares(iter([2,3])); assert iter(a) is a and iter(b) is b; assert list(a)==[1,2] and list(b)==[4,9]; assert list(itertools.islice(squares(positives(itertools.count(-2))),3))==[1,4,9]"
+    }
+  },
+  {
+    "course": "ICS33",
+    "lesson": "Generators and Lazy Evaluation",
+    "position": 11,
+    "old": {
+      "prompt": "Write an infinite multiples(step) generator starting at 0, then consume its first four values with islice.",
+      "solution": "from itertools import islice\ndef multiples(step):\n    value = 0\n    while True:\n        yield value\n        value += step\nassert list(islice(multiples(3), 4)) == [0,3,6,9]",
+      "tests": "from itertools import islice; assert list(islice(multiples(3),4))==[0,3,6,9]; assert list(islice(multiples(2),3))==[0,2,4]"
+    },
+    "new": {
+      "prompt": "Write an infinite multiples(step) generator starting at 0, then consume its first four values with islice.",
+      "solution": "from itertools import islice\ndef multiples(step):\n    value = 0\n    while True:\n        yield value\n        value += step\nassert list(islice(multiples(3), 4)) == [0,3,6,9]",
+      "tests": "from itertools import islice; assert list(islice(multiples(3),4))==[0,3,6,9]; assert list(islice(multiples(2),3))==[0,2,4]\nassert list(islice(multiples(0),3))==[0,0,0]; assert list(islice(multiples(-2),3))==[0,-2,-4]"
+    }
+  },
+  {
+    "course": "ICS33",
+    "lesson": "Python's Data Model and Inheritance",
+    "position": 9,
+    "old": {
+      "prompt": "Implement a class Bag wrapping a tuple, with len(), iteration, and membership support.",
+      "solution": "class Bag:\n    def __init__(self, values):\n        self._values = tuple(values)\n    def __len__(self):\n        return len(self._values)\n    def __iter__(self):\n        return iter(self._values)\n    def __contains__(self, value):\n        return value in self._values\nb = Bag([1,2])\nassert len(b) == 2 and 2 in b",
+      "tests": "b=Bag([1,2]); assert len(b)==2 and list(b)==[1,2] and 2 in b and 4 not in b; assert len(Bag([]))==0"
+    },
+    "new": {
+      "prompt": "Implement a class Bag wrapping a tuple, with len(), iteration, and membership support.",
+      "solution": "class Bag:\n    def __init__(self, values):\n        self._values = tuple(values)\n    def __len__(self):\n        return len(self._values)\n    def __iter__(self):\n        return iter(self._values)\n    def __contains__(self, value):\n        return value in self._values\nb = Bag([1,2])\nassert len(b) == 2 and 2 in b",
+      "tests": "b=Bag([1,2]); assert len(b)==2 and list(b)==[1,2] and 2 in b and 4 not in b; assert len(Bag([]))==0\nb=Bag([1,1,3]); assert len(b)==3 and list(b)==[1,1,3] and list(b)==[1,1,3]"
+    }
+  },
+  {
+    "course": "ICS33",
+    "lesson": "Python's Data Model and Inheritance",
+    "position": 10,
+    "old": {
+      "prompt": "Implement a class Amount with equality and addition for Amount operands; return NotImplemented for other types.",
+      "solution": "class Amount:\n    def __init__(self, value):\n        self.value = value\n    def __eq__(self, other):\n        if not isinstance(other, Amount):\n            return NotImplemented\n        return self.value == other.value\n    def __add__(self, other):\n        if not isinstance(other, Amount):\n            return NotImplemented\n        return Amount(self.value + other.value)\nassert Amount(2) + Amount(3) == Amount(5)",
+      "tests": "assert Amount(2)+Amount(3)==Amount(5); assert not Amount(2)==Amount(3); assert Amount(2).__eq__(\"x\") is NotImplemented; assert Amount(2).__add__(1) is NotImplemented"
+    },
+    "new": {
+      "prompt": "Implement a class Amount with equality and addition for Amount operands; return NotImplemented for other types.",
+      "solution": "class Amount:\n    def __init__(self, value):\n        self.value = value\n    def __eq__(self, other):\n        if not isinstance(other, Amount):\n            return NotImplemented\n        return self.value == other.value\n    def __add__(self, other):\n        if not isinstance(other, Amount):\n            return NotImplemented\n        return Amount(self.value + other.value)\nassert Amount(2) + Amount(3) == Amount(5)",
+      "tests": "assert Amount(2)+Amount(3)==Amount(5); assert not Amount(2)==Amount(3); assert Amount(2).__eq__(\"x\") is NotImplemented; assert Amount(2).__add__(1) is NotImplemented\na,b=Amount(-2),Amount(4); assert a+b==Amount(2) and a==Amount(-2) and isinstance(a+b,Amount)"
+    }
+  },
+  {
+    "course": "ICS33",
+    "lesson": "Python's Data Model and Inheritance",
+    "position": 11,
+    "old": {
+      "prompt": "Define Base.describe() returning \"base\" and Derived overriding it to append \"!\" using super.",
+      "solution": "class Base:\n    def describe(self):\n        return \"base\"\nclass Derived(Base):\n    def describe(self):\n        return super().describe() + \"!\"\nassert Derived().describe() == \"base!\"",
+      "tests": "assert Base().describe()==\"base\"; assert Derived().describe()==\"base!\""
+    },
+    "new": {
+      "prompt": "Define Base.describe() returning \"base\" and Derived overriding it to append \"!\" using super.",
+      "solution": "class Base:\n    def describe(self):\n        return \"base\"\nclass Derived(Base):\n    def describe(self):\n        return super().describe() + \"!\"\nassert Derived().describe() == \"base!\"",
+      "tests": "assert Base().describe()==\"base\"; assert Derived().describe()==\"base!\"\nassert any(isinstance(n,ast.Call) and isinstance(n.func,ast.Name) and n.func.id==\"super\" for n in ast.walk(student_tree))"
+    }
+  },
+  {
+    "course": "ICS33",
+    "lesson": "Recursion and Memoization",
+    "position": 9,
+    "old": {
+      "prompt": "Implement recursive count_leaves(tree) where a leaf is an integer and a subtree is a list.",
+      "solution": "def count_leaves(tree):\n    if isinstance(tree, int):\n        return 1\n    return sum(count_leaves(child) for child in tree)\nassert count_leaves([1,[2,[3]],[]]) == 3",
+      "tests": "assert count_leaves([1,[2,[3]],[]])==3; assert count_leaves([])==0; assert count_leaves(9)==1"
+    },
+    "new": {
+      "prompt": "Implement recursive count_leaves(tree) where a leaf is an integer and a subtree is a list.",
+      "solution": "def count_leaves(tree):\n    if isinstance(tree, int):\n        return 1\n    return sum(count_leaves(child) for child in tree)\nassert count_leaves([1,[2,[3]],[]]) == 3",
+      "tests": "assert count_leaves([1,[2,[3]],[]])==3; assert count_leaves([])==0; assert count_leaves(9)==1\nassert count_leaves([[[],[0]],[-1,2]])==3; assert has_recursive_function(student_tree)"
+    }
+  },
+  {
+    "course": "ICS33",
+    "lesson": "Recursion and Memoization",
+    "position": 10,
+    "old": {
+      "prompt": "Write factorial(n) using a tail-recursive helper that carries an accumulator (assume n >= 0).",
+      "solution": "def factorial(n):\n    def go(k, product):\n        if k == 0:\n            return product\n        return go(k - 1, product * k)\n    return go(n, 1)\nassert factorial(5) == 120",
+      "tests": "assert factorial(0)==1; assert factorial(5)==120; assert factorial(3)==6"
+    },
+    "new": {
+      "prompt": "Write factorial(n) using a tail-recursive helper that carries an accumulator (assume n >= 0).",
+      "solution": "def factorial(n):\n    def go(k, product):\n        if k == 0:\n            return product\n        return go(k - 1, product * k)\n    return go(n, 1)\nassert factorial(5) == 120",
+      "tests": "assert factorial(0)==1; assert factorial(5)==120; assert factorial(3)==6\nassert factorial(1)==1 and factorial(7)==5040; assert has_recursive_function(student_tree, tail=True)"
+    }
+  },
+  {
+    "course": "ICS33",
+    "lesson": "Recursion and Memoization",
+    "position": 11,
+    "old": {
+      "prompt": "Write memoized fibonacci(n) using a dictionary local to the outer function.",
+      "solution": "def fibonacci(n):\n    cache = {0:0, 1:1}\n    def go(i):\n        if i not in cache:\n            cache[i] = go(i-1) + go(i-2)\n        return cache[i]\n    return go(n)\nassert fibonacci(10) == 55",
+      "tests": "assert fibonacci(0)==0; assert fibonacci(1)==1; assert fibonacci(10)==55; assert fibonacci(30)==832040"
+    },
+    "new": {
+      "prompt": "Write memoized fibonacci(n) using a dictionary local to the outer function.",
+      "solution": "def fibonacci(n):\n    cache = {0:0, 1:1}\n    def go(i):\n        if i not in cache:\n            cache[i] = go(i-1) + go(i-2)\n        return cache[i]\n    return go(n)\nassert fibonacci(10) == 55",
+      "tests": "assert fibonacci(0)==0; assert fibonacci(1)==1; assert fibonacci(10)==55; assert fibonacci(30)==832040\nassert fibonacci(2)==1 and fibonacci(12)==144 and fibonacci(35)==9227465; assert any(isinstance(n,(ast.Dict,ast.DictComp)) for n in ast.walk(student_tree)) and has_recursive_function(student_tree)"
+    }
+  },
+  {
+    "course": "ICS33",
+    "lesson": "Functional Programming",
+    "position": 9,
+    "old": {
+      "prompt": "Write compose(f,g) returning a function that computes f(g(x)).",
+      "solution": "def compose(f, g):\n    return lambda x: f(g(x))\nassert compose(str, abs)(-4) == \"4\"",
+      "tests": "assert compose(str,abs)(-4)==\"4\"; assert compose(lambda x:x+1,lambda x:x*2)(3)==7"
+    },
+    "new": {
+      "prompt": "Write compose(f,g) returning a function that computes f(g(x)).",
+      "solution": "def compose(f, g):\n    return lambda x: f(g(x))\nassert compose(str, abs)(-4) == \"4\"",
+      "tests": "assert compose(str,abs)(-4)==\"4\"; assert compose(lambda x:x+1,lambda x:x*2)(3)==7\nassert compose(lambda x:x*3,lambda x:x-1)(5)==12"
+    }
+  },
+  {
+    "course": "ICS33",
+    "lesson": "Functional Programming",
+    "position": 10,
+    "old": {
+      "prompt": "Define above(threshold) returning a predicate and use it with filter to select values strictly larger than 5.",
+      "solution": "def above(threshold):\n    return lambda x: x > threshold\nassert list(filter(above(5), [2,5,7])) == [7]",
+      "tests": "assert list(filter(above(5),[2,5,7]))==[7]; assert above(1)(2) and not above(1)(1)"
+    },
+    "new": {
+      "prompt": "Define above(threshold) returning a predicate and use it with filter to select values strictly larger than 5.",
+      "solution": "def above(threshold):\n    return lambda x: x > threshold\nassert list(filter(above(5), [2,5,7])) == [7]",
+      "tests": "assert list(filter(above(5),[2,5,7]))==[7]; assert above(1)(2) and not above(1)(1)\na,b=above(0),above(10); assert a(2) and not b(2) and not a(0)"
+    }
+  },
+  {
+    "course": "ICS33",
+    "lesson": "Functional Programming",
+    "position": 11,
+    "old": {
+      "prompt": "Use functools.partial to create a callable named triple that always multiplies by 3.",
+      "solution": "from functools import partial\ndef multiply(a, b):\n    return a * b\ntriple = partial(multiply, 3)\nassert triple(4) == 12",
+      "tests": "assert triple(4)==12; assert triple(0)==0; assert triple(-2)==-6"
+    },
+    "new": {
+      "prompt": "Use functools.partial to create a callable named triple that always multiplies by 3.",
+      "solution": "from functools import partial\ndef multiply(a, b):\n    return a * b\ntriple = partial(multiply, 3)\nassert triple(4) == 12",
+      "tests": "assert triple(4)==12; assert triple(0)==0; assert triple(-2)==-6\nfrom functools import partial; assert isinstance(triple,partial); assert triple(1.5)==4.5"
+    }
+  },
+  {
+    "course": "ICS33",
+    "lesson": "Decorators",
+    "position": 9,
+    "old": {
+      "prompt": "Write a decorator log_call that prints \"calling\" before calling the original function, preserving metadata and the return value.",
+      "solution": "from functools import wraps\ndef log_call(f):\n    @wraps(f)\n    def wrapper(*args, **kwargs):\n        print(\"calling\")\n        return f(*args, **kwargs)\n    return wrapper",
+      "tests": "f=log_call(lambda x:x+1); buf=io.StringIO(); ctx=contextlib.redirect_stdout(buf); ctx.__enter__(); result=f(4); ctx.__exit__(None,None,None); assert result==5 and buf.getvalue().strip()==\"calling\" and f.__name__==\"<lambda>\""
+    },
+    "new": {
+      "prompt": "Write a decorator log_call that prints \"calling\" before calling the original function, preserving metadata and the return value.",
+      "solution": "from functools import wraps\ndef log_call(f):\n    @wraps(f)\n    def wrapper(*args, **kwargs):\n        print(\"calling\")\n        return f(*args, **kwargs)\n    return wrapper",
+      "tests": "f=log_call(lambda x:x+1); buf=io.StringIO(); ctx=contextlib.redirect_stdout(buf); ctx.__enter__(); result=f(4); ctx.__exit__(None,None,None); assert result==5 and buf.getvalue().strip()==\"calling\" and f.__name__==\"<lambda>\"\ndef target(*, value): return value*2\nf=log_call(target); buf=io.StringIO()\nwith contextlib.redirect_stdout(buf): assert f(value=3)==6\nassert buf.getvalue().strip()==\"calling\" and f.__name__==\"target\""
+    }
+  },
+  {
+    "course": "ICS33",
+    "lesson": "Decorators",
+    "position": 10,
+    "old": {
+      "prompt": "Write a decorator factory prefix(text) that prefixes the returned string from the decorated function.",
+      "solution": "from functools import wraps\ndef prefix(text):\n    def decorate(f):\n        @wraps(f)\n        def wrapper(*args, **kwargs):\n            return text + f(*args, **kwargs)\n        return wrapper\n    return decorate",
+      "tests": "f=prefix(\"hi \")(lambda x:x.upper()); assert f(\"bob\")==\"hi BOB\"; assert prefix(\"!\")(lambda:\"a\")()==\"!a\""
+    },
+    "new": {
+      "prompt": "Write a decorator factory prefix(text) that prefixes the returned string from the decorated function.",
+      "solution": "from functools import wraps\ndef prefix(text):\n    def decorate(f):\n        @wraps(f)\n        def wrapper(*args, **kwargs):\n            return text + f(*args, **kwargs)\n        return wrapper\n    return decorate",
+      "tests": "f=prefix(\"hi \")(lambda x:x.upper()); assert f(\"bob\")==\"hi BOB\"; assert prefix(\"!\")(lambda:\"a\")()==\"!a\"\nassert prefix(\"A\")(lambda *,text:text)(text=\"B\")==\"AB\""
+    }
+  },
+  {
+    "course": "ICS33",
+    "lesson": "Decorators",
+    "position": 11,
+    "old": {
+      "prompt": "Implement a callable decorator class CountCalls storing a count of attempted invocations of a standalone decorated function.",
+      "solution": "class CountCalls:\n    def __init__(self, f):\n        self.f = f\n        self.count = 0\n    def __call__(self, *args, **kwargs):\n        self.count += 1\n        return self.f(*args, **kwargs)\n@CountCalls\ndef double(x):\n    return x * 2\nassert double(3) == 6 and double.count == 1",
+      "tests": "f=CountCalls(lambda x:x+1); assert f.count==0 and f(3)==4 and f(8)==9 and f.count==2"
+    },
+    "new": {
+      "prompt": "Implement a callable decorator class CountCalls storing a count of attempted invocations of a standalone decorated function.",
+      "solution": "class CountCalls:\n    def __init__(self, f):\n        self.f = f\n        self.count = 0\n    def __call__(self, *args, **kwargs):\n        self.count += 1\n        return self.f(*args, **kwargs)\n@CountCalls\ndef double(x):\n    return x * 2\nassert double(3) == 6 and double.count == 1",
+      "tests": "f=CountCalls(lambda x:x+1); assert f.count==0 and f(3)==4 and f(8)==9 and f.count==2\ndef failing(): raise ValueError(\"bad\")\ng=CountCalls(failing); raises(ValueError,g); assert g.count==1"
+    }
+  },
+  {
+    "course": "ICS33",
+    "lesson": "Class Design",
+    "position": 9,
+    "old": {
+      "prompt": "Write a class Rating with a property score accepting only values from 0 through 5, raising ValueError otherwise.",
+      "solution": "class Rating:\n    def __init__(self, score):\n        self.score = score\n    @property\n    def score(self):\n        return self._score\n    @score.setter\n    def score(self, value):\n        if not 0 <= value <= 5:\n            raise ValueError(\"invalid score\")\n        self._score = value\nassert Rating(4).score == 4",
+      "tests": "r=Rating(4); assert r.score==4; r.score=2; assert r.score==2; raises(ValueError,lambda:Rating(7)); raises(ValueError,lambda:setattr(r,\"score\",-1))"
+    },
+    "new": {
+      "prompt": "Write a class Rating with a property score accepting only values from 0 through 5, raising ValueError otherwise.",
+      "solution": "class Rating:\n    def __init__(self, score):\n        self.score = score\n    @property\n    def score(self):\n        return self._score\n    @score.setter\n    def score(self, value):\n        if not 0 <= value <= 5:\n            raise ValueError(\"invalid score\")\n        self._score = value\nassert Rating(4).score == 4",
+      "tests": "r=Rating(4); assert r.score==4; r.score=2; assert r.score==2; raises(ValueError,lambda:Rating(7)); raises(ValueError,lambda:setattr(r,\"score\",-1))\nfor v in (0,5):\n    r.score=v; assert r.score==v\nraises(ValueError,lambda:setattr(r,\"score\",5.1)); assert r.score==5"
+    }
+  },
+  {
+    "course": "ICS33",
+    "lesson": "Class Design",
+    "position": 10,
+    "old": {
+      "prompt": "Define a frozen dataclass Book with keyword-only title and pages, validating that pages is positive.",
+      "solution": "from dataclasses import dataclass\n@dataclass(frozen=True, kw_only=True)\nclass Book:\n    title: str\n    pages: int\n    def __post_init__(self):\n        if self.pages <= 0:\n            raise ValueError(\"invalid pages\")\nassert Book(title=\"Python\", pages=100).pages == 100",
+      "tests": "b=Book(title=\"Python\",pages=100); assert b.pages==100; raises(ValueError,lambda:Book(title=\"bad\",pages=0)); raises(AttributeError,lambda:setattr(b,\"pages\",50)); raises(TypeError,lambda:Book(\"P\",1))"
+    },
+    "new": {
+      "prompt": "Define a frozen dataclass Book with keyword-only title and pages, validating that pages is positive.",
+      "solution": "from dataclasses import dataclass\n@dataclass(frozen=True, kw_only=True)\nclass Book:\n    title: str\n    pages: int\n    def __post_init__(self):\n        if self.pages <= 0:\n            raise ValueError(\"invalid pages\")\nassert Book(title=\"Python\", pages=100).pages == 100",
+      "tests": "b=Book(title=\"Python\",pages=100); assert b.pages==100; raises(ValueError,lambda:Book(title=\"bad\",pages=0)); raises(AttributeError,lambda:setattr(b,\"pages\",50)); raises(TypeError,lambda:Book(\"P\",1))\nfrom dataclasses import is_dataclass; assert is_dataclass(Book); assert Book(title=\"One\", pages=1).title==\"One\"; raises(ValueError,lambda:Book(title=\"bad\",pages=-1))"
+    }
+  },
+  {
+    "course": "ICS33",
+    "lesson": "Class Design",
+    "position": 11,
+    "old": {
+      "prompt": "Define an abstract class Shape with abstract area(), and a concrete Square whose area is side squared.",
+      "solution": "from abc import ABC, abstractmethod\nclass Shape(ABC):\n    @abstractmethod\n    def area(self):\n        raise NotImplementedError\nclass Square(Shape):\n    def __init__(self, side):\n        self.side = side\n    def area(self):\n        return self.side ** 2\nassert Square(4).area() == 16",
+      "tests": "raises(TypeError,Shape); assert Square(4).area()==16; assert Square(0).area()==0"
+    },
+    "new": {
+      "prompt": "Define an abstract class Shape with abstract area(), and a concrete Square whose area is side squared.",
+      "solution": "from abc import ABC, abstractmethod\nclass Shape(ABC):\n    @abstractmethod\n    def area(self):\n        raise NotImplementedError\nclass Square(Shape):\n    def __init__(self, side):\n        self.side = side\n    def area(self):\n        return self.side ** 2\nassert Square(4).area() == 16",
+      "tests": "raises(TypeError,Shape); assert Square(4).area()==16; assert Square(0).area()==0\nassert isinstance(Square(2),Shape); assert Square(1.5).area()==2.25\nclass Incomplete(Shape): pass\nraises(TypeError,Incomplete)"
+    }
+  }
+]

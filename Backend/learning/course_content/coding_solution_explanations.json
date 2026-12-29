@@ -7,10 +7,6 @@
     "solution_sha256": "b8a724b3e00bfd6f3ca3d629c6b3606b78efddd435b489d91255469b1c24cffb",
     "explanation": "append mutates words into ['cat', 'dog', 'bird']. The index -1 reads the final element, and len returns 3, so print displays bird 3."
   },
-  "Given text = \"  Maya,95  \", extract the name and score using string methods; convert the score to int and print score + 5.": {
-    "solution_sha256": "16e7e84906bf49163c0f229809efbe075a74236d24c262e9f941047a2843e9f0",
-    "explanation": "strip removes spaces at both ends, split(',') separates two fields, and unpacking binds them to name and score. int(score) converts '95' to 95 before adding 5; the output is Maya 100."
-  },
   "Use a for loop to print the multiples of three from 3 through 15 inclusive.": {
     "solution_sha256": "5794543aeb99372b687560cbc7a7df60733c37373dc2dace76b8b31d94ebc479",
     "explanation": "range(3, 16, 3) starts at 3, advances by 3, and excludes 16. The loop prints 3, 6, 9, 12, 15 on separate lines."
@@ -211,10 +207,6 @@
     "solution_sha256": "79e1574a059770cc8e00b42920d79b08cae3ba3f244a4687f9e779f5adbccce1",
     "explanation": "WHERE stock <= ? keeps eligible rows, ORDER BY stock sorts them, and fetchall returns the selected name/stock tuples. The one-element tuple (maximum,) binds the parameter."
   },
-  "Write SQL (assign it to a Python string named sql) creating enrollment(student_id, course_id) with a composite primary key and foreign keys referencing student(id) and course(id).": {
-    "solution_sha256": "68a1634afd3334179fc0125c76dd2019e5a73c6104e6b1457f96a2e98d4df5cc",
-    "explanation": "The two columns form one composite primary key, so the same student-course pair cannot occur twice. The foreign-key declarations identify the referenced student and course records."
-  },
   "Write positive_flat(rows) to flatten a nested list of integers while keeping only positive numbers, using a comprehension.": {
     "solution_sha256": "9b63dda4c00b260216bca8fec8dff3e4be79fe72dc9ff910b433c689e3e0c9a2",
     "explanation": "Read the nested comprehension left to right: for each row, visit each x and keep only x > 0. [[1, -2], [3]] therefore flattens to [1, 3]."
@@ -298,5 +290,13 @@
   "Define an abstract class Shape with abstract area(), and a concrete Square whose area is side squared.": {
     "solution_sha256": "06e05a373a7a2064a66a4d25eadb56f38dfb64e9ca0948fa69e1ab74f13c21a2",
     "explanation": "ABC and abstractmethod prevent construction of a Shape lacking an implementation of area. Square supplies area and stores side; a square with side 4 returns 16."
+  },
+  "Given text = \"  Maya,95  \", extract the name and score using string methods; convert the score to int and print both the name and score + 5, separated by a space.": {
+    "solution_sha256": "16e7e84906bf49163c0f229809efbe075a74236d24c262e9f941047a2843e9f0",
+    "explanation": "strip removes spaces at both ends, split(',') separates two fields, and unpacking binds them to name and score. int(score) converts '95' to 95 before adding 5; the output is Maya 100."
+  },
+  "Write SQL (assign it to a Python string named sql) creating enrollment(student_id, course_id) with a composite primary key and NOT NULL foreign keys referencing student(id) and course(id).": {
+    "solution_sha256": "68a1634afd3334179fc0125c76dd2019e5a73c6104e6b1457f96a2e98d4df5cc",
+    "explanation": "The two columns form one composite primary key, so the same student-course pair cannot occur twice. The foreign-key declarations identify the referenced student and course records."
   }
 }

@@ -145,6 +145,8 @@ Avoid wildcard imports because they hide a name’s origin and can replace exist
 
 ### Example
 
+Create two files named prices.py and receipt.py in the same folder. Run receipt.py, not prices.py, to see the output below.
+
 ```python
 # prices.py
 TAX_RATE = 0.08
@@ -513,6 +515,10 @@ except ValueError:
     assert not session.active
 ```
 
+```text
+ValueError
+```
+
 The name after `as` receives the value returned by `__enter__`, not necessarily the manager. If entering succeeds, `__exit__` runs when leaving the suite, including through return or an exception. The three exception arguments are all None on normal exit. A truthy return suppresses an exception; a false return propagates it. If entering fails, that manager's exit method is not called.
 
 ```python
@@ -792,7 +798,7 @@ Linear search best case Θ(1), worst Θ(n), average successful search Θ(n) unde
 
 A database stores persistent information and lets multiple operations retrieve or modify it reliably. In a **relational database**, information is represented by tables. A row represents one record; a column represents one attribute with a declared role or type.
 
-A **primary key** uniquely identifies a row. A **foreign key** stores the primary key of a related row, representing a relationship without duplicating the related data. Normalized designs separate distinct entities, such as students and courses, then use a junction table for a many-to-many enrollment relationship.
+A **primary key** uniquely identifies a row. A **foreign key** refers to a primary key or another eligible unique key in a related table, representing a relationship without duplicating the related data. Normalized designs separate distinct entities, such as students and courses, then use a junction table for a many-to-many enrollment relationship.
 
 SQL is declarative: a query describes the result wanted rather than a step-by-step traversal. `SELECT` chooses columns, `FROM` chooses tables, `WHERE` filters rows, `JOIN` connects related rows, `GROUP BY` forms groups, and `ORDER BY` orders the final result.
 
@@ -886,7 +892,7 @@ connection.execute(
     "CREATE TABLE course(code TEXT PRIMARY KEY, title TEXT NOT NULL)"
 )
 
-# Enter the context; cleanup is guaranteed when this block ends.
+# Commit on success or roll back on an exception; the connection remains open.
 with connection:
     connection.execute(
         "INSERT INTO course(code, title) VALUES (?, ?)",
@@ -947,9 +953,22 @@ A connection used as a context manager controls transactions; it does not close 
 **Difference.** A parameter is data, not a fragment of SQL syntax.
 
 ```python
-code = "ICS 33"
-cursor = connection.execute("SELECT title FROM course WHERE code = ?", (code,))
+import sqlite3
+from contextlib import closing
+
+with closing(sqlite3.connect(":memory:")) as connection:
+    connection.execute("CREATE TABLE course(code TEXT PRIMARY KEY, title TEXT)")
+    connection.execute("INSERT INTO course VALUES (?, ?)", ("ICS 33", "Intermediate Programming"))
+    code = "ICS 33"
+    cursor = connection.execute("SELECT title FROM course WHERE code = ?", (code,))
+    print(cursor.fetchone()[0])
 ```
+
+```text
+Intermediate Programming
+```
+
+The SQL text is fixed. The tuple supplies a value for the placeholder; its comma makes it a one-element tuple. The connection is opened and closed within this example.
 
 ### fetchone and fetchall
 
@@ -1638,6 +1657,10 @@ print([cls.__name__ for cls in Job.__mro__])
 # ['Job', 'Audit', 'Validate', 'Base', 'object']
 ```
 
+```text
+['Job', 'Audit', 'Validate', 'Base', 'object']
+```
+
 The MRO is a consistent linearization of bases that keeps subclasses before their ancestors and respects declared local base order. In the diamond hierarchy above, cooperative super calls run Base once. A direct call such as Base.run(self) bypasses the next class in the MRO. If a subclass defines its own initializer it must explicitly delegate base initialization as needed. Use `isinstance` for subclass-aware tests and `issubclass` for classes. Prefer composition when an object needs another object's service rather than truly being a subtype.
 
 ## Quick Review: Common Traps
@@ -1825,6 +1848,10 @@ def paths(row, column):
 
 assert paths(3, 3) == 20
 print(paths.cache_info())
+```
+
+```text
+CacheInfo(hits=4, misses=15, maxsize=None, currsize=15)
 ```
 
 For nonnegative coordinates, the function counts paths using up/right moves. Many branches request the same pair of coordinates, so caching reduces repeated work to at most (row+1)(column+1) states. Cache keys must represent all relevant inputs, including any changing external state. Inputs to lru_cache must be hashable; a cache can hold onto arguments and results and may grow indefinitely when maxsize=None.
@@ -2153,13 +2180,29 @@ A decorator written as `@repeat(3)` has two stages. First, `repeat(3)` is called
 Decorators are applied from the bottom upward:
 
 ```python
+def outer(function):
+    print("Apply outer")
+    return function
+
+def inner(function):
+    print("Apply inner")
+    return function
+
 @outer
 @inner
 def work():
-    ...
+    print("Run work")
+
+work()
 ```
 
-is equivalent to `work = outer(inner(work))`.
+```text
+Apply inner
+Apply outer
+Run work
+```
+
+The inner decorator is applied first, then the outer decorator. This is equivalent to defining work and then assigning `work = outer(inner(work))`. The decorated function's body runs only when work() is called.
 
 A callable object can also act as a decorator when it needs configurable state. A **class decorator** receives a class and returns a class or replacement. The standard `@dataclass` decorator inspects annotations and adds methods. Registration decorators can store classes without replacing them.
 
