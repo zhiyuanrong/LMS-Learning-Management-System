@@ -4,6 +4,7 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 
 from learning.models import Course, LessonSection
+from learning.course_walkthroughs import add_walkthroughs_v1
 
 
 CONTENT_PATH = Path(__file__).resolve().parents[2] / "course_content" / "ics33.md"
@@ -43,10 +44,10 @@ def read_lessons():
     if not lessons or any(not sections for _, sections in lessons):
         raise CommandError("The ICS 33 content file has an incomplete lesson.")
 
-    return [
+    return add_walkthroughs_v1("ICS33", [
         (name, [(title, "\n".join(lines).strip()) for title, lines in sections])
         for name, sections in lessons
-    ]
+    ])
 
 
 class Command(BaseCommand):

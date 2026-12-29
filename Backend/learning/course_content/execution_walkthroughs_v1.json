@@ -1,0 +1,332 @@
+[
+  {
+    "course": "ICS31",
+    "lesson": "Python Fundamentals",
+    "section": "Expressions and Operators",
+    "body": "### Execution walkthrough: Follow the evaluation order\n\nOperators take operands and produce a new value. Parentheses determine which expression is evaluated first; assignment stores the final value.\n\n```python\ntotal = (3 + 2) * 4\nremainder = total % 6\nprint(total, remainder)\n```\n\n**Step-by-step execution**\n\n1. Calculate `3 + 2` first: 5.\n2. Multiply 5 by 4, then bind `total` to 20.\n3. Divide 20 by 6 conceptually: quotient 3, remainder 2. Store 2 in `remainder`.\n4. `print` receives two values, displays them separated by a space, and returns `None`.\n\n```text\n20 2\n```"
+  },
+  {
+    "course": "ICS31",
+    "lesson": "Python Fundamentals",
+    "section": "Variables and Assignment",
+    "body": "### Execution walkthrough: Names are not boxes inside other boxes\n\nAssignment evaluates its right-hand side before changing the name on the left. Assigning another name to an integer does not make future assignments update both names.\n\n```python\nx = 4\ny = x\nx = x + 3\nprint(x, y)\n```\n\n**Step-by-step execution**\n\n1. `x = 4`: name x refers to 4.\n2. `y = x`: y refers to the same integer 4.\n3. `x + 3` produces 7; only x is rebound.\n4. y still refers to 4. Integers cannot be modified in place.\n\n```text\n7 4\n```"
+  },
+  {
+    "course": "ICS31",
+    "lesson": "Python Fundamentals",
+    "section": "Strings and Indexing",
+    "body": "### Execution walkthrough: Read a string from left to right\n\nIndexing returns one character; slicing returns a new string. The stop index is excluded. A negative index counts backward from the end.\n\n```python\nword = \"Python\"\nprint(word[0], word[-1])\nprint(word[1:4])\nprint(word)\n```\n\n**Step-by-step execution**\n\n1. Indices 0–5 correspond to P, y, t, h, o, n.\n2. `word[0]` selects P; `word[-1]` selects n.\n3. `word[1:4]` visits indices 1, 2, 3, never 4.\n4. The original string remains unchanged. An out-of-range single index raises IndexError.\n\n```text\nP n\nyth\nPython\n```"
+  },
+  {
+    "course": "ICS31",
+    "lesson": "Python Fundamentals",
+    "section": "Lists and List Methods",
+    "body": "### Execution walkthrough: Append, pop, and the return value\n\n`append(value)` mutates the existing list and returns None. `pop(index)` removes an element and returns that element; omit the index to remove the last item.\n\n```python\nitems = [\"pen\", \"book\"]\nresult = items.append(\"bag\")\nremoved = items.pop(1)\nprint(items)\nprint(result, removed)\n```\n\n**Step-by-step execution**\n\n1. Start with two elements, at indices 0 and 1.\n2. `append(\"bag\")` adds a third element; result becomes None.\n3. `pop(1)` removes \"book\"; \"bag\" shifts to index 1.\n4. The list now contains pen and bag, while removed stores book.\n\n```text\n['pen', 'bag']\nNone book\n```\n\n### Execution walkthrough: Sort in place or make a new list\n\n`sort(reverse=True)` mutates the list and returns None; sorted(iterable, reverse=True) returns a new list. extend(iterable) adds the individual elements of its argument.\n\n```python\nvalues = [3, 1, 2]\nordered = sorted(values)\nresult = values.sort(reverse=True)\nvalues.extend([4, 5])\nprint(ordered)\nprint(values)\nprint(result)\n```\n\n**Step-by-step execution**\n\n1. sorted(values) returns [1, 2, 3] without changing values.\n2. sort(reverse=True) rearranges values to [3, 2, 1] and returns None.\n3. extend visits the two elements 4 and 5, appending them individually.\n4. ordered refers to its own list, so later operations do not modify it.\n\n```text\n[1, 2, 3]\n[3, 2, 1, 4, 5]\nNone\n```"
+  },
+  {
+    "course": "ICS31",
+    "lesson": "Python Fundamentals",
+    "section": "Splitting Text, Reading Input, and Importing Modules",
+    "body": "### Execution walkthrough: Convert a line into useful values\n\n`strip()` removes leading/trailing whitespace, `split(\",\")` returns a list of pieces, and `int(text)` converts valid integer text. None of these methods changes the original string.\n\n```python\nline = \"  Maya,95  \"\nparts = line.strip().split(\",\")\nname, score_text = parts\nscore = int(score_text)\nprint(name, score + 5)\n```\n\n**Step-by-step execution**\n\n1. `line.strip()` produces \"Maya,95\".\n2. `.split(\",\")` produces [\"Maya\", \"95\"].\n3. Unpacking binds name and score_text separately; score_text is still a string.\n4. `int(\"95\")` produces the integer 95, so + 5 performs arithmetic.\n\n```text\nMaya 100\n```"
+  },
+  {
+    "course": "ICS31",
+    "lesson": "Loops, Data Types, and Conditionals",
+    "section": "Introduction to Loops",
+    "body": "### Execution walkthrough: Trace an accumulator\n\nA for loop assigns the next element to its loop variable before executing the indented body. `range(start, stop)` excludes stop.\n\n```python\ntotal = 0\nfor n in range(1, 4):\n    total += n\n    print(n, total)\n```\n\n**Step-by-step execution**\n\n1. Initialize total = 0 before the loop.\n2. Iteration 1: n = 1, total = 0 + 1 = 1.\n3. Iteration 2: n = 2, total = 1 + 2 = 3.\n4. Iteration 3: n = 3, total = 3 + 3 = 6. There is no iteration with n = 4.\n\n```text\n1 1\n2 3\n3 6\n```"
+  },
+  {
+    "course": "ICS31",
+    "lesson": "Loops, Data Types, and Conditionals",
+    "section": "Type Conversion",
+    "body": "### Execution walkthrough: Conversion is not automatic\n\n`int()` creates an integer from valid integer text, while `str()` creates text. The input value remains unchanged.\n\n```python\nraw = \"12\"\nnumber = int(raw)\nprint(raw + \"3\")\nprint(number + 3)\nprint(type(raw).__name__)\n```\n\n**Step-by-step execution**\n\n1. raw is the string \"12\"; int(raw) returns 12.\n2. Two strings joined using + concatenate: \"123\".\n3. Two integers added using + produce 15.\n4. The type of raw is still str. int(\"abc\") would raise ValueError.\n\n```text\n123\n15\nstr\n```"
+  },
+  {
+    "course": "ICS31",
+    "lesson": "Loops, Data Types, and Conditionals",
+    "section": "Printing and Conditionals",
+    "body": "### Execution walkthrough: Only one branch runs\n\nAn if/elif/else chain tests conditions from top to bottom and executes only the first true branch, otherwise else.\n\n```python\nscore = 85\nif score >= 90:\n    print(\"A\")\nelif score >= 80:\n    print(\"B\")\nelse:\n    print(\"Keep practicing\")\nprint(\"Done\")\n```\n\n**Step-by-step execution**\n\n1. 85 >= 90 is False, so skip the first body.\n2. 85 >= 80 is True, so execute the elif body.\n3. Skip else even though it has no condition.\n4. The last print is not indented under the chain, so it always runs.\n\n```text\nB\nDone\n```"
+  },
+  {
+    "course": "ICS31",
+    "lesson": "Functions, Tuples, and Control Flow",
+    "section": "Defining and Calling Functions",
+    "body": "### Execution walkthrough: A function call creates a temporary frame\n\nParameters are local names bound to arguments when the call occurs. return ends the call and sends a value back to the calling expression.\n\n```python\ndef add_tax(price, tax):\n    total = price + tax\n    return total\n\nbill = add_tax(20, 3)\nprint(bill)\n```\n\n**Step-by-step execution**\n\n1. Executing def creates a function; it does not execute the body.\n2. On the call, bind price = 20 and tax = 3 in a new frame.\n3. Calculate local total = 23; return transfers 23 to the caller.\n4. The function frame ends, bill becomes 23, then print displays it.\n\n```text\n23\n```"
+  },
+  {
+    "course": "ICS31",
+    "lesson": "Functions, Tuples, and Control Flow",
+    "section": "Passing Arguments",
+    "body": "### Execution walkthrough: A shared mutable object can change\n\nPython binds parameters to objects, not to the caller's variable names. Mutating a shared list is visible to the caller; rebinding a parameter is not.\n\n```python\ndef update(numbers):\n    numbers.append(3)\n    numbers = [99]\n\nvalues = [1, 2]\nupdate(values)\nprint(values)\n```\n\n**Step-by-step execution**\n\n1. values refers to a list [1, 2].\n2. Call update: numbers refers to that same list.\n3. append changes the shared list to [1, 2, 3].\n4. Assignment makes the local parameter refer to a different list; values still refers to the first list.\n\n```text\n[1, 2, 3]\n```"
+  },
+  {
+    "course": "ICS31",
+    "lesson": "Functions, Tuples, and Control Flow",
+    "section": "Index-Based and Nested Loops",
+    "body": "### Execution walkthrough: Trace the inner loop restart\n\nThe inner loop runs to completion once for each outer iteration. The inner loop variable is assigned anew on each run.\n\n```python\nfor row in range(2):\n    for col in range(3):\n        print(row, col)\n```\n\n**Step-by-step execution**\n\n1. row = 0: col takes 0, 1, 2 in order.\n2. When the inner range is exhausted, the outer loop advances to row = 1.\n3. For row = 1, the inner loop starts again at col = 0.\n4. Two outer iterations times three inner iterations yield six print calls.\n\n```text\n0 0\n0 1\n0 2\n1 0\n1 1\n1 2\n```"
+  },
+  {
+    "course": "ICS31",
+    "lesson": "Functions, Tuples, and Control Flow",
+    "section": "Two-Dimensional Lists",
+    "body": "### Execution walkthrough: Locate and update a cell\n\nA grid is a list of row lists. `grid[row][column]` indexes twice; assignment changes the selected row's element.\n\n```python\ngrid = [[1, 2], [3, 4]]\nrow = grid[1]\nrow[0] = 9\nprint(grid[1][0])\nprint(grid)\n```\n\n**Step-by-step execution**\n\n1. grid[1] returns the second row object [3, 4], not a copy.\n2. row and grid[1] refer to that same list.\n3. row[0] = 9 changes its first element.\n4. The second index of grid[1][0] now selects 9.\n\n```text\n9\n[[1, 2], [9, 4]]\n```"
+  },
+  {
+    "course": "ICS31",
+    "lesson": "Functions, Tuples, and Control Flow",
+    "section": "Sentinel Loops, Break, Continue, and Bubble Sort",
+    "body": "### Execution walkthrough: See which loop iterations finish\n\ncontinue skips the remaining body and advances the loop. break exits the nearest loop immediately.\n\n```python\nfor n in [1, 0, 2, -1, 3]:\n    if n == 0:\n        continue\n    if n < 0:\n        break\n    print(n)\n```\n\n**Step-by-step execution**\n\n1. n = 1 passes both tests; print 1.\n2. n = 0 triggers continue; neither the second test nor print runs.\n3. n = 2 passes both tests; print 2.\n4. n = -1 triggers break; the final element 3 is never visited.\n\n```text\n1\n2\n```"
+  },
+  {
+    "course": "ICS31",
+    "lesson": "Designing, Debugging, and Testing Programs",
+    "section": "String Methods",
+    "body": "### Execution walkthrough: Chain methods one return value at a time\n\n`strip()` returns a trimmed string; `lower()` returns lowercase text; `replace(old, new)` returns text with matching substrings replaced. Strings are immutable.\n\n```python\nraw = \"  Hello WORLD  \"\nclean = raw.strip().lower()\nresult = clean.replace(\"world\", \"Python\")\nprint(result)\nprint(raw == result)\n```\n\n**Step-by-step execution**\n\n1. strip returns \"Hello WORLD\".\n2. lower acts on that returned string and yields \"hello world\".\n3. replace receives the old and new substrings and returns \"hello Python\".\n4. raw was never reassigned, so its original value remains unchanged.\n\n```text\nhello Python\nFalse\n```"
+  },
+  {
+    "course": "ICS31",
+    "lesson": "Designing, Debugging, and Testing Programs",
+    "section": "Searching, Filtering, and Accumulating Sequences",
+    "body": "### Execution walkthrough: Filter and sum without losing the original\n\n`append(value)` keeps an accepted value. An accumulator combines accepted values; the condition controls both operations.\n\n```python\nkept = []\ntotal = 0\nfor value in [3, 8, 2, 6]:\n    if value >= 5:\n        kept.append(value)\n        total += value\nprint(kept, total)\n```\n\n**Step-by-step execution**\n\n1. 3 fails, so kept = [] and total = 0.\n2. 8 passes, so kept = [8] and total = 8.\n3. 2 fails, leaving both unchanged.\n4. 6 passes, so kept = [8, 6] and total = 14.\n\n```text\n[8, 6] 14\n```"
+  },
+  {
+    "course": "ICS31",
+    "lesson": "Designing, Debugging, and Testing Programs",
+    "section": "Testing",
+    "body": "### Execution walkthrough: Trace the assertion\n\nA test calls a function with known input, compares the returned value with an independently chosen expected value, and fails if the comparison is false.\n\n```python\ndef double(n):\n    return n * 2\n\nassert double(3) == 6\nassert double(-2) == -4\nprint(\"Both passed\")\n```\n\n**Step-by-step execution**\n\n1. double(3) returns 6. The comparison is True, so execution continues.\n2. double(-2) returns -4. The second assertion also succeeds.\n3. The final print runs because no assertion raised AssertionError.\n4. In normal Python execution, a failed assertion stops this example before the print.\n\n```text\nBoth passed\n```"
+  },
+  {
+    "course": "ICS31",
+    "lesson": "Files and Dictionaries",
+    "section": "Reading and Writing Text Files",
+    "body": "### Execution walkthrough: Read one line and advance the cursor\n\nA file-like object maintains a read position. `readline()` returns one line including its newline when present, and returns an empty string at EOF. StringIO lets us demonstrate the same behavior without creating a disk file.\n\n```python\nfrom io import StringIO\n\nwith StringIO(\"cat\\ndog\\n\") as file:\n    print(repr(file.readline()))\n    print(repr(file.readline()))\n    print(repr(file.readline()))\n```\n\n**Step-by-step execution**\n\n1. with enters the context with its read position at the start.\n2. First readline consumes cat plus newline; the cursor advances to dog.\n3. Second readline consumes dog plus newline; the cursor reaches the end.\n4. Third readline returns an empty string. Leaving with closes the stream.\n\n```text\n'cat\\n'\n'dog\\n'\n''\n```"
+  },
+  {
+    "course": "ICS31",
+    "lesson": "Files and Dictionaries",
+    "section": "Dictionaries",
+    "body": "### Execution walkthrough: Count a value even when the key is missing\n\n`dict.get(key, default)` returns the existing value or the supplied default; it does not insert a missing key by itself. Assignment inserts or replaces a key.\n\n```python\ncounts = {}\nfor letter in \"aba\":\n    counts[letter] = counts.get(letter, 0) + 1\nprint(counts)\n```\n\n**Step-by-step execution**\n\n1. First a: get(\"a\", 0) returns 0; store a: 1.\n2. b: get(\"b\", 0) returns 0; store b: 1.\n3. Second a: get(\"a\", 0) returns 1; replace a with 2.\n4. No KeyError occurs because get supplies a default for missing keys.\n\n```text\n{'a': 2, 'b': 1}\n```"
+  },
+  {
+    "course": "ICS31",
+    "lesson": "Namespaces, Classes, and Advanced Topics",
+    "section": "Names and Scope",
+    "body": "### Execution walkthrough: A local name can shadow a global name\n\nA name assigned inside a function is normally local unless declared global or nonlocal. Reading and updating that local name does not change the outer binding.\n\n```python\ncount = 10\n\ndef demo():\n    count = 2\n    return count + 1\n\nprint(demo())\nprint(count)\n```\n\n**Step-by-step execution**\n\n1. The module binds count to 10.\n2. Calling demo creates a local frame with count = 2.\n3. The local count is used in the expression, returning 3.\n4. The global count still refers to 10 after the function returns.\n\n```text\n3\n10\n```"
+  },
+  {
+    "course": "ICS31",
+    "lesson": "Namespaces, Classes, and Advanced Topics",
+    "section": "Defining Classes",
+    "body": "### Execution walkthrough: Follow self across two objects\n\nA method call passes the instance as self automatically. __init__ initializes attributes on each newly created instance.\n\n```python\nclass Counter:\n    def __init__(self):\n        self.value = 0\n\n    def increment(self):\n        self.value += 1\n\na = Counter()\nb = Counter()\na.increment()\na.increment()\nprint(a.value, b.value)\n```\n\n**Step-by-step execution**\n\n1. Counter() constructs a new instance and calls __init__ with that instance as self.\n2. a and b have separate value attributes, initially 0.\n3. a.increment() binds self to a; it updates only a.value.\n4. The second call increments a again; b stays at 0.\n\n```text\n2 0\n```"
+  },
+  {
+    "course": "ICS31",
+    "lesson": "Namespaces, Classes, and Advanced Topics",
+    "section": "Exceptions",
+    "body": "### Execution walkthrough: Follow the failed expression\n\nWhen a statement raises an exception, Python skips the remaining statements in the try block. A matching except handles it, and execution resumes afterward.\n\n```python\ntry:\n    number = int(\"hello\")\n    print(number)\nexcept ValueError:\n    print(\"Not a number\")\n\nprint(\"Continue\")\n```\n\n**Step-by-step execution**\n\n1. int(\"hello\") cannot produce an integer and raises ValueError.\n2. Assignment never completes, and print(number) is skipped.\n3. The matching except block prints the error message.\n4. Execution continues after the try/except statement.\n\n```text\nNot a number\nContinue\n```"
+  },
+  {
+    "course": "ICS31",
+    "lesson": "Namespaces, Classes, and Advanced Topics",
+    "section": "Recursion",
+    "body": "### Execution walkthrough: Follow calls down and return values back up\n\nA recursive function needs a base case and a recursive call with a smaller problem. Each invocation keeps its own local n.\n\n```python\ndef sum_to(n):\n    if n == 0:\n        return 0\n    return n + sum_to(n - 1)\n\nprint(sum_to(3))\n```\n\n**Step-by-step execution**\n\n1. sum_to(3) waits for 3 + sum_to(2).\n2. sum_to(2) waits for 2 + sum_to(1); sum_to(1) waits for 1 + sum_to(0).\n3. sum_to(0) returns 0 immediately.\n4. Unwind: sum_to(1) returns 1; sum_to(2) returns 3; sum_to(3) returns 6.\n\n```text\n6\n```"
+  },
+  {
+    "course": "ICS32",
+    "lesson": "Files, Paths, and Exceptions",
+    "section": "File Systems and Paths",
+    "body": "### Execution walkthrough: Construct paths without opening files\n\nPath joins create new path objects. `name` is the final component, `suffix` is the final extension, and `parent` is the containing path.\n\n```python\nfrom pathlib import PurePosixPath\n\nfolder = PurePosixPath(\"data\")\npath = folder / \"scores.csv\"\nprint(path)\nprint(path.name, path.suffix)\nprint(path.parent)\n```\n\n**Step-by-step execution**\n\n1. folder represents the path data, not an open directory.\n2. The / operator joins components and creates a new path.\n3. name and suffix read properties of the joined path; they are not method calls.\n4. parent returns another path. No filesystem access is performed.\n\n```text\ndata/scores.csv\nscores.csv .csv\ndata\n```"
+  },
+  {
+    "course": "ICS32",
+    "lesson": "Files, Paths, and Exceptions",
+    "section": "File I/O and Error Handling",
+    "body": "### Execution walkthrough: Catch only the conversion problem\n\nA with statement manages the resource. Exceptions from a conversion may be handled around just that conversion, so the loop can keep processing later lines.\n\n```python\nfrom io import StringIO\n\nwith StringIO(\"5\\nunknown\\n7\\n\") as source:\n    for line in source:\n        try:\n            score = int(line.strip())\n        except ValueError:\n            continue\n        print(score)\n```\n\n**Step-by-step execution**\n\n1. Each iteration reads one line; strip removes the newline.\n2. First conversion yields 5, so print runs.\n3. The second conversion raises ValueError; continue skips print.\n4. The final line yields 7; leaving with closes the stream.\n\n```text\n5\n7\n```"
+  },
+  {
+    "course": "ICS32",
+    "lesson": "Modules, Testing, and Recursion",
+    "section": "Testing and Recursive Functions",
+    "body": "### Execution walkthrough: A base case is also a test case\n\nThe recursive implementation and its tests should independently state the expected behavior. The base case returns without another call.\n\n```python\ndef length(items):\n    if not items:\n        return 0\n    return 1 + length(items[1:])\n\nassert length([]) == 0\nassert length([\"a\", \"b\"]) == 2\nprint(\"Passed\")\n```\n\n**Step-by-step execution**\n\n1. length([]) hits the base case and returns 0.\n2. length([\"a\", \"b\"]) computes 1 + length([\"b\"]).\n3. length([\"b\"]) computes 1 + length([]), which returns 0.\n4. The two suspended calls return 1 and 2. Both assertions pass. Slicing copies lists, so this is instructional rather than efficient.\n\n```text\nPassed\n```"
+  },
+  {
+    "course": "ICS32",
+    "lesson": "Networks and Protocols",
+    "section": "TCP Sockets",
+    "body": "### Execution walkthrough: Read a stream in chunks, not messages\n\nTCP is a byte stream: a receive call can return fewer bytes than requested. This in-memory simulation shows why you accumulate bytes rather than assume a chunk is a full message.\n\n```python\nchunks = [b\"HE\", b\"LLO\\n\", b\"NEXT\\n\"]\nbuffer = b\"\"\nfor chunk in chunks:\n    buffer += chunk\n    while b\"\\n\" in buffer:\n        message, buffer = buffer.split(b\"\\n\", 1)\n        print(message.decode(\"utf-8\"))\n```\n\n**Step-by-step execution**\n\n1. First chunk: buffer = b\"HE\", contains no delimiter.\n2. Second chunk: buffer = b\"HELLO\\n\". split(delimiter, 1) returns the message and remaining bytes.\n3. decode(\"utf-8\") converts the complete message bytes to text.\n4. Third chunk contains another complete line. A real socket's recv supplies chunks; an empty receive indicates EOF.\n\n```text\nHELLO\nNEXT\n```"
+  },
+  {
+    "course": "ICS32",
+    "lesson": "Networks and Protocols",
+    "section": "Messages and Protocols",
+    "body": "### Execution walkthrough: Parse a protocol message carefully\n\nA protocol defines the format of a message. split(separator, maxsplit) limits splitting; partition always returns the part before, the separator, and the part after.\n\n```python\nline = \"SCORE 95\"\ncommand, sep, value = line.partition(\" \")\nif sep and command == \"SCORE\":\n    print(int(value) + 5)\n```\n\n**Step-by-step execution**\n\n1. partition(\" \") returns (\"SCORE\", \" \", \"95\").\n2. A nonempty sep confirms that the expected delimiter was present.\n3. Check command before converting value; conversion yields integer 95.\n4. The output is 100. Production parsers must also reject invalid numeric values.\n\n```text\n100\n```"
+  },
+  {
+    "course": "ICS32",
+    "lesson": "Classes and Interfaces",
+    "section": "Objects and Methods",
+    "body": "### Execution walkthrough: Read and mutate an object's state\n\nMethods receive self; a query method returns a value without modifying state, while a command method can change stored state.\n\n```python\nclass Cart:\n    def __init__(self):\n        self.items = []\n\n    def add(self, item):\n        self.items.append(item)\n\n    def size(self):\n        return len(self.items)\n\ncart = Cart()\nprint(cart.add(\"book\"))\nprint(cart.size())\n```\n\n**Step-by-step execution**\n\n1. __init__ creates a private-to-this-instance list attribute.\n2. add receives cart as self and appends book to the list.\n3. add has no explicit return, so print displays None.\n4. size calls len and returns 1 without changing the list.\n\n```text\nNone\n1\n```"
+  },
+  {
+    "course": "ICS32",
+    "lesson": "HTTP and Web APIs",
+    "section": "URLs, Requests, and Responses",
+    "body": "### Execution walkthrough: Encode query parameters rather than concatenating raw text\n\nurlencode takes a mapping or sequence of pairs and returns encoded query text. This example builds a URL but performs no network request.\n\n```python\nfrom urllib.parse import urlencode\n\nparams = {\"q\": \"python loops\", \"page\": 2}\nquery = urlencode(params)\nurl = \"https://example.com/search?\" + query\nprint(url)\n```\n\n**Step-by-step execution**\n\n1. The dictionary holds unencoded values, including a space.\n2. urlencode converts values to query text; the space becomes +.\n3. Combine the base URL, ?, and query string.\n4. An HTTP client would send the resulting URL; no server response is involved here.\n\n```text\nhttps://example.com/search?q=python+loops&page=2\n```"
+  },
+  {
+    "course": "ICS32",
+    "lesson": "HTTP and Web APIs",
+    "section": "JSON and API Errors",
+    "body": "### Execution walkthrough: Distinguish JSON text from Python objects\n\n`json.loads(text)` parses JSON into Python values. `dict.get()` returns a fallback only when a key is missing, not when the existing value is None.\n\n```python\nimport json\n\npayload = '{\"scores\": [90, 80]}'\ndata = json.loads(payload)\nscores = data.get(\"scores\", [])\nprint(type(data).__name__)\nprint(sum(scores) / len(scores))\n```\n\n**Step-by-step execution**\n\n1. payload begins as a string, not a dictionary.\n2. loads parses an object into dict with a list value.\n3. get retrieves the list; otherwise the default would be [].\n4. sum gives 170 and len gives 2; dividing gives 85.0. Real code must guard against an empty list and malformed JSON.\n\n```text\ndict\n85.0\n```"
+  },
+  {
+    "course": "ICS32",
+    "lesson": "Two-Dimensional Lists and Test-Driven Development",
+    "section": "Grids and Boundaries",
+    "body": "### Execution walkthrough: Check bounds before indexing\n\nPython negative indices are valid but often wrong for grid navigation. Check both row and column before reading a neighboring cell.\n\n```python\ngrid = [[1, 2], [3, 4]]\nrow, col = 0, 0\nfor dr, dc in [(-1, 0), (0, 1), (1, 0)]:\n    r, c = row + dr, col + dc\n    if 0 <= r < len(grid) and 0 <= c < len(grid[r]):\n        print(grid[r][c])\n```\n\n**Step-by-step execution**\n\n1. (-1, 0) produces row -1; reject it before grid indexing.\n2. (0, 1) produces row 0, column 1; value is 2.\n3. (1, 0) produces row 1, column 0; value is 3.\n4. and short-circuits if the row check fails, preventing an invalid row access.\n\n```text\n2\n3\n```"
+  },
+  {
+    "course": "ICS32",
+    "lesson": "Third-Party Libraries and Pygame",
+    "section": "Pygame Events and Sound",
+    "body": "### Execution walkthrough: Update state from events\n\nAn event loop consumes events, changes application state, then renders. The following models the event processing logic without opening a window or playing audio.\n\n```python\nevents = [\"RIGHT\", \"RIGHT\", \"LEFT\", \"QUIT\", \"RIGHT\"]\nx = 0\nfor event in events:\n    if event == \"QUIT\":\n        break\n    if event == \"RIGHT\":\n        x += 10\n    elif event == \"LEFT\":\n        x -= 10\nprint(x)\n```\n\n**Step-by-step execution**\n\n1. First RIGHT sets x to 10; second RIGHT sets it to 20.\n2. LEFT subtracts 10, leaving x = 10.\n3. QUIT exits the loop; the following RIGHT is not processed.\n4. In Pygame, pygame.event.get() retrieves queued event objects; key/type tests serve the same purpose.\n\n```text\n10\n```"
+  },
+  {
+    "course": "ICS32",
+    "lesson": "GUI Programming with Tkinter",
+    "section": "Event-Driven Applications",
+    "body": "### Execution walkthrough: Register a callback without calling it\n\nA callback is a function passed to code that invokes it later. GUI toolkits call registered callbacks when input arrives.\n\n```python\ndef on_click():\n    print(\"Clicked\")\n\ncallbacks = [on_click]\nprint(\"Registered\")\nfor callback in callbacks:\n    callback()\n```\n\n**Step-by-step execution**\n\n1. def creates the function, without printing anything.\n2. The list stores the function itself, not the result of on_click().\n3. The registration message prints before any callback runs.\n4. Calling callback() executes the body. Tkinter Button(command=on_click) follows the same distinction.\n\n```text\nRegistered\nClicked\n```"
+  },
+  {
+    "course": "ICS33",
+    "lesson": "Modules and Namespaces",
+    "section": "Name Lookup and Scope",
+    "body": "### Execution walkthrough: Trace local, enclosing, and global names\n\nPython searches names in local, enclosing, global, then built-in scope. A nested function can read a name from its enclosing function.\n\n```python\nlabel = \"global\"\ndef outer():\n    label = \"enclosing\"\n    def inner():\n        return label\n    return inner()\n\nprint(outer())\nprint(label)\n```\n\n**Step-by-step execution**\n\n1. The global module defines label = \"global\".\n2. outer creates its own local label and defines inner.\n3. inner has no local label, so it finds outer's enclosing label.\n4. Returning the value does not modify the global variable.\n\n```text\nenclosing\nglobal\n```"
+  },
+  {
+    "course": "ICS33",
+    "lesson": "Modules and Namespaces",
+    "section": "Imports and Module Loading",
+    "body": "### Execution walkthrough: Understand a module object's identity\n\nimport binds a module name. importlib.import_module(name) returns the module object. Normal imports reuse a loaded module from sys.modules.\n\n```python\nimport math\nimport importlib\n\nother = importlib.import_module(\"math\")\nprint(math is other)\nprint(other.sqrt(25))\n```\n\n**Step-by-step execution**\n\n1. import math loads or retrieves the module and binds the name math.\n2. import_module(\"math\") finds the same cached module object.\n3. is compares identity, so the two references compare True.\n4. sqrt receives 25 and returns floating-point 5.0.\n\n```text\nTrue\n5.0\n```"
+  },
+  {
+    "course": "ICS33",
+    "lesson": "Objects, Function Parameters, and Context Managers",
+    "section": "Function Parameters",
+    "body": "### Execution walkthrough: Use defaults, positional and keyword arguments\n\nDefault values are used when arguments are omitted. Keyword arguments specify the parameter name; a keyword-only parameter follows *.\n\n```python\ndef price(cost, quantity=1, *, discount=0):\n    return cost * quantity - discount\n\nprint(price(5))\nprint(price(5, 3, discount=2))\n```\n\n**Step-by-step execution**\n\n1. First call binds cost=5, quantity=1, discount=0; returns 5.\n2. Second call binds cost=5 and quantity=3 positionally.\n3. discount=2 is bound by keyword because discount follows *.\n4. Compute 5 * 3 - 2 = 13. Passing discount as an extra positional argument would raise TypeError.\n\n```text\n5\n13\n```"
+  },
+  {
+    "course": "ICS33",
+    "lesson": "Objects, Function Parameters, and Context Managers",
+    "section": "Context Managers",
+    "body": "### Execution walkthrough: See the order of entering and exiting\n\nA context manager calls __enter__ before the with body; __exit__ runs as the body finishes, including when an exception leaves the body.\n\n```python\nclass Trace:\n    def __enter__(self):\n        print(\"enter\")\n        return 7\n\n    def __exit__(self, kind, value, traceback):\n        print(\"exit\")\n        return False\n\nwith Trace() as result:\n    print(result)\n```\n\n**Step-by-step execution**\n\n1. Trace() creates a manager instance.\n2. __enter__ runs, printing enter and returning 7; result receives 7, not the manager.\n3. The body prints result.\n4. __exit__ runs afterward; False means it would not suppress an exception.\n\n```text\nenter\n7\nexit\n```"
+  },
+  {
+    "course": "ICS33",
+    "lesson": "Asymptotic Analysis and Searching",
+    "section": "Linear and Binary Search",
+    "body": "### Execution walkthrough: Trace the shrinking search interval\n\nBinary search requires sorted values. Here lo and hi are inclusive; compare the midpoint, then discard the half that cannot contain the target.\n\n```python\nvalues = [2, 4, 6, 8, 10, 12]\ntarget = 10\nlo, hi = 0, len(values) - 1\nwhile lo <= hi:\n    mid = (lo + hi) // 2\n    print(lo, hi, mid)\n    if values[mid] == target:\n        print(\"found\", mid)\n        break\n    if values[mid] < target:\n        lo = mid + 1\n    else:\n        hi = mid - 1\n```\n\n**Step-by-step execution**\n\n1. Initially [lo, hi] = [0, 5]; mid = 2, value = 6.\n2. 6 < 10, so indices 0–2 cannot contain target; set lo = 3.\n3. Next interval [3, 5], mid = 4, value = 10.\n4. Return or break at the match. Each unsuccessful iteration discards about half the remaining candidates.\n\n```text\n0 5 2\n3 5 4\nfound 4\n```"
+  },
+  {
+    "course": "ICS33",
+    "lesson": "Databases and SQLite",
+    "section": "SQL from Python",
+    "body": "### Execution walkthrough: Bind parameters and fetch the returned rows\n\n`execute(sql, parameters)` sends a statement with separately bound values. `fetchall()` consumes remaining result rows as a list of tuples. Use an in-memory database for this example.\n\n```python\nimport sqlite3\n\ndb = sqlite3.connect(\":memory:\")\ndb.execute(\"CREATE TABLE scores (name TEXT, score INTEGER)\")\ndb.executemany(\"INSERT INTO scores VALUES (?, ?)\", [(\"Maya\", 95), (\"Lee\", 70)])\ncursor = db.execute(\"SELECT name FROM scores WHERE score >= ?\", (80,))\nprint(cursor.fetchall())\ndb.close()\n```\n\n**Step-by-step execution**\n\n1. connect opens a temporary database; CREATE TABLE creates its schema.\n2. executemany binds two parameter tuples and inserts two rows.\n3. execute binds 80 as a parameter; the WHERE expression keeps Maya.\n4. fetchall returns a list with one one-element tuple. The trailing comma in (80,) is necessary for a one-element tuple.\n\n```text\n[('Maya',)]\n```"
+  },
+  {
+    "course": "ICS33",
+    "lesson": "Comprehensions and Iteration",
+    "section": "Comprehensions",
+    "body": "### Execution walkthrough: Translate a comprehension into execution steps\n\nA list comprehension processes each input, tests its optional condition, and evaluates the expression only for accepted elements.\n\n```python\nvalues = [1, 2, 3, 4]\nsquares = [n * n for n in values if n % 2 == 0]\nprint(squares)\n```\n\n**Step-by-step execution**\n\n1. n = 1: the condition is false; append nothing.\n2. n = 2: even, so compute 2 * 2 = 4 and append.\n3. n = 3: odd, so append nothing.\n4. n = 4: even, append 16. The new list is [4, 16]; values is unchanged.\n\n```text\n[4, 16]\n```"
+  },
+  {
+    "course": "ICS33",
+    "lesson": "Comprehensions and Iteration",
+    "section": "Iterables and Iterators",
+    "body": "### Execution walkthrough: An iterator remembers its position\n\n`iter(iterable)` creates or obtains an iterator; `next(iterator)` advances it once. `next(iterator, default)` returns the default when iteration is exhausted.\n\n```python\nvalues = [4, 5]\nit = iter(values)\nprint(next(it))\nprint(next(it))\nprint(next(it, \"done\"))\nprint(values)\n```\n\n**Step-by-step execution**\n\n1. iter(values) creates a list iterator positioned before the first item.\n2. First next yields 4 and advances; second yields 5 and advances.\n3. No element remains, so next with a default returns \"done\"; without it, StopIteration is raised.\n4. The original list still exists; iterating did not remove its values.\n\n```text\n4\n5\ndone\n[4, 5]\n```"
+  },
+  {
+    "course": "ICS33",
+    "lesson": "Generators and Lazy Evaluation",
+    "section": "Yield and Generator Expressions",
+    "body": "### Execution walkthrough: A generator suspends its frame\n\nCalling a generator function returns a generator without executing its body. next resumes it until yield or until it ends.\n\n```python\ndef numbers():\n    print(\"start\")\n    yield 1\n    print(\"resume\")\n    yield 2\n\ng = numbers()\nprint(\"created\")\nprint(next(g))\nprint(next(g))\nprint(next(g, \"done\"))\n```\n\n**Step-by-step execution**\n\n1. numbers() creates g. Its body has not yet executed, so created prints first.\n2. First next starts the body, prints start, yields 1 and suspends.\n3. Second next resumes immediately after yield, prints resume, yields 2.\n4. Third next reaches the end; the provided default is returned.\n\n```text\ncreated\nstart\n1\nresume\n2\ndone\n```"
+  },
+  {
+    "course": "ICS33",
+    "lesson": "Generators and Lazy Evaluation",
+    "section": "Combining Generators",
+    "body": "### Execution walkthrough: Pull values through a lazy pipeline\n\nGenerator expressions produce values on demand. A filter stage only yields acceptable values; a transform stage operates on the values it receives.\n\n```python\nsource = iter([1, 2, 3, 4])\nevens = (n for n in source if n % 2 == 0)\nsquares = (n * n for n in evens)\nprint(next(squares))\nprint(next(squares))\nprint(next(squares, \"done\"))\n```\n\n**Step-by-step execution**\n\n1. The expressions create generator objects; no square is computed yet.\n2. First next pulls through evens, skipping 1 and accepting 2; squares yields 4.\n3. Second next skips 3, accepts 4, yields 16.\n4. The upstream iterator is exhausted, so the final next returns its default.\n\n```text\n4\n16\ndone\n```"
+  },
+  {
+    "course": "ICS33",
+    "lesson": "Python's Data Model and Inheritance",
+    "section": "Special Methods and Hashing",
+    "body": "### Execution walkthrough: See how membership uses equality and hashing\n\nA hashable value must have a hash that stays stable while it is stored. Equal objects must have equal hashes, but unequal objects can also share a hash.\n\n```python\na = (1, 2)\nb = (1, 2)\nseen = {a}\nprint(a == b)\nprint(hash(a) == hash(b))\nprint(b in seen)\n```\n\n**Step-by-step execution**\n\n1. Tuple equality compares corresponding values.\n2. Both tuples are hashable because their elements are hashable.\n3. Equal tuples have equal hashes, allowing a set to locate candidates.\n4. Membership confirms equality and returns True; a hash alone does not prove equality.\n\n```text\nTrue\nTrue\nTrue\n```"
+  },
+  {
+    "course": "ICS33",
+    "lesson": "Python's Data Model and Inheritance",
+    "section": "Inheritance and Method Resolution",
+    "body": "### Execution walkthrough: Find the method using the instance's class\n\nA method call looks up the method along the class's method resolution order. super() continues lookup after the current class rather than selecting a parent by name.\n\n```python\nclass Base:\n    def describe(self):\n        return \"base\"\n\nclass Child(Base):\n    def describe(self):\n        return super().describe() + \" child\"\n\nvalue = Child()\nprint(value.describe())\n```\n\n**Step-by-step execution**\n\n1. value is an instance of Child, so lookup finds Child.describe.\n2. Inside it, super() continues lookup after Child in its MRO.\n3. Base.describe receives the same instance and returns \"base\".\n4. Child.describe appends \" child\" and returns the combined string.\n\n```text\nbase child\n```"
+  },
+  {
+    "course": "ICS33",
+    "lesson": "Recursion and Memoization",
+    "section": "Recursive Calls and Runtime",
+    "body": "### Execution walkthrough: Count duplicate work in recursive calls\n\nEach call creates a frame even when its arguments match a previous call. The naive Fibonacci implementation repeats subproblems.\n\n```python\ndef fib(n):\n    print(n, end=\" \")\n    if n < 2:\n        return n\n    return fib(n - 1) + fib(n - 2)\n\nanswer = fib(3)\nprint()\nprint(answer)\n```\n\n**Step-by-step execution**\n\n1. fib(3) first evaluates fib(2), then fib(1).\n2. fib(2) evaluates fib(1) and fib(0), returning 1.\n3. The second fib(1) is called again, returning 1.\n4. fib(3) adds the two results to get 2. Repeated subproblems lead to exponential growth.\n\n```text\n3 2 1 0 1\n2\n```"
+  },
+  {
+    "course": "ICS33",
+    "lesson": "Recursion and Memoization",
+    "section": "Memoization",
+    "body": "### Execution walkthrough: Avoid calculating a result twice\n\nA memoized function stores a result by input. functools.cache wraps a function and reuses cached results for equal hashable arguments.\n\n```python\nfrom functools import cache\n\n@cache\ndef fib(n):\n    if n < 2:\n        return n\n    return fib(n - 1) + fib(n - 2)\n\nprint(fib(5))\nprint(fib.cache_info().misses)\nprint(fib.cache_info().hits)\n```\n\n**Step-by-step execution**\n\n1. The first call descends from n=5 to n=0, encountering exactly six distinct inputs.\n2. On return, each computed value is cached.\n3. Calls for fib(1), fib(2), and fib(3) are reused instead of recalculated.\n4. cache_info reports six misses and three hits. Cache use trades memory for reduced repeated work.\n\n```text\n5\n6\n3\n```"
+  },
+  {
+    "course": "ICS33",
+    "lesson": "Functional Programming",
+    "section": "Lambdas and Higher-Order Functions",
+    "body": "### Execution walkthrough: Pass a function as the sorting key\n\nsorted(iterable, key=function) produces a new list. The key function runs once per item to determine the value used for comparisons.\n\n```python\nstudents = [(\"Maya\", 95), (\"Lee\", 70), (\"Kai\", 85)]\nordered = sorted(students, key=lambda pair: pair[1])\nprint(ordered)\nprint(students[0])\n```\n\n**Step-by-step execution**\n\n1. The lambda is a function taking a pair and returning its second element.\n2. The keys are 95, 70, and 85.\n3. sorted orders the pairs by those keys from smallest to largest.\n4. sorted returns a new list; students maintains its original order.\n\n```text\n[('Lee', 70), ('Kai', 85), ('Maya', 95)]\n('Maya', 95)\n```"
+  },
+  {
+    "course": "ICS33",
+    "lesson": "Decorators",
+    "section": "Wrapping Functions",
+    "body": "### Execution walkthrough: Trace the decorator at definition and call time\n\nA decorator receives a function and returns a replacement. A wrapper can call the original function via a closure and return its result.\n\n```python\ndef log(func):\n    def wrapper(*args, **kwargs):\n        print(\"before\")\n        result = func(*args, **kwargs)\n        print(\"after\")\n        return result\n    return wrapper\n\n@log\ndef double(n):\n    return n * 2\n\nprint(double(4))\n```\n\n**Step-by-step execution**\n\n1. The definition creates double, then @log calls log(double) and binds double to the returned wrapper.\n2. Calling double(4) now invokes wrapper with args=(4,), kwargs={}.\n3. The wrapper prints before, then calls the original function, obtaining 8.\n4. It prints after and returns 8; the outer print displays the value. Production wrappers should use functools.wraps to preserve metadata.\n\n```text\nbefore\nafter\n8\n```"
+  },
+  {
+    "course": "ICS33",
+    "lesson": "Class Design",
+    "section": "Attribute Access and Properties",
+    "body": "### Execution walkthrough: A property runs a method through attribute syntax\n\n@property exposes a getter through ordinary attribute access. Reading it can compute a result without storing a separate attribute.\n\n```python\nclass Rectangle:\n    def __init__(self, width, height):\n        self.width = width\n        self.height = height\n\n    @property\n    def area(self):\n        return self.width * self.height\n\nr = Rectangle(3, 4)\nprint(r.area)\nr.width = 5\nprint(r.area)\n```\n\n**Step-by-step execution**\n\n1. Initialization stores width=3 and height=4.\n2. Access r.area invokes the getter with r as self, returning 12.\n3. Assigning width=5 updates one stored attribute.\n4. Reading area again invokes the same getter, now returning 20. Do not call r.area() because the returned integer is not callable.\n\n```text\n12\n20\n```"
+  },
+  {
+    "course": "ICS31",
+    "lesson": "Python Fundamentals",
+    "section": "Boolean Expressions",
+    "body": "### Execution walkthrough: Short-circuit evaluation protects a condition\n\nand stops at the first false operand; or stops at the first true operand. This matters when the next expression assumes something about the first.\n\n```python\nitems = []\nprint(bool(items) and items[0] == 5)\nitems.append(5)\nprint(bool(items) and items[0] == 5)\n```\n\n**Step-by-step execution**\n\n1. bool([]) returns False because the list is empty.\n2. and sees False and skips items[0]; no IndexError occurs.\n3. append(5) changes the list to [5].\n4. bool([5]) is True; and now tests items[0] == 5, so the result is True.\n\n```text\nFalse\nTrue\n```"
+  },
+  {
+    "course": "ICS31",
+    "lesson": "Functions, Tuples, and Control Flow",
+    "section": "Tuples and Named Tuples",
+    "body": "### Execution walkthrough: Unpack and access record fields\n\nA tuple has fixed element references; namedtuple creates a tuple subclass with named fields. Construction accepts values in field order.\n\n```python\nfrom collections import namedtuple\n\nStudent = namedtuple(\"Student\", [\"name\", \"score\"])\nrecord = Student(\"Maya\", 95)\nname, score = record\nprint(record.name, record[1])\nprint(name, score)\n```\n\n**Step-by-step execution**\n\n1. namedtuple returns a new class named Student with two fields.\n2. Student(\"Maya\", 95) creates a record containing those two values.\n3. Unpacking binds both values to separate names; record.name accesses the first field.\n4. record[1] accesses the second field, equivalent here to record.score.\n\n```text\nMaya 95\nMaya 95\n```"
+  },
+  {
+    "course": "ICS31",
+    "lesson": "Functions, Tuples, and Control Flow",
+    "section": "Common Loop Patterns",
+    "body": "### Execution walkthrough: Track a maximum safely\n\nA running maximum is the largest value seen so far. Starting from the first item rather than 0 works even when every value is negative; handle an empty input separately.\n\n```python\nvalues = [-9, -2, -5]\nbest = values[0]\nfor value in values[1:]:\n    if value > best:\n        best = value\nprint(best)\n```\n\n**Step-by-step execution**\n\n1. Initialize best to -9, the first value.\n2. First iteration sees -2; -2 > -9, so best becomes -2.\n3. Second iteration sees -5; -5 > -2 is False, so best stays -2.\n4. The result is -2. values[1:] makes a new list excluding the first item.\n\n```text\n-2\n```"
+  },
+  {
+    "course": "ICS32",
+    "lesson": "Networks and Protocols",
+    "section": "Named Tuples, Sets, and Dictionaries",
+    "body": "### Execution walkthrough: Choose a set for uniqueness and a dictionary for counts\n\n`set.add(value)` inserts a hashable element if it is absent and returns None. Dictionary get lets you count duplicates without needing a separate missing-key check.\n\n```python\nseen = set()\ncounts = {}\nfor word in [\"cat\", \"dog\", \"cat\"]:\n    seen.add(word)\n    counts[word] = counts.get(word, 0) + 1\nprint(sorted(seen))\nprint(counts[\"cat\"])\n```\n\n**Step-by-step execution**\n\n1. cat adds one set member and stores count 1.\n2. dog adds another member and stores count 1.\n3. cat is already present; add does not create a duplicate, while its count becomes 2.\n4. sorted makes set display deterministic; sets themselves do not promise sorted iteration.\n\n```text\n['cat', 'dog']\n2\n```"
+  },
+  {
+    "course": "ICS33",
+    "lesson": "Functional Programming",
+    "section": "Partial Application",
+    "body": "### Execution walkthrough: Fix one argument and supply the rest later\n\nfunctools.partial(function, *args, **kwargs) returns a callable with some arguments already bound. It does not call the original function yet.\n\n```python\nfrom functools import partial\n\ndef multiply(a, b):\n    return a * b\n\ndouble = partial(multiply, 2)\nprint(double(5))\n```\n\n**Step-by-step execution**\n\n1. partial stores the function multiply and positional argument 2.\n2. The resulting callable double waits for additional arguments.\n3. double(5) invokes multiply(2, 5).\n4. multiply returns 10, which is returned by the partial object.\n\n```text\n10\n```"
+  }
+]
