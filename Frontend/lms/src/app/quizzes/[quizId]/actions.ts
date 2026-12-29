@@ -47,5 +47,7 @@ export async function submitQuiz(quizId: number, _previous: unknown, form: FormD
     mc_correct: result.mc_correct as number | undefined, mc_total: result.mc_total as number | undefined,
     coding_correct: result.coding_correct as number | undefined, coding_total: result.coding_total as number | undefined,
     question_results: result.question_results as QuizResult["question_results"],
+    sample_solutions: result.sample_solutions as QuizResult["sample_solutions"],
+    sample_solution_explanations: result.sample_solution_explanations as QuizResult["sample_solution_explanations"],
   };
 }

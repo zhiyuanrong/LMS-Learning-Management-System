@@ -1,6 +1,12 @@
 import { JsonLd } from "@/components/json-ld"
 import { SITE_URL, SITE_NAME, SITE_DESCRIPTION, pageMetadata } from "@/lib/seo"
 
+// Keep the dashboard's personalized rendered page in this browser's router
+// cache for two minutes. Its Django fetches remain uncached on the server;
+// quiz/study/account mutations invalidate the router cache as before.
+// Scope this to the dashboard rather than caching every dynamic page.
+export const unstable_dynamicStaleTime = 120;
+
 export const metadata = { ...pageMetadata("UCI ICS 31, 32 & 33 Study Hub", SITE_DESCRIPTION, "/"), title: { absolute: "999 HUB | UCI ICS 31, 32 & 33 Study Hub" } };
 import { DashboardWelcome } from "@/components/dashboard-welcome"
 import { Suspense } from "react"

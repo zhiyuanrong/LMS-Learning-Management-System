@@ -12,7 +12,7 @@ export function SiteNav() {
 
   return (
     <div className="site-nav-tabs">
-      <Link href="/" aria-current={pathname === "/" ? "page" : undefined}>
+      <Link href="/" prefetch={pathname === "/" ? false : "navigation"} aria-current={pathname === "/" ? "page" : undefined}>
         <DashboardIcon name="home" /> Dashboard
       </Link>
       <Link href="/courses" aria-current={isCourses ? (pathname === "/courses" ? "page" : "location") : undefined}>

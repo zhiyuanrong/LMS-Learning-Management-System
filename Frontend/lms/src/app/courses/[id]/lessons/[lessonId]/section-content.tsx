@@ -1,6 +1,7 @@
 import styles from "../../course-detail.module.css";
 import { CopyCode } from "./copy-code";
 import { parseMarkdownTable } from "./markdown-table";
+import { parseInlineContent } from "./inline-content";
 
 import { highlightedLine } from "@/components/python-highlight";
 
@@ -24,12 +25,10 @@ function CodeBlock({ code, language }: { code: string; language: string }) {
 }
 
 function inlineText(text: string) {
-  return text.split(/(\*\*[^*\n]+\*\*|`[^`\n]+`)/g).map((part, index) => {
-    if (part.startsWith("**") && part.endsWith("**")) return <strong className={styles.keyTerm} key={index}>{part.slice(2, -2)}</strong>;
-    if (part.length > 2 && part.startsWith("`") && part.endsWith("`")) {
-      return <code className={styles.inlineCode} key={index}>{part.slice(1, -1)}</code>;
-    }
-    return part;
+  return parseInlineContent(text).map(({ kind, value }, index) => {
+    if (kind === "strong") return <strong className={styles.keyTerm} key={index}>{value}</strong>;
+    if (kind === "code") return <code className={styles.inlineCode} key={index}>{value}</code>;
+    return value;
   });
 }
 
