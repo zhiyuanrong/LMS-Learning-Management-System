@@ -53,6 +53,59 @@ class AccountTests(TestCase):
         self.assertEqual(self.submit("sign-in", {"email": "STUDENT@example.com", "password": password}).status_code, 200)
         self.assertEqual(self.client.get("/api/me/profile/").json()["username"], "newstudent")
 
+    def test_verification_status_updates_across_devices_without_login(self):
+        password = "Coffee!Stars7Moon"
+        result = self.submit("sign-up", {
+            "username": "student", "email": "student@example.com",
+            "password": password, "confirm": password,
+        })
+        self.assertEqual(result.status_code, 201)
+        watch = result.json()["verification_status_token"]
+        endpoint = "/api/account/verification-status/"
+        headers = {"HTTP_AUTHORIZATION": f"Bearer {watch}"}
+        pending = self.client.get(endpoint, **headers)
+        self.assertEqual(pending.json(), {"status": "pending"})
+        self.assertIn("no-store", pending["Cache-Control"])
+        self.assertEqual(self.client.get(endpoint + "?email=student@example.com").status_code, 401)
+
+        # A second browser follows the email link without the first browser's cookies.
+        phone = Client(enforce_csrf_checks=True)
+        csrf = phone.get("/api/account/csrf/").json()["token"]
+        url = next(line for line in mail.outbox[0].body.splitlines() if line.startswith("http"))
+        token = parse_qs(urlparse(url).query)["token"][0]
+        # Neither token can be substituted for the other.
+        self.assertEqual(self.client.get(endpoint, HTTP_AUTHORIZATION=f"Bearer {token}").status_code, 401)
+        self.assertEqual(self.submit("verify-email", {"token": watch}).status_code, 400)
+        self.assertEqual(phone.post("/api/account/verify-email/", {"token": token},
+            content_type="application/json", HTTP_X_CSRFTOKEN=csrf).status_code, 200)
+
+        self.assertEqual(self.client.get(endpoint, **headers).json(), {"status": "verified"})
+        self.assertEqual(self.client.get(endpoint, **headers).json(), {"status": "verified"})
+        self.assertEqual(self.client.get("/api/me/profile/").status_code, 401)
+        self.assertEqual(phone.get("/api/me/profile/").status_code, 401)
+        self.assertEqual(self.submit("sign-in", {"email": "student@example.com", "password": password}).status_code, 200)
+
+    def test_verification_status_capability_requires_correct_password_and_expires(self):
+        password = "StrongPassword!42"
+        user = get_user_model().objects.create_user(
+            username="student", email="student@example.com", password=password)
+        wrong = self.submit("sign-in", {"email": user.email, "password": "wrong"})
+        self.assertNotIn("verification_status_token", wrong.json())
+        resend = self.submit("resend-verification", {"email": user.email})
+        self.assertNotIn("verification_status_token", resend.json())
+        result = self.submit("sign-in", {"email": user.email, "password": password})
+        self.assertEqual(result.status_code, 403)
+        watch = result.json()["verification_status_token"]
+        endpoint = "/api/account/verification-status/"
+        headers = {"HTTP_AUTHORIZATION": f"Bearer {watch}"}
+        self.assertEqual(self.client.get(endpoint, **headers).json(), {"status": "pending"})
+        self.assertEqual(self.client.get(endpoint, HTTP_AUTHORIZATION=f"Bearer {watch}x").status_code, 401)
+        with override_settings(EMAIL_VERIFICATION_MAX_AGE=-1):
+            self.assertEqual(self.client.get(endpoint, **headers).status_code, 401)
+        user.set_password("NewPassword!42")
+        user.save(update_fields=["password"])
+        self.assertEqual(self.client.get(endpoint, **headers).status_code, 401)
+
     def test_rejects_missing_csrf_and_duplicate_email(self):
         get_user_model().objects.create_user(username="existing", email="student@example.com", password="existing-password")
         self.assertEqual(self.client.post("/api/account/sign-in/", {}).status_code, 403)

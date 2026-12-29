@@ -28,6 +28,27 @@ export async function rememberEmail(kind: PendingKind, email: string, failed = f
   return pending;
 }
 
-export async function forgetEmail(kind: PendingKind) {
-  (await cookies()).delete(cookieName(kind));
+const verificationWatchCookie = "lms-verification-watch";
+
+// The capability remains server-side. The client receives only pending/verified.
+export async function rememberVerificationWatch(token: unknown) {
+  const jar = await cookies();
+  if (typeof token !== "string" || !token || token.length > 2048) {
+    jar.delete(verificationWatchCookie);
+    return;
+  }
+  jar.set(verificationWatchCookie, token, {
+    httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production",
+    path: "/", maxAge: 24 * 60 * 60,
+  });
+}
+
+export async function pendingVerificationWatch(): Promise<string | null> {
+  return (await cookies()).get(verificationWatchCookie)?.value ?? null;
+}
+
+export async function forgetEmail(kind: PendingKind, keepWatch = false) {
+  const jar = await cookies();
+  jar.delete(cookieName(kind));
+  if (kind === "verification" && !keepWatch) jar.delete(verificationWatchCookie);
 }

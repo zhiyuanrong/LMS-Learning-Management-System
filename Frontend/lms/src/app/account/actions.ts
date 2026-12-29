@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import type { AccountError } from "./account-types";
-import { forgetEmail, pendingEmail, rememberEmail, type PendingKind } from "./pending-email";
+import { forgetEmail, pendingEmail, rememberEmail, rememberVerificationWatch, type PendingKind } from "./pending-email";
 
 type AccountAction = "google-sign-in" | "sign-in" | "sign-up" | "sign-out" | "verify-email" | "resend-verification" | "forgot-password" | "check-reset" | "reset-password" | "update-name" | "request-email-change" | "confirm-email-change";
 
@@ -41,8 +41,16 @@ async function updateSession(action: AccountAction, data: Record<string, FormDat
     cache: "no-store",
   }).catch(() => null);
   if (!response?.ok) {
-    const result: AccountError | null = await response?.json().catch(() => null) ?? null;
-    return result?.error ? result : { error: "Could not complete the request. Try again." };
+    const result: (AccountError & { verification_status_token?: unknown }) | null =
+      await response?.json().catch(() => null) ?? null;
+    if (result?.error) {
+      const { verification_status_token, ...error } = result;
+      if (action === "sign-in" && error.code === "email_not_verified") {
+        await rememberVerificationWatch(verification_status_token);
+      }
+      return error;
+    }
+    return { error: "Could not complete the request. Try again." };
   }
 
   if (action === "sign-out") {
@@ -73,6 +81,7 @@ export async function submitCredentials(signUp: boolean, _previous: AccountError
     if (signUp && typeof email === "string") {
       const result = await response.json();
       await rememberEmail("verification", email, result.delivery === "failed");
+      await rememberVerificationWatch(result.verification_status_token);
     }
   });
   if (error?.code === "email_not_verified" && typeof email === "string") {
@@ -93,7 +102,8 @@ export async function signOut() {
 export async function verifyEmail(token: string, _previous: string | null, _form: FormData) {
   const error = await updateSession("verify-email", { token });
   if (error) return error.error;
-  await forgetEmail("verification");
+  // Another tab in this browser may still be watching this verification.
+  await forgetEmail("verification", true);
   redirect("/sign-in?verified=1");
 }
 

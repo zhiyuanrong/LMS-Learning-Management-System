@@ -26,7 +26,10 @@ from django.views.decorators.http import require_GET, require_POST
 from .emails import send_verification_email, send_password_reset_email, send_email_change_email
 from .forms import SignupForm
 from .models import EmailVerification, PendingEmailChange
-from .tokens import validate_verification_token, token_matches_user, email_change_fingerprint
+from .tokens import (
+    validate_verification_token, token_matches_user, email_change_fingerprint,
+    generate_verification_status_token, validate_verification_status_token,
+)
 
 
 logger = logging.getLogger(__name__)
@@ -115,7 +118,10 @@ def account_sign_in(request):
             "cooldown": "Verify your email before signing in. A verification link was recently requested. Check your inbox or try again in a minute.",
             "failed": "Verify your email before signing in. We could not send the verification email. Please try again.",
         }
-        return JsonResponse({"error": messages[delivery], "code": "email_not_verified", "delivery": delivery}, status=403)
+        return JsonResponse({
+            "error": messages[delivery], "code": "email_not_verified", "delivery": delivery,
+            "verification_status_token": generate_verification_status_token(user),
+        }, status=403)
     login(request, user)
     return JsonResponse({"username": user.get_username()})
 
@@ -229,7 +235,10 @@ def account_sign_up(request):
     except IntegrityError:
         return signup_error({"username": ["That username is already taken."]}, status=409)
     delivery = send_if_allowed(user)
-    return JsonResponse({"verification_required": True, "delivery": delivery}, status=201)
+    return JsonResponse({
+        "verification_required": True, "delivery": delivery,
+        "verification_status_token": generate_verification_status_token(user),
+    }, status=201)
 
 
 @never_cache
@@ -262,6 +271,26 @@ def account_verify_email(request):
     except (BadSignature, get_user_model().DoesNotExist, KeyError, TypeError, ValueError):
         return JsonResponse({"error": "Invalid verification link."}, status=400)
     return JsonResponse({"verified": True})
+
+
+@never_cache
+@require_GET
+def account_verification_status(request):
+    # Require a signed capability issued after signup or password authentication.
+    # Never expose verification status via an arbitrary email address lookup.
+    authorization = request.headers.get("Authorization", "")
+    prefix = "Bearer "
+    if not authorization.startswith(prefix) or not 0 < len(authorization) - len(prefix) <= 2048:
+        return JsonResponse({"status": "expired"}, status=401)
+    token = authorization[len(prefix):]
+    try:
+        data = validate_verification_status_token(token)
+        user = get_user_model().objects.get(pk=data["id"])
+        if not user.is_active or not user.email or not token_matches_user(data, user):
+            return JsonResponse({"status": "expired"}, status=401)
+    except (BadSignature, get_user_model().DoesNotExist, KeyError, TypeError, ValueError):
+        return JsonResponse({"status": "expired"}, status=401)
+    return JsonResponse({"status": "verified" if EmailVerification.is_verified(user) else "pending"})
 
 
 @never_cache
