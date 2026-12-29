@@ -1,5 +1,6 @@
 import styles from "../../course-detail.module.css";
 import { CopyCode } from "./copy-code";
+import { parseMarkdownTable } from "./markdown-table";
 
 import { highlightedLine } from "@/components/python-highlight";
 
@@ -51,6 +52,26 @@ export function SectionContent({ text }: { text: string }) {
 
     return block.trim().split(/\r?\n\r?\n+/).map((paragraph, paragraphIndex) => {
       const lines = paragraph.split(/\r?\n/);
+      const table = parseMarkdownTable(lines);
+      if (table) {
+        return (
+          <div className={styles.tableScroll} key={`${index}-${paragraphIndex}`} tabIndex={0} role="region" aria-label="Lesson table">
+            <table className={styles.lessonTable}>
+              <thead><tr>{table.headers.map((cell, column) =>
+                <th scope="col" key={column} style={{ textAlign: table.alignments[column] }}>{inlineText(cell)}</th>
+              )}</tr></thead>
+              <tbody>{table.rows.map((row, rowIndex) =>
+                <tr key={rowIndex}>{row.map((cell, column) =>
+                  <td key={column} style={{ textAlign: table.alignments[column] }}>{inlineText(cell)}</td>
+                )}</tr>
+              )}</tbody>
+            </table>
+          </div>
+        );
+      }
+      if (lines.length === 1 && paragraph.startsWith("## ")) {
+        return <h3 className={styles.sectionSubheading} key={`${index}-${paragraphIndex}`}>{inlineText(paragraph.slice(3))}</h3>;
+      }
       if (lines.length === 1 && paragraph.startsWith("### ")) {
         return <h3 className={styles.sectionSubheading} key={`${index}-${paragraphIndex}`}>{inlineText(paragraph.slice(4))}</h3>;
       }

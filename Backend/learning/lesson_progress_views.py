@@ -12,7 +12,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST, require_http_methods
 
 from .code_grader import MAX_CODE_LENGTH
-from .quiz_queue import ACTIVE, MAX_PENDING, enqueue_lock, save_completion, serialize_job
+from .quiz_queue import ACTIVE, MAX_PENDING, enqueue_lock, save_completion, serialize_job, with_sample_solutions
 from .quiz_starters import starter_for
 from .quiz_explanations import explanation_for
 from .models import Lesson, LessonProgress, Quiz, QuizCompletion, QuizGradingJob, StudyDay
@@ -104,6 +104,7 @@ def lesson_quiz(request, quiz_id):
             latest_attempt = completion.latest_review or {
                 "correct": completion.score_correct, "total": completion.score_total,
             }
+            latest_attempt = with_sample_solutions(latest_attempt, questions)
         job = (QuizGradingJob.objects.defer("work", "review").filter(user=request.user, quiz=quiz).order_by("-pk").first()
                if request.user.is_authenticated else None)
         pending_job = serialize_job(job) if job and (job.status in ACTIVE or (job.status == "failed" and
@@ -232,7 +233,7 @@ def lesson_quiz(request, quiz_id):
         if "X-Quiz-Request-Id" in request.headers:
             QuizGradingJob.objects.create(user=request.user, quiz=quiz, request_id=request_id,
                                           status="completed", review=result)
-    return JsonResponse(result)
+    return JsonResponse(with_sample_solutions(result, questions))
 
 
 @never_cache

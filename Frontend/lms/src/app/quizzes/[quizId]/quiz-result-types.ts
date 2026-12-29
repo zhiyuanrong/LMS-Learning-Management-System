@@ -16,10 +16,12 @@ export type QuizResult = {
   coding_correct?: number;
   coding_total?: number;
   question_results: QuestionResult[];
+  sample_solutions?: Record<string, string>;
+  sample_solution_explanations?: Record<string, string>;
 };
 
 // Older attempts preserved the score but not the individual answers.
-export type LatestAttempt = QuizResult | { correct: number | null; total: number | null };
+export type LatestAttempt = QuizResult | { correct: number | null; total: number | null; sample_solutions?: Record<string, string>; sample_solution_explanations?: Record<string, string> };
 
 export type GradingJob =
   | { id: number; status: "queued" | "running" }

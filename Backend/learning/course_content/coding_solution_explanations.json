@@ -1,0 +1,302 @@
+{
+  "Calculate the area of a rectangle with width 7 and height 4, and print the result.": {
+    "solution_sha256": "b637420787fec72dabf31dda259677b326dc6e1bf8274e3f4ce41216b76bb67a",
+    "explanation": "Bind width and height to 7 and 4. Multiplication produces 28; print displays the result."
+  },
+  "Given words = [\"cat\", \"dog\"], append \"bird\" and print the last word and the length.": {
+    "solution_sha256": "b8a724b3e00bfd6f3ca3d629c6b3606b78efddd435b489d91255469b1c24cffb",
+    "explanation": "append mutates words into ['cat', 'dog', 'bird']. The index -1 reads the final element, and len returns 3, so print displays bird 3."
+  },
+  "Given text = \"  Maya,95  \", extract the name and score using string methods; convert the score to int and print score + 5.": {
+    "solution_sha256": "16e7e84906bf49163c0f229809efbe075a74236d24c262e9f941047a2843e9f0",
+    "explanation": "strip removes spaces at both ends, split(',') separates two fields, and unpacking binds them to name and score. int(score) converts '95' to 95 before adding 5; the output is Maya 100."
+  },
+  "Use a for loop to print the multiples of three from 3 through 15 inclusive.": {
+    "solution_sha256": "5794543aeb99372b687560cbc7a7df60733c37373dc2dace76b8b31d94ebc479",
+    "explanation": "range(3, 16, 3) starts at 3, advances by 3, and excludes 16. The loop prints 3, 6, 9, 12, 15 on separate lines."
+  },
+  "Given a text value age = \"17\", convert it to an integer and print Adult if it is at least 18, otherwise Minor.": {
+    "solution_sha256": "2d70cecf3075dbff0f71738fdf7b5c0f31fa13f3b9605568647df51d0f082b59",
+    "explanation": "int('17') returns 17. Because 17 >= 18 is false, the else branch prints Minor."
+  },
+  "Use a loop to print only uppercase letters from \"aBcD\" (one per line).": {
+    "solution_sha256": "1fdd97541a838167b09ad8803402651bbf73509104b4b117d59977dc8aaf22f6",
+    "explanation": "The loop visits a, B, c, and D. isupper() is true only for B and D, so only those two characters are printed."
+  },
+  "Write first_even(values), returning the first even value's index or -1 if none exists.": {
+    "solution_sha256": "1c82d875a8e973fa7933b7e5ee2e5194865a16c4c159a62d505c27f694246ec9",
+    "explanation": "Visit indexes from 0 upward and use remainder zero to identify an even value. For [3, 8, 4], index 0 fails and index 1 succeeds; return ends the search. Return -1 only after all elements have been checked."
+  },
+  "Write count_positive(values) using a loop and a counter.": {
+    "solution_sha256": "ee8078b0339af544f688298ddd742a6674779f58d4ac2ffbcad5f9eb4a22c76e",
+    "explanation": "Start count at zero and increment it only when a value is strictly positive. In [-2, 0, 5, 7], only 5 and 7 increase count, so the result is 2."
+  },
+  "Write row_totals(grid) returning a list containing the sum of each row, using nested loops.": {
+    "solution_sha256": "e54e5a5dfa612cead12a1d7ec454c942611a669d2d61a742096bea626ab45621",
+    "explanation": "Reset total before processing each row; the inner loop accumulates that row only. For [[2, 3], [], [4]], the row totals are 5, 0, and 4, so result is [5, 0, 4]."
+  },
+  "Write clean_words(words), returning a list of nonempty stripped lowercase strings.": {
+    "solution_sha256": "0f64b0089dcbda6980a7fa13bb23e328eef88e6209343f57bc53bf1d22909d88",
+    "explanation": "strip removes outer whitespace and lower creates lowercase text. An empty string is false in a condition, so append only nonempty cleaned strings. The sample list becomes ['a', 'b']."
+  },
+  "Write a function above_limit(values, limit) and three assertions testing below, equal, and above the boundary. Keep values strictly greater than limit.": {
+    "solution_sha256": "35459e3a72eae1c209d49c08826cd9fee0ca715afb627ff29918318c8bf0186b",
+    "explanation": "The comprehension keeps only values satisfying v > limit. With limit 5, separate tests for 4, 5 and 6 confirm that 5 itself is excluded and 6 is retained."
+  },
+  "Write parse(line) to parse the command \"addmovie Star Night, 2024, 8.5\" into a title, integer year, and float rating. Do not split the title at its space.": {
+    "solution_sha256": "81e1b61b644e068f089b9808b32bff79250c329a3ea22ab3830ff4b76fa279b8",
+    "explanation": "partition(' ') removes only the first space-delimited command, preserving the title's interior space. Split the remaining payload on commas and convert year and rating; return ('Star Night', 2024, 8.5)."
+  },
+  "Write count_words(text) returning each word's frequency as a dictionary, assuming whitespace-separated words.": {
+    "solution_sha256": "92ac169266f03f9e2cabe6b4005e1079204b69a78debfe43c8a0e16b7393e5af",
+    "explanation": "Use each word as a dictionary key. get(word, 0) gives its current count or zero for a new word; add one and store it. Reading 'a b a' produces {'a': 2, 'b': 1}."
+  },
+  "Write longest_line(path) returning the longest line (ignore newline characters), or \"\" for empty files.": {
+    "solution_sha256": "0047aaf1323bace0d36d7b580daba9ad94ddff69f07ff03e674622766a232629",
+    "explanation": "Start longest as empty text, then read one line at a time inside a with block. rstrip removes line ending characters, and a strictly longer line replaces longest. An empty file leaves the initial empty string."
+  },
+  "Write merge_counts(first, second) returning a new dictionary with counts added for shared keys, without changing either input.": {
+    "solution_sha256": "eefb6dde1d5f4d16d8756f729e0aba69cc94f051d5c371da3dd0c0381811f6ac",
+    "explanation": "copy creates a new dictionary rather than mutating first. For every key in second, look up the previous count or zero, then add the second count. Shared key a becomes 5 while new key b becomes 1."
+  },
+  "Create a Rectangle class with width, height, and area() returning the product.": {
+    "solution_sha256": "c08f2d3b9a96c1f73eada85807e02a1f03b2b893076075a7f478966de91f135f",
+    "explanation": "The constructor binds width and height to attributes of each instance. area reads those attributes and returns their product. Rectangle(3, 4).area() returns 12."
+  },
+  "Define EmptyQueueError and a Queue class whose dequeue raises it if empty.": {
+    "solution_sha256": "c3c834e9d5a7fc8614e053176d41022e062805d49f4eb298030bbbf1ebc7add7",
+    "explanation": "Store queue items in insertion order. enqueue adds at the end; dequeue first checks for an empty list and raises the custom exception, otherwise pop(0) removes and returns the oldest item."
+  },
+  "Write sum_digits(n) recursively for nonnegative integers, returning the sum of decimal digits.": {
+    "solution_sha256": "52bf93ec2fae1e737661ab9491677cc3c27956acc043fee55c0336075ae4cddb",
+    "explanation": "n % 10 extracts the last decimal digit and n // 10 removes it. For 3124, the calls contribute 4 + 2 + 1 + 3. A one-digit number is the base case, so the final sum is 10."
+  },
+  "Write text_files(directory) returning a sorted list of immediate .txt file names, not directories.": {
+    "solution_sha256": "8cf236cecc5af32c52aef3e5ed5db78199855f3803ad271b1c83c5a1d3601b4f",
+    "explanation": "Path.iterdir visits only immediate children. Keep a child only if it is a file and its suffix is .txt, then collect its name and sort the names. Directories with .txt in their names are excluded."
+  },
+  "Write read_or_empty(path) returning the UTF-8 contents or \"\" only when the file is missing.": {
+    "solution_sha256": "dba81c518c682441e774da919c6337957dac362b44342738e8c407124c42c654",
+    "explanation": "read_text reads UTF-8 content into a string. Only FileNotFoundError is caught and converted to empty text; other exceptions are allowed to propagate instead of hiding a real problem."
+  },
+  "Write parse_numbers(lines) returning successfully parsed integers and skipping lines that raise ValueError.": {
+    "solution_sha256": "51ef4ab7157de9810babe2e793ddfc194a4b0f38a801580132ee1b57ca812e4b",
+    "explanation": "Try converting each line with int. A successful conversion is appended; ValueError skips just that line. ['2', 'bad', '-1'] becomes [2, -1]."
+  },
+  "Implement factorial(n) recursively for nonnegative integers.": {
+    "solution_sha256": "4ddb6f3e8cc6cd9748d5936e0b43b58bd62b45028748da9495bad317930b9ccc",
+    "explanation": "The base factorial(0) returns 1. factorial(4) evaluates to 4 * 3 * 2 * 1 * 1, so it returns 24."
+  },
+  "Define add(a,b) and a unittest.TestCase named AddTests with at least one test verifying add(2,3) equals 5.": {
+    "solution_sha256": "20234471ef3bd8acd15b5ab21aa43256cd70dbcd5633487c3db7bcd719a140c5",
+    "explanation": "add returns the sum. unittest discovers methods whose names start with test_ in a TestCase subclass. assertEqual verifies that the actual result 5 equals the expected 5."
+  },
+  "Define main() printing \"ready\" and call it only when the file is executed directly.": {
+    "solution_sha256": "2d6984bf95478f2ebc65c6bf932a296be141d4e8b5c686c4891e6c48759ca96a",
+    "explanation": "Defining main does not execute it. When run directly, __name__ is '__main__' and the guard calls main. Importing the module skips the guarded call."
+  },
+  "Write encode_line(message) returning UTF-8 bytes terminated by a newline.": {
+    "solution_sha256": "97b1fd38cb39ae552e2ff4f86cea25e85fc5e4e041e881ee30e275af99802d10",
+    "explanation": "Append a newline to the message before encoding the combined string as UTF-8 bytes. For 'hi', this gives b'hi\\n', which includes the message delimiter."
+  },
+  "Write read_line(stream) that uses the stream's readline() method, raises EOFError on b\"\", decodes UTF-8, and strips a trailing CR/LF.": {
+    "solution_sha256": "4e7a0c26a262e7bf72f4a266776eab8129f5f68b14c5d7622c1fe4c0f9ac5a40",
+    "explanation": "readline returns a bytes object; b'' signals EOF and raises EOFError. Otherwise decode UTF-8 to text and remove trailing CR/LF characters while preserving the rest of the message."
+  },
+  "Write parse_message(line) returning the command and the rest of the line, separated by the first space; return \"\" as the payload when absent.": {
+    "solution_sha256": "e662a81cb64709deb0e5396b56fd6451e77cace46827119d3980d1ec7e38c4e4",
+    "explanation": "partition separates at the first space only. For 'SEND hello world', command is SEND and payload remains hello world. If no space is found, partition supplies an empty payload."
+  },
+  "Write a Counter class with increment() and value(), starting at zero.": {
+    "solution_sha256": "b287c6c2e9fd65d9bd4862bdc06fce669591b3e4b8684d2294b0f91a273d443e",
+    "explanation": "Each Counter instance starts with its own count of zero. increment changes that count, while value reads it without altering it. Two increments followed by value return 2."
+  },
+  "Write use_speaker(speaker) returning the result of speaker.speak(), without checking its concrete class.": {
+    "solution_sha256": "ea178e1a014ae269fad236ae479ac4f4ead769e16e7e049f7d734dfb06834e22",
+    "explanation": "Call speak directly on the supplied object and return its result. No isinstance check is needed because any object implementing the required method can be used."
+  },
+  "Define a Wallet class supporting deposit(amount) and balance(), with an initial balance of zero.": {
+    "solution_sha256": "fddc4136476365702cf0e80731cfa874156b55651df3b2aac5b3aead0cd74586",
+    "explanation": "Initialize the instance balance to zero. deposit adds the specified amount to that stored value; balance returns the current value without changing it."
+  },
+  "Write build_query(city) returning \"/weather?\" followed by URL-encoded city=<city>.": {
+    "solution_sha256": "443ead0325c2b0a7d4f8d291b601a0ee8ea9fe4050e81226deb6f462db646ef9",
+    "explanation": "urlencode converts dictionary keys and values into a query string. The space in New York is encoded as +; adding the path gives /weather?city=New+York."
+  },
+  "Write temperatures(payload) parsing JSON text {\"days\":[{\"temp\":20},...]} and returning the temperature list.": {
+    "solution_sha256": "274d371efa652f82ea9ffadc8e43f0aa81ed0d5adbdb142f807a40a900107d64",
+    "explanation": "json.loads parses text into Python containers. Index the days list, then extract the temp key from each day using the comprehension. One day with temp 20 returns [20]."
+  },
+  "Write is_success(status) testing whether an HTTP status code is in the 2xx range.": {
+    "solution_sha256": "455012f10e8abb68e70565b44817ca72fc2fd65b7dd7ae0261ce0d1bd300b599",
+    "explanation": "Use a chained comparison: status must be at least 200 and strictly below 300. Therefore 204 passes, 299 passes, but 300 and 404 fail."
+  },
+  "Write make_grid(rows,cols) returning independent rows of zeros.": {
+    "solution_sha256": "07b54fe7588642fd41377dff4bd591cc20a367434c4441bf29f10aafaf792d9a",
+    "explanation": "The outer comprehension creates a fresh row for each iteration; the inner one creates cols zeros. Updating g[0][0] cannot affect g[1][0] because rows are distinct lists."
+  },
+  "Write in_bounds(grid,r,c) supporting ragged rows and empty grids.": {
+    "solution_sha256": "fac346daaca73ac8b54c690817bfde00fcbdec040fdb52ca7fe5befd8e5e4fa4",
+    "explanation": "Check the row index first, using short-circuit and to avoid accessing an invalid row. Then compare the column against the length of that particular row, which handles ragged grids."
+  },
+  "Write neighbors(grid,r,c) returning valid up/down/left/right neighbor coordinates in that order.": {
+    "solution_sha256": "947f5af5c8146ba9183debd53f7f503f6f5080a32dfd7fc17cd70a46e2348ab7",
+    "explanation": "Visit offsets up, down, left and right in the required order. For the top-left corner in a 2 by 2 grid, up and left fail the bounds check; down and right are appended as (1, 0), (0, 1)."
+  },
+  "Write move(position, dx, dy) returning a new x,y tuple, where down increases y.": {
+    "solution_sha256": "4b43659c7a20da7e8212c565ec9a6e0b0c2057728fae9bd3b9a86171e5a67d6a",
+    "explanation": "Unpack the current coordinate into x and y. Add the corresponding horizontal and vertical displacements and return a new tuple. (5, 6) plus (-1, 2) becomes (4, 8)."
+  },
+  "Write clamp_x(x,width,object_width) keeping the left edge of an object inside a screen, assuming object_width <= width.": {
+    "solution_sha256": "7e6eb70d18235ce547adb8331cec5c044c4533d60260756003ac9a5bc267c21c",
+    "explanation": "The rightmost legal x is width minus object_width. min applies the upper bound and max prevents negative positions. With width 100 and object width 20, x=95 becomes 80."
+  },
+  "Write update_position(position, velocity, dt) returning a new position for time dt using x,y tuples.": {
+    "solution_sha256": "f78cc45a13473399b7249aa01ae882f66453a858d9e0da65d3f5166280a2c1e3",
+    "explanation": "Multiply each velocity component by elapsed time, then add the matching initial coordinate. For position (1, 2), velocity (3, -2), dt=2, the new coordinate is (7, -2)."
+  },
+  "Write a function parse_age(text) returning an int when valid and nonnegative, otherwise None, suitable for a GUI form.": {
+    "solution_sha256": "7f245d1e38d8c410997e5eca2baec05c0867e5613d7514e854c6b73357303e77",
+    "explanation": "Attempt the integer conversion first; invalid text raises ValueError and yields None. If conversion succeeds, return the number only if it is nonnegative. Thus '21' becomes 21 and 'bad' becomes None."
+  },
+  "Write make_label(name, score) returning a string suitable for a Tkinter Label, formatted \"Maya: 95\".": {
+    "solution_sha256": "defc523ebeae0a5aa84c0ed83cd4f46c84c823d66e87bea5811e257866eaa212",
+    "explanation": "The f-string substitutes the name and score into fixed text with a colon and space between them. The result is the string 'Maya: 95', which a label can display."
+  },
+  "Define CounterState with click() incrementing count and returning the new count, so a GUI callback can update a label independently.": {
+    "solution_sha256": "e65dbb97834a3c2046cb86f06e76ec4d9c172fffbae3dbb077ba4be359862290",
+    "explanation": "Store count on the model instance, initially zero. click increments it and returns the new value. The first two calls return 1 and 2, allowing a GUI to update the label independently."
+  },
+  "Write make_counter() returning a function that increases its own counter by one on each call. Two returned counters must be independent.": {
+    "solution_sha256": "302f06e91f22490c850996d98f5b0744f0a6577f2b79ad915f521aacfd669be5",
+    "explanation": "Each make_counter call creates its own count binding. The returned increment function captures that binding, and nonlocal lets it update it. Calling a twice and b once yields (1, 2, 1)."
+  },
+  "Write a module defining multiply(a,b) and a main guard that prints 12 only when the module is directly executed.": {
+    "solution_sha256": "edca34d287a6bc258ea23cb06fe860dfa70f329c8699e0b532ad36026dd4ff63",
+    "explanation": "multiply returns the arithmetic product. Code under the main guard runs only during direct execution, so importing the module creates multiply without printing 12."
+  },
+  "Define a module variable count = 0 and a function reset_count() that rebinds it to 10.": {
+    "solution_sha256": "6a71b204594b0819754fc726578b291c95c3703334b5eddeed7ea7de7e6ee08b",
+    "explanation": "global declares that assignment to count refers to the module-level binding rather than a new local name. reset_count changes the module value from 0 to 10."
+  },
+  "Implement a class Point with an instance x and a classmethod from_double(x) that constructs a Point with twice x.": {
+    "solution_sha256": "0d3a222d766ef83af0118a440efa89c258a7d5bc6d5a74cf67216435a4c05ffb",
+    "explanation": "__init__ stores x on an instance. The classmethod receives cls automatically and calls cls(x * 2), so Point.from_double(3) creates an instance with x=6."
+  },
+  "Write combine(first, /, *rest, label=\"result\") returning (label, sum of the positional values).": {
+    "solution_sha256": "40216c538f65bec5eaff160291ea098a53d51bdd920b040185790661fc433d7c",
+    "explanation": "The slash marks first as positional-only; *rest collects remaining positional values in a tuple. label is keyword-only. combine(2, 3, label='sum') returns ('sum', 5)."
+  },
+  "Implement a context manager Flag that sets active=True on enter, returns itself, and restores active=False on exit without suppressing exceptions.": {
+    "solution_sha256": "6fe9eeeed09def665b43593f5826cdbe97999278c1f6f74b792d987a7aeee98b",
+    "explanation": "__enter__ activates the flag and returns the object; __exit__ clears it even when the body raises. Returning False tells Python not to suppress any exception."
+  },
+  "Implement linear_find(values, target), returning first matching index or -1.": {
+    "solution_sha256": "ccae2b61efa3490bc88fba3a0f83c72a5942951ddce100532bb0b336ae5c97aa",
+    "explanation": "enumerate provides each index and value in order. Return at the first equality match, so [4, 2, 4] returns 0. If the loop ends without finding a target, return -1."
+  },
+  "Implement iterative binary search returning an index of target in a sorted list, or -1.": {
+    "solution_sha256": "e0799f046264bb32730aa3b7f3d702cb959c9a81616e8a8edfac27548441910b",
+    "explanation": "Maintain a half-open search range [low, high). Check its middle; discard the lower half when too small, otherwise discard the upper half. Each iteration shrinks the search, and an empty range means failure."
+  },
+  "Write pair_count(n) returning how many pairs (i,j) satisfy 0 <= j < i < n using constant-time arithmetic (for nonnegative integers).": {
+    "solution_sha256": "f4da70fa49cdf7ad6a8bc26403d8c4ed869e10d56c646eddf1f691109d4f6c8b",
+    "explanation": "Index i pairs with exactly i earlier indices. Adding 0 + 1 + ... + (n-1) equals n*(n-1)//2; n=5 produces 10 without looping over pairs."
+  },
+  "Write a Python function add_item(db, name, stock) inserting values into an existing item(name,stock) table using placeholders.": {
+    "solution_sha256": "24f62071497d7931eb5ed885a517d767a763720ec95b3c08a6cc35fa006961d6",
+    "explanation": "The SQL string contains placeholders rather than interpolated text. Passing (name, stock) as parameters delegates quoting and conversion to SQLite. The caller can manage the transaction."
+  },
+  "Write a Python function low_stock(db, maximum) returning names and stock values of items with stock <= maximum, ordered by stock.": {
+    "solution_sha256": "79e1574a059770cc8e00b42920d79b08cae3ba3f244a4687f9e779f5adbccce1",
+    "explanation": "WHERE stock <= ? keeps eligible rows, ORDER BY stock sorts them, and fetchall returns the selected name/stock tuples. The one-element tuple (maximum,) binds the parameter."
+  },
+  "Write SQL (assign it to a Python string named sql) creating enrollment(student_id, course_id) with a composite primary key and foreign keys referencing student(id) and course(id).": {
+    "solution_sha256": "68a1634afd3334179fc0125c76dd2019e5a73c6104e6b1457f96a2e98d4df5cc",
+    "explanation": "The two columns form one composite primary key, so the same student-course pair cannot occur twice. The foreign-key declarations identify the referenced student and course records."
+  },
+  "Write positive_flat(rows) to flatten a nested list of integers while keeping only positive numbers, using a comprehension.": {
+    "solution_sha256": "9b63dda4c00b260216bca8fec8dff3e4be79fe72dc9ff910b433c689e3e0c9a2",
+    "explanation": "Read the nested comprehension left to right: for each row, visit each x and keep only x > 0. [[1, -2], [3]] therefore flattens to [1, 3]."
+  },
+  "Write initial_counts(words) returning a dictionary mapping each nonempty word to its length.": {
+    "solution_sha256": "38fd87b94d2cc65783e80986e2afae0c132467c4efaf381280e23ff7c09ce2be",
+    "explanation": "The dictionary comprehension visits each word and omits empty strings using if word. Each retained key maps to its length; repeated equal words use the same key."
+  },
+  "Implement a one-shot iterator EvenUntil(stop) that produces 0,2,4,... strictly below stop.": {
+    "solution_sha256": "26bee96b73b396000b9b27f2a1f1e125384dbac62bfacf4274aebe036749993a",
+    "explanation": "The iterator returns itself from __iter__. __next__ saves the current even value, advances by two, and returns the saved value. Once current reaches stop, StopIteration ends the iteration."
+  },
+  "Write running_max(values), yielding the largest value seen so far after each input.": {
+    "solution_sha256": "801187389d6cbdad986153e767e90b8dd336b6f0a0769f08f9e4c3b93d8b56f6",
+    "explanation": "current starts at None so even negative inputs work. Each value updates current only if it is larger, then yield emits the running maximum. [3, 1, 5] produces [3, 3, 5]."
+  },
+  "Write positives(values) yielding positive numbers lazily and squares(values) yielding squares. Compose them.": {
+    "solution_sha256": "9842d515fdc3c5cc4546c2a7a047287ca31e00eae166422e59d543d18e0b6320",
+    "explanation": "positives yields only accepted inputs; squares consumes those yielded values individually. When the composition is consumed with list, -1 is skipped and 2 and 3 become 4 and 9."
+  },
+  "Write an infinite multiples(step) generator starting at 0, then consume its first four values with islice.": {
+    "solution_sha256": "82ca0ac1abdf49d0e9b1e11f2703400b8aeb2f6c383b8e3e077661685b8169c9",
+    "explanation": "The generator yields its current value, then resumes at the addition on the next request. islice limits consumption to four items, so multiples(3) produces 0, 3, 6, 9 and stops being consumed."
+  },
+  "Implement a class Bag wrapping a tuple, with len(), iteration, and membership support.": {
+    "solution_sha256": "7f3b5f7d0dc9f1a93db458ac225827bf39e0bbba011ff3bd4473fa30d9f719c8",
+    "explanation": "Convert input values to an internal tuple. __len__ delegates to its length, __iter__ returns its iterator, and __contains__ delegates membership testing. Standard len, for and in now work on Bag."
+  },
+  "Implement a class Amount with equality and addition for Amount operands; return NotImplemented for other types.": {
+    "solution_sha256": "84e17557c5e0d0a7c2e2736ece5df7b2cb68a94cf733c0cc30377bbedd288e9c",
+    "explanation": "Both operators first check whether the other operand is Amount. Equality compares stored numbers, addition creates a new Amount, and NotImplemented lets Python handle unsupported mixed operands."
+  },
+  "Define Base.describe() returning \"base\" and Derived overriding it to append \"!\" using super.": {
+    "solution_sha256": "31df8e629dcf8d58c17ca666ea6cbf6b9e599b2edcf0243e0bd591dd2324bcd1",
+    "explanation": "Derived overrides describe but calls super().describe() to obtain the inherited string. It adds an exclamation point, yielding 'base!'."
+  },
+  "Implement recursive count_leaves(tree) where a leaf is an integer and a subtree is a list.": {
+    "solution_sha256": "ffd511c9934062e82171fcb41e39a7f5eb2417ab51b3a06699035dc4e1eb5100",
+    "explanation": "An integer contributes one leaf. A list contributes the sum of recursive counts of its children; an empty list contributes zero. [1, [2, [3]], []] contains three leaves."
+  },
+  "Write factorial(n) using a tail-recursive helper that carries an accumulator (assume n >= 0).": {
+    "solution_sha256": "2b002f38e9a5fc4b18a58a9061cd43d6d226eae33899a384fcf8afab50a38448",
+    "explanation": "The helper carries the partial product as an argument. For 5, the successive products are 1, 5, 20, 60, 120, 120; k=0 returns the accumulator. Python still uses a call stack."
+  },
+  "Write memoized fibonacci(n) using a dictionary local to the outer function.": {
+    "solution_sha256": "67fa8c8d6c9ce293fb1f8a78dbfde2e6502793bbd46d92abee14d8a3e02d69cd",
+    "explanation": "The local cache starts with base cases 0 and 1. go computes and stores a value only if it is missing, so later requests reuse it instead of recomputing; fibonacci(10) returns 55."
+  },
+  "Write compose(f,g) returning a function that computes f(g(x)).": {
+    "solution_sha256": "2cc0acdb6f0be9d57d336ea6c32e298e11ec6396302748fe54461640fb18a57d",
+    "explanation": "The returned lambda first evaluates g(x), then sends that value to f. With g=abs, f=str, input -4 becomes integer 4 then string '4'."
+  },
+  "Define above(threshold) returning a predicate and use it with filter to select values strictly larger than 5.": {
+    "solution_sha256": "3c489877bb7bf60f2c2a19f5feace3e52a63602ebfa51978738c772240561379",
+    "explanation": "The returned predicate remembers threshold. filter applies it to each value, retaining only values greater than 5; 2 and 5 are rejected and 7 remains."
+  },
+  "Use functools.partial to create a callable named triple that always multiplies by 3.": {
+    "solution_sha256": "58228143d05fc144b431a9567802ed2c7409e86abaffa6f18d102738d7859fc0",
+    "explanation": "partial binds multiply's first argument to 3, returning a callable awaiting the second argument. triple(4) invokes multiply(3, 4), returning 12."
+  },
+  "Write a decorator log_call that prints \"calling\" before calling the original function, preserving metadata and the return value.": {
+    "solution_sha256": "ff44be3f7c58503c4fd0198211b39b3d67071d28b95f0a3f80f32e416221f8b6",
+    "explanation": "The decorator returns a wrapper accepting arbitrary arguments. wraps preserves function metadata; the wrapper prints before forwarding the arguments and returns the original result unchanged."
+  },
+  "Write a decorator factory prefix(text) that prefixes the returned string from the decorated function.": {
+    "solution_sha256": "e403790a4104cf9463665c36359d28ab9b265ad2a999a0469fbd777b94c918c8",
+    "explanation": "prefix first captures the desired text, then decorate captures the target function. On a call, wrapper invokes the target, concatenates the prefix with its returned string, and returns the new string."
+  },
+  "Implement a callable decorator class CountCalls storing a count of attempted invocations of a standalone decorated function.": {
+    "solution_sha256": "535f02ec273d815e10341020b5dbff8daac1dc3a636c785e85f5465833ed8194",
+    "explanation": "The decorator instance stores the original function and its count. __call__ increments before invoking the function, so attempted calls count even if the function raises an exception."
+  },
+  "Write a class Rating with a property score accepting only values from 0 through 5, raising ValueError otherwise.": {
+    "solution_sha256": "0aa9688aaab46589efa2d43f50b45e97e4b2428f34d73db1b2da8bd01ef1ddcf",
+    "explanation": "The constructor assigns through the score property, invoking the setter. The setter accepts values between 0 and 5 inclusive or raises ValueError; valid values are stored in _score."
+  },
+  "Define a frozen dataclass Book with keyword-only title and pages, validating that pages is positive.": {
+    "solution_sha256": "be3b9c64628109cc42d8abbee6a67811e264270077d77f80ca28e914db6dfd75",
+    "explanation": "dataclass creates the constructor with keyword-only parameters and prevents ordinary field reassignment. __post_init__ runs after initialization to reject nonpositive page counts."
+  },
+  "Define an abstract class Shape with abstract area(), and a concrete Square whose area is side squared.": {
+    "solution_sha256": "06e05a373a7a2064a66a4d25eadb56f38dfb64e9ca0948fa69e1ab74f13c21a2",
+    "explanation": "ABC and abstractmethod prevent construction of a Shape lacking an implementation of area. Square supplies area and stores side; a square with side 4 returns 16."
+  }
+}

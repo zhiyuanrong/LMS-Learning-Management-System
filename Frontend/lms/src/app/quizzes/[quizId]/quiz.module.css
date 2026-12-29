@@ -181,3 +181,9 @@
 @media (prefers-reduced-motion: reduce) {
   .gradingSpinner { animation: none; }
 }
+
+.sampleSolution { border: 1px solid var(--border); border-radius: .55rem; padding: .8rem; min-width: 0; }
+.sampleSolution summary { font-weight: 650; cursor: pointer; }
+.sampleSolution > p { margin: .65rem 0; }
+.sampleSolution summary:focus-visible, .sampleSolution pre:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.sampleSolution > .explanation { margin-top: .75rem; }

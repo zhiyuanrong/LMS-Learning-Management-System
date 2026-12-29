@@ -75,7 +75,7 @@ export function QuizReview({ questions, result, onRetake }: { questions: QuizQue
               <span className={styles.pointLabel}>{item ? item.status === "correct" ? 1 : 0 : "—"} / 1</span>
             </header>
             <p className={styles.reviewPrompt}>{question.prompt}</p>
-            {question.kind === "coding" ? item ? <CodingReview item={item} /> : <p className={styles.hint}>Your previous code and feedback are unavailable.</p> : <ChoiceReview question={question} item={item} />}
+            {question.kind === "coding" ? <CodingReview item={item} solution={result.sample_solutions?.[String(question.id)]} explanation={result.sample_solution_explanations?.[String(question.id)]} /> : <ChoiceReview question={question} item={item} />}
           </article>
         ))}
         {details && missingDetails.length > 0 && <p role="alert">Some review details are unavailable. You can retake the quiz to get a fresh result.</p>}
@@ -120,9 +120,9 @@ function ChoiceReview({ question, item }: { question: QuizQuestion; item?: Quest
   </>;
 }
 
-function CodingReview({ item }: { item: QuestionResult }) {
+function CodingReview({ item, solution, explanation }: { item?: QuestionResult; solution?: string; explanation?: string }) {
   return <>
-    {item.submitted_code != null && <div className={styles.submittedCode}>
+    {item?.submitted_code != null && <div className={styles.submittedCode}>
       <div className={styles.codeTitle}>Your Python code</div>
       <pre><code>{item.submitted_code.split("\n").map((line, index) => (
         <span key={index} className={styles.codeLine}><span aria-hidden="true" className={styles.codeNumber}>{index + 1}</span><span>{highlightedLine(line) || " "}</span></span>
@@ -130,7 +130,21 @@ function CodingReview({ item }: { item: QuestionResult }) {
     </div>}
     <div className={styles.explanation}>
       <h4>Grading feedback</h4>
-      <p>{item.status === "correct" ? "Your code passed the grading checks." : item.status === "unanswered" ? "You did not submit code for this question." : "Your code did not pass the grading checks. Review the required behavior and consider edge cases, exceptions and return values."}</p>
+      <p>{!item ? "Your previous code and feedback are unavailable." : item.status === "correct" ? "Your code passed the grading checks." : item.status === "unanswered" ? "You did not submit code for this question." : "Your code did not pass the grading checks. Review the required behavior and consider edge cases, exceptions and return values."}</p>
     </div>
+    {solution && <details className={styles.sampleSolution}>
+      <summary>Example answer</summary>
+      <p className={styles.hint}>One possible solution. Other implementations can also pass the grading checks.</p>
+      <div className={styles.submittedCode}>
+        <div className={styles.codeTitle}>Python</div>
+        <pre tabIndex={0}><code>{solution.split("\n").map((line, index) => (
+          <span key={index} className={styles.codeLine}><span aria-hidden="true" className={styles.codeNumber}>{index + 1}</span><span>{highlightedLine(line) || " "}</span></span>
+        ))}</code></pre>
+      </div>
+      {explanation && <div className={styles.explanation}>
+        <h4>How it works</h4>
+        <p>{explanation}</p>
+      </div>}
+    </details>}
   </>;
 }

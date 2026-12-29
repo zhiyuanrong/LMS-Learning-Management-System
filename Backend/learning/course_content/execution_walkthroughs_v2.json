@@ -1,0 +1,248 @@
+[
+  {
+    "course": "ICS31",
+    "lesson": "Python Fundamentals",
+    "section": "Course Roadmap: Start Here",
+    "body": "### Worked example: From input values to output\n\nA program is a sequence of instructions. Start with values, combine them, and display the result.\n\n```python\nprice = 6\nquantity = 3\ntotal = price * quantity\nprint(total)\n```\n\n**Follow the execution**\n\n1. The first two assignments bind names to integers 6 and 3.\n2. Python reads both values, multiplies them to get 18, then assigns total.\n3. print(total) displays 18. Assigning total alone displays nothing in a script.\n\n```text\n18\n```"
+  },
+  {
+    "course": "ICS31",
+    "lesson": "Python Fundamentals",
+    "section": "Getting Started with Python",
+    "body": "### Worked example: What print actually displays\n\nThe expression inside print is evaluated first. Quotes distinguish literal text from a variable name.\n\n```python\nscore = 8 + 2\nprint(\"score\")\nprint(score)\nprint(\"Score:\", score)\n```\n\n**Follow the execution**\n\n1. 8 + 2 produces the integer 10; score now refers to it.\n2. The quoted string score is literal text, so it prints score, not 10.\n3. Without quotes Python looks up the name score and passes 10 to print.\n4. The two arguments on the final line are displayed with one space between them.\n\n```text\nscore\n10\nScore: 10\n```"
+  },
+  {
+    "course": "ICS31",
+    "lesson": "Python Fundamentals",
+    "section": "Expressions and Operators",
+    "body": "### Worked example: Round a number to a useful precision\n\n**round(number, ndigits)** returns the rounded numeric value. The optional second argument is the number of decimal places; omit it to round to a whole number. For example, a bill split three ways may produce a long decimal.\n\n```python\nshare = 10 / 3\nprint(share)\nprint(round(share, 2))  # nearest hundredth\nprint(round(share, 1))  # nearest tenth\nprint(round(share))     # nearest integer\nprint(share)            # original value is unchanged\n```\n\n**Follow the execution**\n\n1. 10 / 3 produces approximately 3.3333333333333335.\n2. round(share, 2) rounds to the nearest hundredth, 3.33. The 3 in the thousandths place does not round it up.\n3. round(share, 1) returns 3.3; round(share) returns the integer 3.\n4. Calling round does not change share. Save the result with `share = round(share, 2)` if you need it later.\n\n```text\n3.3333333333333335\n3.33\n3.3\n3\n3.3333333333333335\n```"
+  },
+  {
+    "course": "ICS31",
+    "lesson": "Python Fundamentals",
+    "section": "Expressions and Operators",
+    "body": "### Worked example: Rounding up, ties, and formatting\n\nUnlike truncation with int(), rounding may move a value up. Python rounds exact halfway cases toward the even choice. Floating-point values are approximate, so a decimal that looks like a tie may not be exactly halfway. Formatting controls display rather than the numeric value.\n\n```python\nprint(round(3.678, 2))\nprint(round(2.5), round(3.5))\nprint(round(126, -1))\nprint(round(2.675, 2))\nprint(int(3.678), round(3.678))\nprint(round(7.5, 2))\nprint(f\"{7.5:.2f}\")\n```\n\n**Follow the execution**\n\n1. 3.678 is closer to 3.68 than 3.67.\n2. 2.5 is equally close to 2 and 3; 2 is even. 3.5 is equally close to 3 and 4; 4 is even.\n3. A negative precision rounds to tens, hundreds, and so on: 126 becomes 130.\n4. 2.675 is stored slightly below the exact decimal tie, so Python returns 2.67.\n5. int drops the fractional part toward zero; round chooses the nearest integer.\n6. round(7.5, 2) is still a number and displays as 7.5. The f-string produces the text 7.50.\n\n```text\n3.68\n2 4\n130\n2.67\n3 4\n7.5\n7.50\n```"
+  },
+  {
+    "course": "ICS31",
+    "lesson": "Python Fundamentals",
+    "section": "Boolean Expressions",
+    "body": "### Worked example: Evaluate every comparison before combining\n\nUse `and` when both requirements must be true, `or` when at least one is enough, and `not` to reverse a Boolean.\n\n```python\nage = 21\nhas_id = False\nprint(age >= 18)\nprint(age >= 18 and has_id)\nprint(age >= 18 or has_id)\nprint(not has_id)\ndenominator = 0\nprint(denominator != 0 and 10 / denominator > 2)\n```\n\n**Follow the execution**\n\n1. 21 >= 18 evaluates to True.\n2. True and False is False because both requirements must be met.\n3. True or False is True because the age requirement alone suffices.\n4. not False is True.\n5. denominator != 0 is False, so Python skips the right side of and. No division by zero occurs.\n\n```text\nTrue\nFalse\nTrue\nTrue\nFalse\n```"
+  },
+  {
+    "course": "ICS31",
+    "lesson": "Python Fundamentals",
+    "section": "Variables and Assignment",
+    "body": "### Worked example: Swap two values without losing one\n\nAssignment updates a name after evaluating the right side. Multiple assignment evaluates all right-hand values before rebinding the names.\n\n```python\nx = 5\ny = 8\nx, y = y, x\nprint(x, y)\nx = x + 2\nprint(x, y)\n```\n\n**Follow the execution**\n\n1. Initially x refers to 5 and y to 8.\n2. Python reads y as 8 and x as 5 before assigning either name.\n3. x now refers to 8, y to 5. The first print displays the swapped values.\n4. x + 2 gives 10, and only x is rebound. y remains 5.\n\n```text\n8 5\n10 5\n```"
+  },
+  {
+    "course": "ICS31",
+    "lesson": "Python Fundamentals",
+    "section": "Strings and Indexing",
+    "body": "### Worked example: Slice with a start, stop, and step\n\nThe syntax is word[start:stop:step]. A positive step moves right; the stop position is excluded. A negative step moves left.\n\n```python\nword = \"Python\"\nprint(word[1:5:2])\nprint(word[:3])\nprint(word[3:])\nprint(word[::-1])\n```\n\n**Follow the execution**\n\n1. Start at index 1 (y); add step 2 to reach index 3 (h). Index 5 is the excluded stop, so the result is yh.\n2. An omitted start defaults to the beginning; indices 0, 1, 2 give Pyt.\n3. An omitted stop goes to the end; indices 3, 4, 5 give hon.\n4. A step of -1 with omitted boundaries begins at the last character and reads backward.\n\n```text\nyh\nPyt\nhon\nnohtyP\n```"
+  },
+  {
+    "course": "ICS31",
+    "lesson": "Python Fundamentals",
+    "section": "Lists and List Methods",
+    "body": "### Worked example: Append a list or extend with its elements\n\nThe argument to append becomes one item, while extend visits the argument's elements.\n\n```python\na = [1, 2]\nb = [1, 2]\na.append([3, 4])\nb.extend([3, 4])\nprint(a, len(a))\nprint(b, len(b))\n```\n\n**Follow the execution**\n\n1. Both lists initially contain two integers.\n2. append adds the entire list [3, 4] at index 2. The length increases by one.\n3. extend adds 3 then 4 as separate elements. The length increases by two.\n4. Both operations mutate the receiving list; neither returns a new list.\n\n```text\n[1, 2, [3, 4]] 3\n[1, 2, 3, 4] 4\n```"
+  },
+  {
+    "course": "ICS31",
+    "lesson": "Python Fundamentals",
+    "section": "Splitting Text, Reading Input, and Importing Modules",
+    "body": "### Worked example: Choose the right text method\n\nThe raw value can be thought of as text returned from input(). Strip whitespace, split it into fields, and convert only the numeric field.\n\n```python\nraw = \"  Maya,95  \"\nclean = raw.strip()\nfields = clean.split(\",\")\nname = fields[0]\nscore = int(fields[1])\nprint(clean)\nprint(fields)\nprint(name, score + 5)\n```\n\n**Follow the execution**\n\n1. strip removes outer spaces, not the comma or interior characters.\n2. split(',') creates a two-element list of strings, Maya and 95.\n3. The first index supplies the name. int converts the second string into the integer 95.\n4. Addition now produces 100. If the score were still text, adding integer 5 would raise TypeError.\n\n```text\nMaya,95\n['Maya', '95']\nMaya 100\n```"
+  },
+  {
+    "course": "ICS31",
+    "lesson": "Loops, Data Types, and Conditionals",
+    "section": "Numbers and Booleans",
+    "body": "### Worked example: Inspect values and their types\n\nA value has a type which determines its permitted operations.\n\n```python\nfor value in [7, 7.0, True, 7 / 2, 7 // 2]:\n    print(value, type(value).__name__)\n```\n\n**Follow the execution**\n\n1. 7 is an int whereas 7.0 is a float, even though they compare equal.\n2. True is a bool.\n3. True division returns 3.5, a float; floor division of two ints produces integer 3.\n\n```text\n7 int\n7.0 float\nTrue bool\n3.5 float\n3 int\n```"
+  },
+  {
+    "course": "ICS31",
+    "lesson": "Loops, Data Types, and Conditionals",
+    "section": "Strings and Type Checking",
+    "body": "### Worked example: Check a value before arithmetic\n\nUse isinstance when behavior depends on the type of a value.\n\n```python\na = \"12\"\nb = 12\nprint(type(a).__name__, type(b).__name__)\nprint(a + \"3\")\nprint(b + 3)\nprint(isinstance(a, str))\n```\n\n**Follow the execution**\n\n1. The quotes make a a string, while b is an integer.\n2. String + joins text; integer + adds numbers.\n3. isinstance checks whether a is a str and returns True.\n\n```text\nstr int\n123\n15\nTrue\n```"
+  },
+  {
+    "course": "ICS31",
+    "lesson": "Functions, Tuples, and Control Flow",
+    "section": "Multiway Conditionals",
+    "body": "### Worked example: The first matching branch wins\n\nPut a narrower condition first when it overlaps a broader one.\n\n```python\nscore = 95\nif score >= 90:\n    grade = \"A\"\nelif score >= 80:\n    grade = \"B\"\nelse:\n    grade = \"C or below\"\nprint(grade)\n```\n\n**Follow the execution**\n\n1. 95 >= 90 is True, so grade becomes A.\n2. Python skips the elif and else even though 95 >= 80 would also be true.\n3. The print after the chain always runs.\n\n```text\nA\n```"
+  },
+  {
+    "course": "ICS31",
+    "lesson": "Designing, Debugging, and Testing Programs",
+    "section": "When to Use Functions",
+    "body": "### Worked example: Reuse a calculation for different inputs\n\nA function makes the operation independent of where the numbers came from.\n\n```python\ndef area(width, height):\n    return width * height\n\nprint(area(3, 4))\nprint(area(5, 2))\n```\n\n**Follow the execution**\n\n1. def binds area to a function without running its body.\n2. The first call binds width=3, height=4 and returns 12.\n3. The second call uses fresh local parameters 5 and 2 and returns 10.\n\n```text\n12\n10\n```"
+  },
+  {
+    "course": "ICS31",
+    "lesson": "Designing, Debugging, and Testing Programs",
+    "section": "Debugging",
+    "body": "### Worked example: Find where the total goes wrong\n\nA variable reset inside a loop can erase previous work. Trace the accumulator before making a correction.\n\n```python\ntotal = 0\nfor n in [2, 4, 6]:\n    total = 0  # incorrect location\n    total += n\n    print(n, total)\n```\n\n**Follow the execution**\n\n1. Iteration 1 resets total to 0 and adds 2.\n2. Iteration 2 resets 2 to 0 before adding 4.\n3. Iteration 3 resets 4 to 0 before adding 6. The final result should be 12, not 6.\n4. Remove the assignment inside the loop, leaving the initialization before it. Totals will become 2, 6, 12.\n\n```text\n2 2\n4 4\n6 6\n```"
+  },
+  {
+    "course": "ICS31",
+    "lesson": "Designing, Debugging, and Testing Programs",
+    "section": "Organizing a Program",
+    "body": "### Worked example: Separate calculation from display\n\nReturn a value from the logic function and leave user-facing printing to the caller.\n\n```python\ndef discount(price):\n    return price * 0.8\n\ndef main():\n    price = discount(50)\n    print(price)\n\nmain()\n```\n\n**Follow the execution**\n\n1. Calling main starts execution of its body.\n2. discount receives 50, returns 40.0, and main binds price to that result.\n3. main displays 40.0. A test can call discount separately without capturing printed text.\n\n```text\n40.0\n```"
+  },
+  {
+    "course": "ICS31",
+    "lesson": "Files and Dictionaries",
+    "section": "Saving and Loading Python Objects",
+    "body": "### Worked example: Convert a dictionary into JSON text\n\nSerialization turns in-memory data into text suitable for storing or transmitting.\n\n```python\nimport json\ndata = {\"name\": \"Maya\", \"score\": 95}\nencoded = json.dumps(data)\ndecoded = json.loads(encoded)\nprint(encoded)\nprint(decoded[\"score\"] + 5)\n```\n\n**Follow the execution**\n\n1. dumps serializes the dictionary to a string using JSON syntax.\n2. loads parses the string into a new Python dictionary.\n3. The score is an integer again, so adding 5 produces 100.\n\n```text\n{\"name\": \"Maya\", \"score\": 95}\n100\n```"
+  },
+  {
+    "course": "ICS31",
+    "lesson": "Files and Dictionaries",
+    "section": "Counting, Mapping, and Reducing",
+    "body": "### Worked example: Count each value as you visit it\n\nA dictionary stores the running count for each key.\n\n```python\ncounts = {}\nfor word in [\"red\", \"blue\", \"red\"]:\n    counts[word] = counts.get(word, 0) + 1\n    print(counts)\n```\n\n**Follow the execution**\n\n1. The first red is missing, so get returns 0 and the new count is 1.\n2. blue is also missing; insert it with count 1.\n3. red already exists with count 1; increase it to 2.\n\n```text\n{'red': 1}\n{'red': 1, 'blue': 1}\n{'red': 2, 'blue': 1}\n```"
+  },
+  {
+    "course": "ICS31",
+    "lesson": "Namespaces, Classes, and Advanced Topics",
+    "section": "Modules and Imports",
+    "body": "### Worked example: Import a module versus a name\n\nA module is a namespace. Importing the module and importing a member bind different names.\n\n```python\nimport math\nfrom math import sqrt\nprint(math.sqrt(81))\nprint(sqrt(16))\n```\n\n**Follow the execution**\n\n1. import math makes the module available under the name math.\n2. from math import sqrt binds the function itself to sqrt.\n3. math.sqrt(81) and sqrt(16) invoke the same function with different arguments.\n\n```text\n9.0\n4.0\n```"
+  },
+  {
+    "course": "ICS31",
+    "lesson": "Namespaces, Classes, and Advanced Topics",
+    "section": "Container Classes",
+    "body": "### Worked example: Keep each collection independent\n\nAn instance attribute created in __init__ belongs to that particular object.\n\n```python\nclass Basket:\n    def __init__(self):\n        self.items = []\n    def add(self, value):\n        self.items.append(value)\n\na = Basket()\nb = Basket()\na.add(\"pen\")\nprint(a.items, b.items)\n```\n\n**Follow the execution**\n\n1. Each construction creates a new empty list.\n2. a.add binds self to a and appends pen to a.items.\n3. b.items is a different list, so it stays empty.\n\n```text\n['pen'] []\n```"
+  },
+  {
+    "course": "ICS31",
+    "lesson": "Namespaces, Classes, and Advanced Topics",
+    "section": "Operator Methods and Object Representations",
+    "body": "### Worked example: Make len work with a custom class\n\nSpecial methods let ordinary Python operations delegate to an object.\n\n```python\nclass Bag:\n    def __init__(self, items):\n        self.items = list(items)\n    def __len__(self):\n        return len(self.items)\n\nbag = Bag([4, 7, 9])\nprint(len(bag))\n```\n\n**Follow the execution**\n\n1. Bag copies the supplied elements into its own list.\n2. len(bag) invokes Bag.__len__ with bag as self.\n3. The method counts three stored items and returns the integer 3.\n\n```text\n3\n```"
+  },
+  {
+    "course": "ICS31",
+    "lesson": "Namespaces, Classes, and Advanced Topics",
+    "section": "Inheritance, Overriding, and Extending",
+    "body": "### Worked example: Extend a method with super\n\nA subclass can reuse the inherited behavior before adding its own.\n\n```python\nclass Base:\n    def label(self):\n        return \"item\"\n\nclass Special(Base):\n    def label(self):\n        return super().label() + \"!\"\n\nprint(Special().label())\n```\n\n**Follow the execution**\n\n1. The instance belongs to Special, so Special.label is selected.\n2. super().label() resolves Base.label for this instance and returns item.\n3. The subclass appends ! and returns item!.\n\n```text\nitem!\n```"
+  },
+  {
+    "course": "ICS31",
+    "lesson": "Namespaces, Classes, and Advanced Topics",
+    "section": "Raising and Defining Exceptions",
+    "body": "### Worked example: Validate before returning a value\n\nRaise a specific exception when input violates the function's rules.\n\n```python\ndef require_positive(n):\n    if n <= 0:\n        raise ValueError(\"must be positive\")\n    return n\n\ntry:\n    print(require_positive(0))\nexcept ValueError as error:\n    print(error)\n```\n\n**Follow the execution**\n\n1. The call binds n to 0; n <= 0 is True.\n2. raise interrupts the function. The print call cannot finish.\n3. The exception is matched by except ValueError, which prints its message.\n\n```text\nmust be positive\n```"
+  },
+  {
+    "course": "ICS31",
+    "lesson": "Namespaces, Classes, and Advanced Topics",
+    "section": "Formatted Output and Regular Expressions",
+    "body": "### Worked example: Format numbers and extract matching text\n\nAn f-string controls number display. A regular expression can locate a pattern in text.\n\n```python\nimport re\nprice = 7.5\nprint(f\"Price: {price:.2f}\")\nmatch = re.search(r\"\\d+\", \"Room 204\")\nprint(match.group())\n```\n\n**Follow the execution**\n\n1. .2f formats price using two decimal digits; the original number stays 7.5.\n2. The regex `\\d+` matches one or more digits.\n3. search finds 204 and group returns the matched text, not an integer.\n\n```text\nPrice: 7.50\n204\n```"
+  },
+  {
+    "course": "ICS31",
+    "lesson": "Namespaces, Classes, and Advanced Topics",
+    "section": "Fibonacci, Call Stacks, and Recursion Costs",
+    "body": "### Worked example: See repeated recursive calls\n\nThe base cases stop recursion. Larger calls combine the results of smaller calls.\n\n```python\ndef fib(n):\n    print(\"call\", n)\n    if n < 2:\n        return n\n    return fib(n - 1) + fib(n - 2)\n\nprint(\"result\", fib(4))\n```\n\n**Follow the execution**\n\n1. fib(4) first asks for fib(3), which asks for fib(2), and eventually fib(1) and fib(0).\n2. fib(2) returns 1; fib(3) combines 1 + 1 to return 2.\n3. fib(4) also asks for fib(2) again, repeating work.\n4. The final sum is 2 + 1 = 3. Caching can avoid repeated calls.\n\n```text\ncall 4\ncall 3\ncall 2\ncall 1\ncall 0\ncall 1\ncall 2\ncall 1\ncall 0\nresult 3\n```"
+  },
+  {
+    "course": "ICS32",
+    "lesson": "Files, Paths, and Exceptions",
+    "section": "Course Roadmap and Python Review",
+    "body": "### Worked example: Build a small processing pipeline\n\nSeparate data preparation, computation, and output so each part can be checked.\n\n```python\nraw = [\" 3 \", \" 5 \"]\nnumbers = [int(value.strip()) for value in raw]\nprint(numbers)\nprint(sum(numbers))\n```\n\n**Follow the execution**\n\n1. The first string is stripped to 3 and converted to int 3.\n2. The second string becomes int 5. The comprehension collects both values.\n3. sum returns 8; print displays the list and total.\n\n```text\n[3, 5]\n8\n```"
+  },
+  {
+    "course": "ICS32",
+    "lesson": "Files, Paths, and Exceptions",
+    "section": "Python Values, Control Flow, and Functions",
+    "body": "### Worked example: Trace a filter function\n\nEach iteration considers one input and decides whether to keep it.\n\n```python\ndef positives(values):\n    result = []\n    for value in values:\n        if value > 0:\n            result.append(value)\n    return result\n\nprint(positives([-2, 4, 0, 6]))\n```\n\n**Follow the execution**\n\n1. Start with an empty result list.\n2. -2 fails the test; 4 passes and is appended.\n3. 0 fails because the comparison is strictly greater than zero; 6 passes.\n4. Return the complete list [4, 6] after the loop.\n\n```text\n[4, 6]\n```"
+  },
+  {
+    "course": "ICS32",
+    "lesson": "Files, Paths, and Exceptions",
+    "section": "Tuples, Lists, and Type Annotations",
+    "body": "### Worked example: Unpack a coordinate and construct a new one\n\nType annotations document intent; they do not automatically validate inputs at runtime.\n\n```python\ndef move(position: tuple[int, int], dx: int) -> tuple[int, int]:\n    x, y = position\n    return x + dx, y\n\npoint = (2, 5)\nprint(move(point, 3))\nprint(point)\n```\n\n**Follow the execution**\n\n1. The coordinate tuple is unpacked into x=2, y=5.\n2. x + dx produces 5; return creates a new tuple (5, 5).\n3. The original tuple remains (2, 5).\n\n```text\n(5, 5)\n(2, 5)\n```"
+  },
+  {
+    "course": "ICS32",
+    "lesson": "Modules, Testing, and Recursion",
+    "section": "Modules and Libraries",
+    "body": "### Worked example: Use a library without reimplementing it\n\nImport a standard-library function and inspect the values it returns.\n\n```python\nfrom pathlib import PurePosixPath\npath = PurePosixPath(\"reports/grades.csv\")\nprint(path.name)\nprint(path.suffix)\nprint(path.parent)\n```\n\n**Follow the execution**\n\n1. The path object represents components reports and grades.csv.\n2. name returns the final component; suffix returns .csv.\n3. parent returns reports. No file has been opened.\n\n```text\ngrades.csv\n.csv\nreports\n```"
+  },
+  {
+    "course": "ICS32",
+    "lesson": "Classes and Interfaces",
+    "section": "Duck Typing",
+    "body": "### Worked example: Use two unrelated classes through the same method\n\nA caller can depend on behavior instead of a particular concrete class.\n\n```python\nclass Bell:\n    def speak(self):\n        return \"ring\"\n\nclass Dog:\n    def speak(self):\n        return \"woof\"\n\ndef announce(speaker):\n    print(speaker.speak())\n\nannounce(Bell())\nannounce(Dog())\n```\n\n**Follow the execution**\n\n1. announce calls speak on the supplied object without checking its class.\n2. Bell.speak returns ring.\n3. Dog.speak returns woof. Both satisfy the same behavioral requirement.\n\n```text\nring\nwoof\n```"
+  },
+  {
+    "course": "ICS32",
+    "lesson": "Two-Dimensional Lists and Test-Driven Development",
+    "section": "Test-Driven Development",
+    "body": "### Worked example: Turn a boundary condition into a test\n\nWrite the expected behavior for the boundary before fixing the implementation.\n\n```python\ndef in_bounds(row, index):\n    return 0 <= index < len(row)\n\nprint(in_bounds([4, 5], 0))\nprint(in_bounds([4, 5], 2))\nprint(in_bounds([4, 5], -1))\n```\n\n**Follow the execution**\n\n1. Index 0 satisfies both comparisons.\n2. Index 2 equals the length, so the strict comparison fails.\n3. Index -1 fails the lower bound even though Python supports negative indexing. The application intentionally disallows it.\n\n```text\nTrue\nFalse\nFalse\n```"
+  },
+  {
+    "course": "ICS32",
+    "lesson": "Third-Party Libraries and Pygame",
+    "section": "Using Third-Party Packages",
+    "body": "### Worked example: Check which interpreter runs your program\n\nPackages are installed into a Python environment. Use its interpreter to run both pip and your program.\n\n```python\nimport sys\nprint(sys.version_info.major)\nprint(bool(sys.executable))\n```\n\n**Follow the execution**\n\n1. sys is part of the standard library and requires no installation.\n2. version_info.major reports 3 for Python 3.\n3. sys.executable identifies the interpreter. In a terminal, python -m pip uses the interpreter chosen by python.\n\n```text\n3\nTrue\n```"
+  },
+  {
+    "course": "ICS32",
+    "lesson": "Third-Party Libraries and Pygame",
+    "section": "PyGame Design, Coordinates, Inputs, and Sound",
+    "body": "### Worked example: Move at a rate independent of frame timing\n\nVelocity is displacement per second; multiply it by elapsed seconds to find the frame displacement.\n\n```python\nx, y = 10, 20\nvx, vy = 60, -30\ndt = 0.5\nx += vx * dt\ny += vy * dt\nprint(x, y)\n```\n\n**Follow the execution**\n\n1. Horizontal displacement is 60 * 0.5 = 30.\n2. Vertical displacement is -30 * 0.5 = -15; in screen coordinates that moves upward.\n3. Add displacements to the original position to get (40.0, 5.0).\n\n```text\n40.0 5.0\n```"
+  },
+  {
+    "course": "ICS32",
+    "lesson": "GUI Programming with Tkinter",
+    "section": "Widgets and Layout",
+    "body": "### Worked example: Pass a callback instead of calling it immediately\n\nA button's command receives a callable. This headless example simulates the later click without opening a GUI.\n\n```python\ndef on_click():\n    print(\"clicked\")\n\ncommand = on_click\nprint(\"button ready\")\ncommand()\n```\n\n**Follow the execution**\n\n1. Assigning on_click without parentheses stores the function, not its return value.\n2. The readiness message appears before any click.\n3. Calling command() simulates an event and prints clicked. Tkinter executes the callback later.\n\n```text\nbutton ready\nclicked\n```"
+  },
+  {
+    "course": "ICS32",
+    "lesson": "GUI Programming with Tkinter",
+    "section": "Tkinter Application Design and Testing",
+    "body": "### Worked example: Test state without opening a window\n\nExtract the model from the widget so the state transitions can be tested independently.\n\n```python\nclass CounterModel:\n    def __init__(self):\n        self.count = 0\n    def click(self):\n        self.count += 1\n        return self.count\n\nmodel = CounterModel()\nprint(model.click())\nprint(model.click())\n```\n\n**Follow the execution**\n\n1. The initial model stores count=0.\n2. The first click adds 1 and returns 1 for a label to display.\n3. The second click changes the same object's count to 2. No GUI window is required to test this logic.\n\n```text\n1\n2\n```"
+  },
+  {
+    "course": "ICS33",
+    "lesson": "Modules and Namespaces",
+    "section": "Prerequisite Bridge: Read This First",
+    "body": "### Worked example: Distinguish mutation from rebinding\n\nA parameter can refer to an object shared with the caller.\n\n```python\ndef change(values):\n    values.append(4)\n    values = [99]\n\nnumbers = [1, 2]\nchange(numbers)\nprint(numbers)\n```\n\n**Follow the execution**\n\n1. The call binds values to the same list as numbers.\n2. append changes that shared list to [1, 2, 4].\n3. Rebinding the local parameter to [99] does not rebind numbers.\n\n```text\n[1, 2, 4]\n```"
+  },
+  {
+    "course": "ICS33",
+    "lesson": "Objects, Function Parameters, and Context Managers",
+    "section": "Classes and Objects",
+    "body": "### Worked example: Compare instance and class state\n\nAn instance attribute is looked up on that object; a class attribute is shared through the class unless shadowed.\n\n```python\nclass Student:\n    school = \"UCI\"\n    def __init__(self, name):\n        self.name = name\n\na = Student(\"Maya\")\nb = Student(\"Leo\")\na.name = \"Ana\"\nprint(a.name, b.name, b.school)\n```\n\n**Follow the execution**\n\n1. The class defines school once.\n2. Two constructor calls bind distinct instance names.\n3. Changing a.name does not change b.name. b.school is found on the class.\n\n```text\nAna Leo UCI\n```"
+  },
+  {
+    "course": "ICS33",
+    "lesson": "Asymptotic Analysis and Searching",
+    "section": "Growth Rates",
+    "body": "### Worked example: Count operations instead of measuring seconds\n\nTwo nested loops over n items execute their inner body n squared times.\n\n```python\nfor n in [2, 4, 8]:\n    visits = 0\n    for i in range(n):\n        for j in range(n):\n            visits += 1\n    print(n, visits)\n```\n\n**Follow the execution**\n\n1. For n=2, each outer iteration visits two inner values: 4 total.\n2. For n=4, 4 * 4 = 16 visits.\n3. For n=8, 8 * 8 = 64. Doubling n quadruples the work in this quadratic example.\n\n```text\n2 4\n4 16\n8 64\n```"
+  },
+  {
+    "course": "ICS33",
+    "lesson": "Databases and SQLite",
+    "section": "Tables and Keys",
+    "body": "### Worked example: See what uniqueness means\n\nA primary key distinguishes records. An SQLite in-memory database provides a disposable demonstration.\n\n```python\nimport sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.execute(\"CREATE TABLE student (id INTEGER PRIMARY KEY, name TEXT)\")\ndb.execute(\"INSERT INTO student VALUES (?, ?)\", (1, \"Maya\"))\ntry:\n    db.execute(\"INSERT INTO student VALUES (?, ?)\", (1, \"Leo\"))\nexcept sqlite3.IntegrityError:\n    print(\"Duplicate id rejected\")\nprint(db.execute(\"SELECT name FROM student\").fetchall())\ndb.close()\n```\n\n**Follow the execution**\n\n1. CREATE TABLE declares id as a unique primary key.\n2. The first insertion stores Maya with id 1.\n3. The second insertion attempts to reuse id 1 and raises IntegrityError.\n4. SELECT returns the first record only; closing releases the connection.\n\n```text\nDuplicate id rejected\n[('Maya',)]\n```"
+  },
+  {
+    "course": "ICS33",
+    "lesson": "Decorators",
+    "section": "Decorator Arguments and Classes",
+    "body": "### Worked example: Trace the three nested calls\n\nA decorator factory stores configuration and returns a decorator that wraps the target function.\n\n```python\ndef prefix(text):\n    def decorate(func):\n        def wrapped():\n            return text + func()\n        return wrapped\n    return decorate\n\n@prefix(\"Hi \")\ndef name():\n    return \"Maya\"\n\nprint(name())\n```\n\n**Follow the execution**\n\n1. prefix('Hi ') runs when the decorated function is defined and returns decorate.\n2. decorate receives the original name function and returns wrapped; name is rebound to wrapped.\n3. Calling name now runs wrapped, which calls the original function and prepends Hi.\n\n```text\nHi Maya\n```"
+  },
+  {
+    "course": "ICS33",
+    "lesson": "Class Design",
+    "section": "Dataclasses and Protocols",
+    "body": "### Worked example: A generated constructor stores fields\n\nThe dataclass decorator generates methods using declared fields.\n\n```python\nfrom dataclasses import dataclass\n\n@dataclass(frozen=True)\nclass Point:\n    x: int\n    y: int\n\na = Point(2, 3)\nb = Point(2, 3)\nprint(a)\nprint(a == b)\n```\n\n**Follow the execution**\n\n1. dataclass generates an __init__ and representation using x and y.\n2. Both instances have equal field values, so the generated equality method returns True.\n3. frozen=True prevents ordinary assignment to the fields after construction.\n\n```text\nPoint(x=2, y=3)\nTrue\n```"
+  },
+  {
+    "course": "ICS33",
+    "lesson": "Class Design",
+    "section": "Abstract Base Classes",
+    "body": "### Worked example: Require subclasses to implement behavior\n\nAn abstract method is a requirement. A concrete subclass supplies an implementation.\n\n```python\nfrom abc import ABC, abstractmethod\n\nclass Shape(ABC):\n    @abstractmethod\n    def area(self):\n        pass\n\nclass Square(Shape):\n    def area(self):\n        return 4 * 4\n\nprint(Square().area())\n```\n\n**Follow the execution**\n\n1. Shape declares an abstract area method and cannot be instantiated directly.\n2. Square overrides area, satisfying the requirement.\n3. Calling area on a Square returns 16.\n\n```text\n16\n```"
+  }
+]

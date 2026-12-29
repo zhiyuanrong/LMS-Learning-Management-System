@@ -189,6 +189,38 @@ class QuizReviewTests(TestCase):
         self.assertIsNone(review[1]["submitted_code"])
         remote.assert_not_called()
 
+
+    @patch("learning.quiz_queue.grade_source", return_value=True)
+    def test_sample_solutions_only_after_completed_attempt(self, remote):
+        self.client.force_login(self.user)
+        initial = self.client.get(self.url).json()
+        self.assertIsNone(initial["latest_attempt"])
+        self.assertNotIn("sample_solutions", initial)
+        response = self.post(self.answers)
+        job = response.json()["grading_job"]
+        self.assertNotIn("result", job)
+        self.assertNotIn("sample_solutions", job)
+        run_one()
+        result = self.client.get(reverse("quiz-job-status", args=[self.quiz.pk, job["id"]])).json()["result"]
+        expected = {str(self.coding.pk): self.coding.reference_solution}
+        self.assertEqual(result["sample_solutions"], expected)
+        self.assertNotIn("test_code", json.dumps(result))
+        self.assertEqual(self.client.get(self.url).json()["latest_attempt"]["sample_solutions"], expected)
+        self.client.force_login(get_user_model().objects.create_user(username="other_student"))
+        self.assertIsNone(self.client.get(self.url).json()["latest_attempt"])
+        self.assertEqual(self.client.get(reverse("quiz-job-status", args=[self.quiz.pk, job["id"]])).status_code, 404)
+
+    def test_skipped_coding_and_legacy_scores_include_examples(self):
+        self.client.force_login(self.user)
+        expected = {str(self.coding.pk): self.coding.reference_solution}
+        self.assertEqual(self.post({}).json()["sample_solutions"], expected)
+        completion = QuizCompletion.objects.get(user=self.user, quiz=self.quiz)
+        completion.latest_review = None
+        completion.save(update_fields=["latest_review"])
+        attempt = self.client.get(self.url).json()["latest_attempt"]
+        self.assertEqual(attempt["sample_solutions"], expected)
+        self.assertNotIn("question_results", attempt)
+
     def test_explanation_only_in_graded_response(self):
         question = self.choice.question
         question.prompt = "What is 17 // 5?"
@@ -217,3 +249,19 @@ class QuizReviewTests(TestCase):
                         count += 1
         self.assertEqual(count, 200)
         self.assertEqual(len(explanations()), 200)
+
+
+class CodingSolutionExplanationTests(TestCase):
+    def test_all_coding_answers_have_explanations_for_the_exact_solution(self):
+        from pathlib import Path
+        from .quiz_explanations import coding_explanation_for
+        bank = json.loads((Path(__file__).parent / "course_content" / "lesson_quizzes.json").read_text())
+        count = 0
+        for lessons in bank.values():
+            for questions in lessons.values():
+                for question in questions:
+                    if question["kind"] == "coding":
+                        count += 1
+                        self.assertTrue(coding_explanation_for(question["prompt"], question["solution"]))
+                        self.assertFalse(coding_explanation_for(question["prompt"], question["solution"] + "\n# edited"))
+        self.assertEqual(count, 75)

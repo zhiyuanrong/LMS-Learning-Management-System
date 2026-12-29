@@ -7,7 +7,8 @@ from django.db import IntegrityError, connection, transaction
 from django.utils import timezone
 
 from .code_grader import GraderUnavailable, grade_source
-from .models import QuizCompletion, QuizGradingJob, StudyDay
+from .quiz_explanations import coding_explanation_for
+from .models import Questions, QuizCompletion, QuizGradingJob, StudyDay
 
 logger = logging.getLogger(__name__)
 ACTIVE = ("queued", "running")
@@ -27,10 +28,29 @@ def save_completion(user_id, quiz_id, review):
         StudyDay.objects.get_or_create(user_id=user_id, study_date=timezone.localdate())
 
 
+def with_sample_solutions(review, questions):
+    """Attach public example answers only to an owned completed attempt.
+
+    Do not include grader tests or modify the stored score/review snapshot.
+    """
+    coding = [question for question in questions
+              if question.kind == "coding" and question.reference_solution.strip()]
+    if not coding:
+        return review
+    return {
+        **review,
+        "sample_solutions": {str(question.pk): question.reference_solution for question in coding},
+        "sample_solution_explanations": {
+            str(question.pk): coding_explanation_for(question.prompt, question.reference_solution)
+            for question in coding
+        },
+    }
+
+
 def serialize_job(job):
     data = {"id": job.pk, "status": job.status}
     if job.status == "completed":
-        data["result"] = job.review
+        data["result"] = with_sample_solutions(job.review, Questions.objects.filter(quiz_id=job.quiz_id))
     elif job.status == "failed":
         data["error"] = "The grading service could not finish. Your previous score was preserved. Please retry."
         # Restore the student's own draft, never hidden test code or correct choices.
