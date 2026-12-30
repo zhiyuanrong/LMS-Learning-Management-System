@@ -9,7 +9,8 @@ https://docs.djangoproject.com/en/6.1/topics/settings/
 For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
-
+import time
+import logging
 from pathlib import Path
 import os
 
@@ -46,6 +47,7 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
+    "config.middleware.ResponseTimeMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -144,3 +146,23 @@ if MAILERS["default"]["BACKEND"] == "django.core.mail.backends.smtp.EmailBackend
     }
     if not os.environ.get("DJANGO_SECRET_KEY"):
         raise RuntimeError("Set DJANGO_SECRET_KEY before enabling real email delivery.")
+
+#Test API response rate
+logger = logging.getLogger(__name__)
+
+class RespondTimeMiddleware:
+    def __init__(self,get_response):
+        self.get_response = get_response
+        
+    def __call__(self,request):
+        start = time.perf_counter()
+        response = self.get_response(request)
+        duration = (time.perf_counter() - start ) * 1000
+        response["Server-Timing"] = f"django;dur={duration:.2f}"
+        logger.info(
+            "%s %s - %.2f ms",
+            request.method,
+            request.path,
+            duration
+        )
+        return response
