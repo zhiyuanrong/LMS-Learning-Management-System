@@ -13,7 +13,7 @@ import time
 import logging
 from pathlib import Path
 import os
-
+from django.db import connection
 from .database import database_config
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -151,37 +151,36 @@ if MAILERS["default"]["BACKEND"] == "django.core.mail.backends.smtp.EmailBackend
 logger = logging.getLogger(__name__)
 
 class RespondTimeMiddleware:
-    def __init__(self,get_response):
+    def __init__(self, get_response):
         self.get_response = get_response
-        
-    def __call__(self,request):
+
+    def __call__(self, request):
         start = time.perf_counter()
-        response = self.get_response(request)
-        duration = (time.perf_counter() - start ) * 1000
-        response["Server-Timing"] = f"django;dur={duration:.2f}"
-        logger.info(
-            "%s %s - %.2f ms",
-            request.method,
-            request.path,
-            duration
-        )
+        query_times = []
+
+        def measure_query(execute, sql, params, many, context):
+            query_start = time.perf_counter()
+
+            try:
+                return execute(sql, params, many, context)
+            finally:
+                duration = (time.perf_counter() - query_start) * 1000
+                query_times.append(duration)
+
+        with connection.execute_wrapper(measure_query):
+            response = self.get_response(request)
+
+        total_time = (time.perf_counter() - start) * 1000
+        db_time = sum(query_times)
+        other_time = total_time - db_time
+
+        if request.path.startswith("/api/"):
+            logger.info(
+                f"{request.method} {request.path} | "
+                f"Total: {total_time:.2f} ms | "
+                f"Database: {db_time:.2f} ms | "
+                f"Queries: {len(query_times)} | "
+                f"Other: {other_time:.2f} ms"
+            )
+
         return response
-    
-LOGGING = {
-    "version": 1,
-    "disable_existing_loggers": False,
-
-    "handlers": {
-        "console": {
-            "class": "logging.StreamHandler",
-        },
-    },
-
-    "loggers": {
-        "config.settings": {
-            "handlers": ["console"],
-            "level": "INFO",
-            "propagate": False,
-        },
-    },
-}
