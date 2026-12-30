@@ -202,3 +202,4 @@ LOGGING = {
         },
     },
 }
+RESEND_VERIFY_TEMPLATE_ID = os.environ.get("RESEND_VERIFY_TEMPLATE_ID", "").strip()

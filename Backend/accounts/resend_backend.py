@@ -5,7 +5,6 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from django.core.mail.backends.base import BaseEmailBackend
 
-
 class ResendDeliveryError(RuntimeError):
     """Keep provider credentials, message content and recipient data out of logs."""
 
@@ -39,8 +38,12 @@ class ResendEmailBackend(BaseEmailBackend):
                     "from": message.from_email,
                     "to": message.to,
                     "subject": message.subject,
-                    "text": message.body,
                 }
+                template = getattr(message, "resend_template", None)
+                if template:
+                    payload["template"] = template
+                else:
+                    payload["text"] = message.body
                 request = Request(
                     "https://api.resend.com/emails",
                     data=json.dumps(payload).encode("utf-8"),
