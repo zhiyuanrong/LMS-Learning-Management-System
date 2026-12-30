@@ -6,6 +6,7 @@ import { updateProfileName, requestEmailChange } from "../account/actions";
 import { UsernameFeedback, useUsernameAvailability, usernameBlocked } from "../account/username-availability";
 import styles from "./profile.module.css";
 import { ProfilePictureEditor } from "./profile-picture-editor";
+import { ResetProgressSetting } from "./reset-progress-setting";
 
 type Field = "name" | "email";
 type Result = { message: string; error?: boolean };
@@ -77,6 +78,7 @@ export function ProfileSettings({ name, username, maskedEmail, avatarVersion }: 
           </div>
         ))}
       </div>
+      <ResetProgressSetting />
     </section>
   );
 }

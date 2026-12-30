@@ -84,3 +84,12 @@
 .pictureActions .savePicture:hover:not(:disabled) { background: var(--accent); opacity: .85; }
 .pictureActions button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .pictureActions button:disabled { opacity: .5; cursor: wait; }
+
+.resetSetting { border-top: 1px solid var(--border); padding-top: .9rem; }
+.resetRow { display: flex; align-items: center; justify-content: space-between; gap: .6rem; padding-bottom: .4rem; }
+.resetRow > div { min-width: 0; }
+.resetTrigger { flex-shrink: 0; padding: .45rem .7rem; border: 1px solid var(--border); border-radius: .45rem; color: var(--danger); background: var(--surface); font: inherit; font-size: .875rem; font-weight: 600; cursor: pointer; }
+.resetTrigger:hover { background: var(--soft); border-color: var(--danger); }
+.resetTrigger:focus-visible, .settingsForm .resetConfirm:focus-visible { outline: 2px solid var(--danger); outline-offset: 2px; }
+.settingsForm .resetConfirm { background: #a72a36; border-color: transparent; color: #fff; }
+.settingsForm .resetConfirm:hover:not(:disabled) { background: #8e212c; }

@@ -63,7 +63,11 @@ def record_lesson_reading(request, lesson_id):
     lesson = get_object_or_404(Lesson, pk=lesson_id)
     if not lesson.sections.exists():
         return JsonResponse({"error": "This lesson has no reading content."}, status=400)
-    _, created = record_study_day(request.user)
+    # Serialize reading activity with the user's reset. A later reading event
+    # may legitimately start a new study day after a successful reset.
+    with transaction.atomic():
+        get_user_model().objects.select_for_update().get(pk=request.user.pk)
+        _, created = record_study_day(request.user)
     return JsonResponse({"recorded": True, "new_study_day": created})
 
 

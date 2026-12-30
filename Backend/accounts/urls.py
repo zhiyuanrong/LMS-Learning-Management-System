@@ -1,11 +1,13 @@
 from django.urls import path
 from . import views, avatars
+from learning.progress_reset import reset_learning_progress
 from .google_signin import account_google_sign_in
 
 urlpatterns = [
     path("username-available/", views.account_username_available, name="account-username-available"),
     path("update-name/", views.account_update_name, name="account-update-name"),
     path("update-avatar/", avatars.update_avatar, name="account-update-avatar"),
+    path("reset-learning-progress/", reset_learning_progress, name="account-reset-learning-progress"),
     path("avatars/<uuid:version>/", avatars.avatar_image, name="account-avatar"),
     path("request-email-change/", views.account_request_email_change, name="account-request-email-change"),
     path("confirm-email-change/", views.account_confirm_email_change, name="account-confirm-email-change"),

@@ -7,7 +7,7 @@ import { redirect } from "next/navigation";
 import type { AccountError } from "./account-types";
 import { forgetEmail, pendingEmail, rememberEmail, rememberVerificationWatch, type PendingKind } from "./pending-email";
 
-type AccountAction = "google-sign-in" | "sign-in" | "sign-up" | "sign-out" | "verify-email" | "resend-verification" | "forgot-password" | "check-reset" | "reset-password" | "update-name" | "update-avatar" | "request-email-change" | "confirm-email-change";
+type AccountAction = "google-sign-in" | "sign-in" | "sign-up" | "sign-out" | "verify-email" | "resend-verification" | "forgot-password" | "check-reset" | "reset-password" | "update-name" | "update-avatar" | "reset-learning-progress" | "request-email-change" | "confirm-email-change";
 
 function responseCookie(response: Response, name: string) {
   return response.headers.getSetCookie()
@@ -157,6 +157,16 @@ export async function updateProfilePicture(image: string | null) {
   if (error) return { error: true, message: error.error };
   revalidatePath("/", "layout");
   return { error: false, message: image === null ? "Profile picture removed." : "Profile picture saved." };
+}
+
+export async function resetLearningProgress(_previous: { message: string; error?: boolean } | null, form: FormData) {
+  const confirmation = form.get("confirmation");
+  if (confirmation !== "RESET") return { error: true, message: "Type RESET to confirm." };
+  const error = await updateSession("reset-learning-progress", { confirmation });
+  if (error) return { error: true, message: error.error };
+  // Invalidate dashboard navigation cache, profile, courses and quizzes together.
+  revalidatePath("/", "layout");
+  return { error: false, message: "Learning progress reset. You can start fresh." };
 }
 
 export async function requestEmailChange(_previous: { message: string; error?: boolean } | null, form: FormData) {
