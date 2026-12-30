@@ -78,21 +78,6 @@
   position: relative;
   overflow: hidden;
 }
-.liquidArt {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 450ms ease;
-}
-.liquidArt[data-ready="true"] { opacity: 1; }
-@media (prefers-reduced-motion: reduce) {
-  .liquidArt { display: none; }
-}
-
 @media (max-width: 42rem) {
   .layout { grid-template-columns: minmax(0, 1fr); }
   .artPanel { display: none; }
