@@ -6,6 +6,7 @@ from django.db import transaction
 from learning.models import Course, LessonSection
 from learning.course_walkthroughs import add_walkthroughs_v1
 from learning.course_walkthroughs_v2 import add_walkthroughs_v2
+from learning.course_highlights_v4 import highlight_lessons
 from learning.course_audit_v3 import apply_audit_v3
 
 
@@ -13,7 +14,7 @@ CONTENT_PATH = Path(__file__).resolve().parents[2] / "course_content" / "ics33.m
 QUICK_REVIEW_HEADING = "## Quick Review: Common Traps"
 
 
-def read_lessons():
+def read_lessons(*, highlighted=True):
     if not CONTENT_PATH.exists():
         raise CommandError(f"ICS 33 content file was not found: {CONTENT_PATH}")
 
@@ -46,10 +47,11 @@ def read_lessons():
     if not lessons or any(not sections for _, sections in lessons):
         raise CommandError("The ICS 33 content file has an incomplete lesson.")
 
-    return apply_audit_v3(add_walkthroughs_v2("ICS33", add_walkthroughs_v1("ICS33", [
+    parsed = apply_audit_v3(add_walkthroughs_v2("ICS33", add_walkthroughs_v1("ICS33", [
         (name, [(title, "\n".join(lines).strip()) for title, lines in sections])
         for name, sections in lessons
     ])))
+    return highlight_lessons("ICS33", parsed) if highlighted else parsed
 
 
 class Command(BaseCommand):

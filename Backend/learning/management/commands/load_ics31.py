@@ -7,6 +7,7 @@ from django.db import transaction
 from learning.models import Course, LessonSection
 from learning.course_walkthroughs import add_walkthroughs_v1
 from learning.course_walkthroughs_v2 import add_walkthroughs_v2
+from learning.course_highlights_v4 import highlight_lessons
 
 
 CONTENT_PATH = Path(__file__).resolve().parents[2] / "course_content" / "ics31.md"
@@ -21,7 +22,7 @@ LEGACY_SECTIONS = {
 }
 
 
-def read_lessons():
+def read_lessons(*, highlighted=True):
     lessons = []
     section = None
     in_code_block = False
@@ -40,10 +41,11 @@ def read_lessons():
     if in_code_block or not lessons or any(not sections for _, sections in lessons):
         raise CommandError("The ICS 31 content file has an incomplete lesson or code block.")
 
-    return add_walkthroughs_v2("ICS31", add_walkthroughs_v1("ICS31", [
+    parsed = add_walkthroughs_v2("ICS31", add_walkthroughs_v1("ICS31", [
         (name, [(title, "\n".join(lines).strip()) for title, lines in sections])
         for name, sections in lessons
     ]))
+    return highlight_lessons("ICS31", parsed) if highlighted else parsed
 
 
 class Command(BaseCommand):

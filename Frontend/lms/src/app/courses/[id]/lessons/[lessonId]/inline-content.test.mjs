@@ -34,3 +34,14 @@ test("formatting survives next to a plain power expression", () => {
     { kind: "text", value: " 2 ** 3 ** 2 is 512." },
   ]);
 });
+
+test("highlights code syntax without showing Markdown or consuming Python stars", () => {
+  assert.deepEqual(parseInlineContent("**`range(stop)`**, **`**kwargs`**, and **`2 ** 3`**."), [
+    { kind: "strongCode", value: "range(stop)" },
+    { kind: "text", value: ", " },
+    { kind: "strongCode", value: "**kwargs" },
+    { kind: "text", value: ", and " },
+    { kind: "strongCode", value: "2 ** 3" },
+    { kind: "text", value: "." },
+  ]);
+});

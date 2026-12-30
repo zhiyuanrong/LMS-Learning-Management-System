@@ -11,6 +11,7 @@ from django.test import TestCase, SimpleTestCase
 
 from learning.course_walkthroughs import walkthroughs_v1
 from learning.course_walkthroughs_v2 import walkthroughs_v2
+from learning.course_highlights_v4 import strip_highlights
 from learning.models import Course, LessonSection
 
 
@@ -41,7 +42,7 @@ class DetailedContentTests(TestCase):
             actual.add(key)
             self.assertIn(key, v1.keys() | v2.keys())
             for body in v2.get(key, []):
-                self.assertEqual(section.text.count(body), 1)
+                self.assertEqual(strip_highlights(section.text).count(strip_highlights(body)), 1)
         self.assertEqual(actual, v1.keys() | v2.keys())
         self.assertEqual(len(actual), 89)
 

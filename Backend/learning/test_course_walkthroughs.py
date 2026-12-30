@@ -8,6 +8,7 @@ from django.test import TestCase
 
 from learning.course_walkthroughs import append_walkthrough_v1, walkthroughs_v1
 from learning.course_audit_v3 import correct_walkthrough
+from learning.course_highlights_v4 import strip_highlights
 from learning.models import Course, LessonSection, Quiz
 
 
@@ -28,10 +29,10 @@ class CourseWalkthroughTests(TestCase):
             )
             if key in examples:
                 body = correct_walkthrough(examples[key])
-                self.assertIn(body, section.text)
-                self.assertEqual(section.text.count(body), 1)
+                self.assertIn(strip_highlights(body), strip_highlights(section.text))
+                self.assertEqual(strip_highlights(section.text).count(strip_highlights(body)), 1)
                 if "## Quick Review: Common Traps" in section.text:
-                    self.assertLess(section.text.index(body), section.text.index("## Quick Review: Common Traps"))
+                    self.assertLess(strip_highlights(section.text).index(strip_highlights(body)), strip_highlights(section.text).index("## Quick Review: Common Traps"))
                 found.add((key[0], key[1]))
                 found_keys.add(key)
         self.assertEqual(len(found), 25)

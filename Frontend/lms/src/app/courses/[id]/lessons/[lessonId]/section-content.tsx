@@ -27,6 +27,7 @@ function CodeBlock({ code, language }: { code: string; language: string }) {
 
 function inlineText(text: string) {
   return parseInlineContent(text).map(({ kind, value }, index) => {
+    if (kind === "strongCode") return <code className={styles.keyTerm} key={index}>{value}</code>;
     if (kind === "strong") return <strong className={styles.keyTerm} key={index}>{value}</strong>;
     if (kind === "code") return <code className={styles.inlineCode} key={index}>{value}</code>;
     return value;
