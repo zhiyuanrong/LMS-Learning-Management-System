@@ -2,6 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import type { ReactNode } from "react";
 import styles from "./account.module.css";
+import { LiquidArt } from "./liquid-art";
 
 // SiteFrame keeps this mounted while moving between authentication routes.
 export function AuthShell({ children }: { children: ReactNode }) {
@@ -14,7 +15,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
         </header>
         <div className={styles.card}>{children}</div>
       </section>
-      <div className={styles.artPanel} aria-hidden="true" />
+      <div className={styles.artPanel} aria-hidden="true"><LiquidArt /></div>
     </div>
   );
 }
