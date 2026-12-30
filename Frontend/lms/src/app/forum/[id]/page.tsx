@@ -72,7 +72,7 @@ async function Discussion({ params, searchParams }: DiscussionProps) {
           </div>
         )}
         <h1>{post.title}</h1>
-        <ForumAuthor name={post.author} date={post.created_at} />
+        <ForumAuthor name={post.author} date={post.created_at} avatarVersion={post.avatar_version} />
         <p className={styles.message}>{post.body}</p>
         <footer className={styles.threadActions}>
           <VoteButtons item={post} postId={post.id} signedIn={post.viewer_id !== null} />

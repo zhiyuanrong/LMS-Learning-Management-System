@@ -143,7 +143,7 @@ export function ForumFeed({ feed, message }: { feed?: Feed; message?: string }) 
                       </div>
                     )}
                     <h2><Link className={styles.cardLink} href={`/forum/${post.id}`}>{post.title}</Link></h2>
-                    <ForumAuthor name={post.author} date={post.created_at} />
+                    <ForumAuthor name={post.author} date={post.created_at} avatarVersion={post.avatar_version} />
                     <p className={styles.excerpt}>{post.body}</p>
                   </div>
                   {key && <button type="button" className={styles.bookmark} aria-label={`Bookmark ${post.title}`}

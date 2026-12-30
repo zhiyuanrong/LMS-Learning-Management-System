@@ -7,14 +7,14 @@ import { redirect } from "next/navigation";
 import type { AccountError } from "./account-types";
 import { forgetEmail, pendingEmail, rememberEmail, rememberVerificationWatch, type PendingKind } from "./pending-email";
 
-type AccountAction = "google-sign-in" | "sign-in" | "sign-up" | "sign-out" | "verify-email" | "resend-verification" | "forgot-password" | "check-reset" | "reset-password" | "update-name" | "request-email-change" | "confirm-email-change";
+type AccountAction = "google-sign-in" | "sign-in" | "sign-up" | "sign-out" | "verify-email" | "resend-verification" | "forgot-password" | "check-reset" | "reset-password" | "update-name" | "update-avatar" | "request-email-change" | "confirm-email-change";
 
 function responseCookie(response: Response, name: string) {
   return response.headers.getSetCookie()
     .find((cookie) => cookie.startsWith(`${name}=`))?.split(";")[0];
 }
 
-async function updateSession(action: AccountAction, data: Record<string, FormDataEntryValue | null>, onSuccess?: (response: Response) => Promise<void>): Promise<AccountError | null> {
+async function updateSession(action: AccountAction, data: Record<string, FormDataEntryValue | boolean | null>, onSuccess?: (response: Response) => Promise<void>): Promise<AccountError | null> {
   const jar = await cookies();
   const session = jar.get("sessionid");
   const sessionCookie = session ? `sessionid=${session.value}` : "";
@@ -147,6 +147,16 @@ export async function updateProfileName(_previous: { message: string; error?: bo
   if (error) return { message: error.error, error: true };
   revalidatePath("/", "layout");
   return { message: "Username and @handle saved." };
+}
+
+export async function updateProfilePicture(image: string | null) {
+  if (image !== null && (typeof image !== "string" || !image || image.length > 524_288)) {
+    return { error: true, message: "Choose a smaller picture." };
+  }
+  const error = await updateSession("update-avatar", image === null ? { remove: true } : { image });
+  if (error) return { error: true, message: error.error };
+  revalidatePath("/", "layout");
+  return { error: false, message: image === null ? "Profile picture removed." : "Profile picture saved." };
 }
 
 export async function requestEmailChange(_previous: { message: string; error?: boolean } | null, form: FormData) {

@@ -1,3 +1,5 @@
+import uuid
+
 from django.conf import settings
 from django.db import models
 
@@ -36,3 +38,19 @@ class GoogleIdentity(models.Model):
     )
     subject = models.CharField(max_length=255, unique=True)
     linked_at = models.DateTimeField(auto_now_add=True)
+
+
+class ProfilePicture(models.Model):
+    """One small, normalized public avatar per account, stored durably in PostgreSQL."""
+
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="profile_picture",
+    )
+    version = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    image = models.BinaryField(max_length=96 * 1024, editable=False)
+
+    @classmethod
+    def version_for(cls, user):
+        if not user.is_authenticated:
+            return None
+        return cls.objects.filter(user=user).values_list("version", flat=True).first()

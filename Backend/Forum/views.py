@@ -9,6 +9,7 @@ from django.http import HttpResponse, JsonResponse
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
+from accounts.models import ProfilePicture
 from .models import Bookmark, Notification, Post, PostVote, Reply
 from .notifications import notify_reply
 
@@ -41,6 +42,7 @@ def post_data(post, user):
         "tag": post.tags[0] if post.tags else None,
         "tags": post.tags,
         "author": post.user.get_username(),
+        "avatar_version": post.avatar_version,
         "created_at": post.created_at,
         "reply_count": post.reply_count,
         **vote_data(post, user, post.user_id),
@@ -54,6 +56,7 @@ def reply_data(reply):
         "parent_id": reply.parent_id,
         "body": reply.body,
         "author": reply.author.get_username(),
+        "avatar_version": reply.avatar_version,
         "created_at": reply.created_at,
     }
 
@@ -66,7 +69,9 @@ def post_list(request):
 
     posts = with_votes(
         Post.objects.select_related("user")
-        .annotate(reply_count=Count("replies"))
+        .annotate(reply_count=Count("replies"), avatar_version=Subquery(
+            ProfilePicture.objects.filter(user_id=OuterRef("user_id")).values("version")[:1],
+        ))
         .order_by("-is_pinned", "-created_at", "-id"), PostVote, "post", request.user,
     )
     bookmarked_post_ids = []
@@ -99,13 +104,17 @@ def post_detail(request, post_id):
 
     post = with_votes(
         Post.objects.select_related("user")
-        .annotate(reply_count=Count("replies"))
+        .annotate(reply_count=Count("replies"), avatar_version=Subquery(
+            ProfilePicture.objects.filter(user_id=OuterRef("user_id")).values("version")[:1],
+        ))
         .filter(pk=post_id), PostVote, "post", request.user,
     ).first()
     if post is None:
         return JsonResponse({"error": "Post not found."}, status=404)
 
-    replies = post.replies.select_related("author").order_by("created_at", "id")
+    replies = post.replies.select_related("author").annotate(avatar_version=Subquery(
+        ProfilePicture.objects.filter(user_id=OuterRef("author_id")).values("version")[:1],
+    )).order_by("created_at", "id")
     return JsonResponse({
         **post_data(post, request.user),
         "viewer_id": request.user.pk,

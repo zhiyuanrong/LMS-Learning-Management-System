@@ -5,6 +5,7 @@ import { DashboardIcon } from "@/components/dashboard-icon";
 import { updateProfileName, requestEmailChange } from "../account/actions";
 import { UsernameFeedback, useUsernameAvailability, usernameBlocked } from "../account/username-availability";
 import styles from "./profile.module.css";
+import { ProfilePictureEditor } from "./profile-picture-editor";
 
 type Field = "name" | "email";
 type Result = { message: string; error?: boolean };
@@ -49,13 +50,14 @@ function EditSetting({ field, name, username, onCancel, onSaved }: {
   );
 }
 
-export function ProfileSettings({ name, username, maskedEmail }: { name: string; username: string; maskedEmail: string }) {
+export function ProfileSettings({ name, username, maskedEmail, avatarVersion }: { name: string; username: string; maskedEmail: string; avatarVersion?: string | null }) {
   const [editing, setEditing] = useState<Field | null>(null);
   const [notice, setNotice] = useState<{ field: Field; message: string } | null>(null);
 
   return (
     <section className={styles.panel} aria-labelledby="profile-settings">
       <h2 id="profile-settings">Settings</h2>
+      <ProfilePictureEditor name={name} version={avatarVersion} />
       <div className={styles.settingsRows}>
         {([{ field: "name", label: "Name", value: name }, { field: "email", label: "Email", value: maskedEmail }] as const).map(({ field, label, value }) => (
           <div key={field} className={styles.settingItem}>

@@ -1,5 +1,7 @@
 from datetime import timedelta
 
+from accounts.models import ProfilePicture
+
 from django.shortcuts import get_object_or_404
 from django.http import JsonResponse
 from django.utils import timezone
@@ -165,6 +167,7 @@ def profile(request):
         course["course_average"] = round(grade["course_average"], 2) if grade else None
     return JsonResponse({
         "user_id": user.pk,
+        "avatar_version": ProfilePicture.version_for(user),
         "username": user.get_username(),
         "display_name": user.get_full_name(),
         "email": user.email,
@@ -262,7 +265,7 @@ def get_recent_sections(request):
 @require_GET
 def dashboard_welcome(request):
     username = request.user.get_username() if request.user.is_authenticated else None
-    return JsonResponse({"username": username})
+    return JsonResponse({"username": username, "avatar_version": ProfilePicture.version_for(request.user)})
 
 
 @never_cache

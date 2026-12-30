@@ -20,7 +20,7 @@ function subscribeToHash(callback: () => void) {
 function ReplyItem({ reply, postId, signedIn }: { reply: ThreadReply; postId: number; signedIn: boolean }) {
   return (
     <>
-      <ForumAuthor name={reply.author} date={reply.created_at} />
+      <ForumAuthor name={reply.author} date={reply.created_at} avatarVersion={reply.avatar_version} />
       <p className={styles.message}>
         {reply.replyingTo && <><span className={styles.mention}>@{reply.replyingTo}</span>{" "}</>}
         {reply.body}

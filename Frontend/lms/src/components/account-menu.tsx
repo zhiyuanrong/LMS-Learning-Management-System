@@ -4,8 +4,9 @@ import Link from "next/link";
 import { useActionState, useEffect, useRef } from "react";
 import { useNotificationAccount } from "./forum-notifications";
 import { signOut } from "@/app/account/actions";
+import { UserAvatar } from "./user-avatar";
 
-export function AccountMenu({ username }: { username: string | null }) {
+export function AccountMenu({ username, avatarVersion }: { username: string | null; avatarVersion?: string | null }) {
   const menu = useRef<HTMLDetailsElement>(null);
   const avatar = useRef<HTMLElement>(null);
   const setNotificationAccount = useNotificationAccount();
@@ -35,7 +36,9 @@ export function AccountMenu({ username }: { username: string | null }) {
           avatar.current?.focus();
         }
       }}>
-        <summary ref={avatar} className="site-profile-avatar" aria-label="Account options" />
+        <summary ref={avatar} className={`site-profile-avatar${username ? " site-profile-avatar-user" : ""}`} aria-label="Account options">
+          {username && <UserAvatar name={username} version={avatarVersion} className="site-profile-avatar-content" />}
+        </summary>
         <div className="site-account-popover">
           {username && <p className="site-account-name">{username}</p>}
           <Link href="/profile" onClick={() => menu.current?.removeAttribute("open")}>Profile</Link>

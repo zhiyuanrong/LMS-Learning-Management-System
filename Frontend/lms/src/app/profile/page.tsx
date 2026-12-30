@@ -4,12 +4,14 @@ import { cookies } from "next/headers";
 import { Suspense } from "react";
 import { DashboardIcon } from "@/components/dashboard-icon";
 import { ProfileSettings } from "./profile-settings";
+import { UserAvatar } from "@/components/user-avatar";
 import styles from "./profile.module.css";
 
 export const metadata = { ...privateMetadata, title: "Profile" };
 
 type Profile = {
   user_id: number;
+  avatar_version?: string | null;
   username: string;
   display_name: string;
   email: string;
@@ -91,12 +93,11 @@ async function ProfileContent() {
 
   const profile: Profile = await response.json();
   const name = profile.display_name.trim() || profile.username;
-  const initials = name.split(/\s+/).slice(0, 2).map((part) => Array.from(part)[0]?.toUpperCase()).join("");
 
   return (
     <>
       <section className={styles.identity} aria-label="Account">
-        <span className={styles.avatar} aria-hidden="true">{initials}</span>
+        <UserAvatar name={name} version={profile.avatar_version} className={styles.avatar} />
         <div>
           <h2>{name}</h2>
           <p className={styles.meta}>@{profile.username}</p>
@@ -135,7 +136,7 @@ async function ProfileContent() {
             </ul>
           )}
         </section>
-        <ProfileSettings key={profile.user_id} name={name} username={profile.username} maskedEmail={maskEmail(profile.email)} />
+        <ProfileSettings key={profile.user_id} name={name} username={profile.username} maskedEmail={maskEmail(profile.email)} avatarVersion={profile.avatar_version} />
       </div>
     </>
   );

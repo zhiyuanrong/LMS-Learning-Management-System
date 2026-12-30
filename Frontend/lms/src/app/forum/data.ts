@@ -15,6 +15,7 @@ export type Post = VoteState & {
   tags?: Tag[];
   tag?: Tag | null;
   author: string;
+  avatar_version?: string | null;
   created_at: string;
   reply_count: number;
   is_pinned?: boolean;
@@ -31,6 +32,7 @@ export type Reply = {
   can_delete?: boolean;
   body: string;
   author: string;
+  avatar_version?: string | null;
   created_at: string;
 };
 

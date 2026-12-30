@@ -73,3 +73,14 @@
   .editSetting { transition: background-color var(--motion-fast) var(--motion-ease); }
 }
 @keyframes settings-appear { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+
+.pictureSetting { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .8rem; align-items: start; padding: .5rem 0 1rem; border-bottom: 1px solid var(--border); }
+.picturePreview { display: grid; place-items: center; width: 3.5rem; height: 3.5rem; border-radius: 50%; background: var(--soft); color: var(--text); font-weight: 700; }
+.pictureControls { display: grid; gap: .35rem; min-width: 0; }
+.pictureActions { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .2rem; }
+.pictureActions button { border: 1px solid var(--border); border-radius: .45rem; padding: .45rem .7rem; background: var(--surface); color: var(--text); font: inherit; font-size: .8rem; font-weight: 600; cursor: pointer; }
+.pictureActions button:hover:not(:disabled) { background: var(--soft); }
+.pictureActions .savePicture { background: var(--accent); color: var(--accent-text); border-color: transparent; }
+.pictureActions .savePicture:hover:not(:disabled) { background: var(--accent); opacity: .85; }
+.pictureActions button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.pictureActions button:disabled { opacity: .5; cursor: wait; }
