@@ -32,5 +32,7 @@ def database_config(base_dir, env):
         "PASSWORD": env["LMS_DB_PASSWORD"],
         "HOST": env["LMS_DB_HOST"],
         "PORT": port,
+        "CONN_MAX_AGE": 60,
+        "CONN_HEALTH_CHECKS": True,
         "OPTIONS": {"sslmode": sslmode, "connect_timeout": 5},
     }
