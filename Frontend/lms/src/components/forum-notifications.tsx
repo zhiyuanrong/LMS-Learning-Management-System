@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { DashboardIcon } from "./dashboard-icon";
+import { UserAvatar } from "./user-avatar";
 import { formatDate } from "@/app/forum/data";
 import styles from "./forum-notifications.module.css";
 
@@ -12,6 +13,7 @@ type Notification = {
   reply_id: number;
   post_title: string;
   author: string;
+  avatar_version?: string | null;
   body: string;
   created_at: string;
   kind: "comment" | "reply" | "mention";
@@ -123,7 +125,10 @@ export function NotificationList({ onNavigate, variant = "popover" }: { onNaviga
           <Link className={styles.item} data-unread={!item.read}
             href={`/forum/${item.post_id}?reply=${item.reply_id}#reply-${item.reply_id}`} prefetch={false}
             onClick={() => { if (!item.read) void markRead(item.id); onNavigate?.(); }}>
-            <span className={styles.dot} aria-label={item.read ? "Read" : "Unread"} />
+            <span className={styles.avatarSlot}>
+              <UserAvatar name={item.author} version={item.avatar_version} className={styles.avatar} />
+              {!item.read && <span className={styles.dot} aria-label="Unread" />}
+            </span>
             <span className={styles.content}>
               <span><strong>{item.author}</strong> {item.kind === "mention" ? "mentioned you in" : item.kind === "reply" ? "replied to your comment in" : "commented on"} <strong>{item.post_title}</strong></span>
               <span className={styles.preview}>{item.body}</span>

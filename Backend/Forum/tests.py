@@ -2,6 +2,7 @@ from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.utils import timezone
 
+from accounts.models import ProfilePicture
 from .models import Post, Reply
 
 
@@ -273,6 +274,28 @@ class NotificationTests(TestCase):
                              (reply, self.post.pk, kind))
         self.assertEqual(self.notifications(self.writer)["unread_count"], 0)
         self.assertEqual(self.notifications(self.unrelated)["unread_count"], 0)
+
+    def test_notification_uses_senders_current_avatar_and_original_timestamp(self):
+        import uuid
+        # The recipient has a picture too, but it must never be used as the sender avatar.
+        ProfilePicture.objects.create(user=self.owner, image=b"recipient")
+        picture = ProfilePicture.objects.create(user=self.writer, image=b"sender")
+        reply_id = self.send(self.writer, "Hi @reader")
+        timestamp = Reply.objects.get(pk=reply_id).created_at
+        for recipient in (self.owner, self.reader):
+            item = self.notifications(recipient)["notifications"][0]
+            self.assertEqual(item["avatar_version"], str(picture.version))
+            self.assertEqual(item["author"], self.writer.username)
+            self.assertEqual(timezone.datetime.fromisoformat(item["created_at"]).replace(microsecond=0),
+                             timestamp.replace(microsecond=0))
+            self.assertNotIn("image", item)
+        old_version = picture.version
+        picture.version = uuid.uuid4()
+        picture.save(update_fields=["version"])
+        self.assertNotEqual(old_version, picture.version)
+        self.assertEqual(self.notifications(self.owner)["notifications"][0]["avatar_version"], str(picture.version))
+        picture.delete()
+        self.assertIsNone(self.notifications(self.owner)["notifications"][0]["avatar_version"])
 
     def test_nested_reply_targets_parent_not_every_participant(self):
         comment = self.send(self.writer, "Comment")

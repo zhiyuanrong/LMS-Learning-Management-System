@@ -43,11 +43,18 @@ export type Feed = {
   notifications: (Reply & { post_title: string })[];
 };
 
+// Keep one campus timezone across both server- and client-rendered pages.
+// The suffix automatically switches between PST and PDT when appropriate.
 const dateFormat = new Intl.DateTimeFormat("en-US", {
-  dateStyle: "medium",
+  month: "short", day: "numeric", year: "numeric",
   timeZone: "America/Los_Angeles",
+});
+const timeFormat = new Intl.DateTimeFormat("en-US", {
+  hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+  timeZone: "America/Los_Angeles", timeZoneName: "short",
 });
 
 export function formatDate(value: string) {
-  return dateFormat.format(new Date(value));
+  const date = new Date(value);
+  return `${dateFormat.format(date)} · ${timeFormat.format(date)}`;
 }

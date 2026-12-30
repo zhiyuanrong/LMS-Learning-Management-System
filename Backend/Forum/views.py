@@ -264,7 +264,13 @@ def notification_list(request):
         return JsonResponse({"error": "Sign in to view notifications."}, status=401)
     try:
         notifications = Notification.objects.filter(recipient=request.user)
-        rows = notifications.select_related("reply__author", "reply__post").order_by("read", "-id")[:50]
+        # Resolve the sender's current avatar alongside the notification without
+        # fetching image bytes or performing a separate query for each sender.
+        rows = notifications.select_related("reply__author", "reply__post").annotate(
+            avatar_version=Subquery(ProfilePicture.objects.filter(
+                user_id=OuterRef("reply__author_id"),
+            ).values("version")[:1]),
+        ).order_by("read", "-id")[:50]
         return JsonResponse({
             "notifications": [{
                 "id": item.pk,
@@ -272,6 +278,7 @@ def notification_list(request):
                 "post_id": item.reply.post_id,
                 "post_title": item.reply.post.title,
                 "author": item.reply.author.get_username(),
+                "avatar_version": item.avatar_version,
                 "body": item.reply.body[:240],
                 "created_at": item.reply.created_at,
                 "kind": item.kind,
