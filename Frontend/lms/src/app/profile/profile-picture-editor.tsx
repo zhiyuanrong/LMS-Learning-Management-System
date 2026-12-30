@@ -5,12 +5,16 @@ import { UserAvatar } from "@/components/user-avatar";
 import { updateProfilePicture } from "../account/actions";
 import styles from "./profile.module.css";
 
-const MAX_FILE = 10 * 1024 * 1024;
+const MAX_FILE_MB = 2.5;
+const MAX_FILE = MAX_FILE_MB * 1_000_000;
 const SIZE = 320;
 
 async function preparePicture(file: File) {
-  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > MAX_FILE) {
-    throw new Error("Choose a JPEG, PNG, or WebP image up to 10 MB.");
+  if (file.size > MAX_FILE) {
+    throw new Error(`Your picture is too large. Choose one no larger than ${MAX_FILE_MB} MB.`);
+  }
+  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+    throw new Error("Choose a JPEG, PNG, or WebP image.");
   }
   const url = URL.createObjectURL(file);
   try {
@@ -73,7 +77,7 @@ export function ProfilePictureEditor({ name, version }: { name: string; version?
       <UserAvatar name={name} version={version} preview={preview} className={styles.picturePreview} />
       <div className={styles.pictureControls}>
         <span className={styles.settingLabel}>Profile picture</span>
-        <p className={styles.meta}>Visible on your profile and public forum posts. JPEG, PNG or WebP, up to 10 MB.</p>
+        <p className={styles.meta}>Visible on your profile and public forum posts. JPEG, PNG or WebP, up to {MAX_FILE_MB} MB.</p>
         <input ref={input} type="file" accept="image/jpeg,image/png,image/webp" hidden
           aria-label="Select profile picture" disabled={busy}
           onChange={(event) => {
