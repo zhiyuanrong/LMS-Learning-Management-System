@@ -26,6 +26,7 @@ from django.views.decorators.http import require_GET, require_POST
 from .emails import send_verification_email, send_password_reset_email, send_email_change_email
 from .forms import SignupForm
 from .models import EmailVerification, PendingEmailChange
+from .legal import acceptance_error, record_acceptance
 from .tokens import (
     validate_verification_token, token_matches_user, email_change_fingerprint,
     generate_verification_status_token, validate_verification_status_token,
@@ -122,6 +123,10 @@ def account_sign_in(request):
             "error": messages[delivery], "code": "email_not_verified", "delivery": delivery,
             "verification_status_token": generate_verification_status_token(user),
         }, status=403)
+    error = acceptance_error(data)
+    if error is not None:
+        return error
+    record_acceptance(user)
     login(request, user)
     return JsonResponse({"username": user.get_username()})
 
@@ -196,6 +201,9 @@ def signup_error(errors, status=400):
 @require_POST
 def account_sign_up(request):
     data = credentials(request)
+    error = acceptance_error(data)
+    if error is not None:
+        return error
     email = email_address(data)
     username, password, confirm = (data.get(key) for key in ("username", "password", "confirm"))
     errors = {}
@@ -232,6 +240,7 @@ def account_sign_up(request):
             if users.filter(email__iexact=email).exists():
                 return signup_error({"email": ["An account already uses that email."]}, status=409)
             user = form.save()
+            record_acceptance(user)
     except IntegrityError:
         return signup_error({"username": ["That username is already taken."]}, status=409)
     delivery = send_if_allowed(user)

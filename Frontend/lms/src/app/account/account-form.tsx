@@ -6,12 +6,17 @@ import { submitCredentials } from "./actions";
 import type { AccountError, AccountField } from "./account-types";
 import { UsernameFeedback, useUsernameAvailability, usernameBlocked } from "./username-availability";
 import { PasswordStrength } from "./password-strength";
+import { LegalAcceptanceLine } from "./legal-acceptance";
 import styles from "./account.module.css";
 
 const initialValues: Record<AccountField, string> = { username: "", email: "", password: "", confirm: "" };
 const fields: AccountField[] = ["username", "email", "password", "confirm"];
 
-export function AccountForm({ signUp }: { signUp: boolean }) {
+export function AccountForm({ signUp, accepted, onAcceptanceChange }: {
+  signUp: boolean;
+  accepted: boolean;
+  onAcceptanceChange: (accepted: boolean) => void;
+}) {
   // Controlled fields survive a failed server action; React resets uncontrolled inputs.
   const [values, setValues] = useState(initialValues);
   const [errors, setErrors] = useState<AccountError | null>(null);
@@ -87,7 +92,8 @@ export function AccountForm({ signUp }: { signUp: boolean }) {
         {fieldError("confirm")}
       </div>}
       {generalError && <p className={styles.error} role="alert">{generalError}</p>}
-      <button type="submit" disabled={pending || (signUp && (usernameBlocked(availability) || hasError("username")))}>{pending ? "Please wait…" : signUp ? "Create account" : "Sign in"}</button>
+      <LegalAcceptanceLine accepted={accepted} onChange={onAcceptanceChange} disabled={pending} />
+      <button type="submit" disabled={pending || !accepted || (signUp && (usernameBlocked(availability) || hasError("username")))}>{pending ? "Please wait…" : signUp ? "Create account" : "Sign in"}</button>
       {!signUp && <p className={styles.switch}><Link href="/forgot-password">Forgot password?</Link></p>}
       <p className={styles.switch}>
         {signUp ? <>Already have an account? <Link href="/sign-in">Sign in</Link></>

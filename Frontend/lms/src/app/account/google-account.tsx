@@ -1,9 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import Script from "next/script";
 import { useRouter } from "next/navigation";
 import { beginGoogleSignIn, submitGoogleSignIn } from "./actions";
+import { AccountForm } from "./account-form";
+import { LegalAcceptanceLine } from "./legal-acceptance";
+import { TERMS_VERSION, PRIVACY_VERSION } from "./legal-versions";
 import { UsernameFeedback, useUsernameAvailability, usernameBlocked } from "./username-availability";
 import styles from "./account.module.css";
 
@@ -25,7 +28,7 @@ type GoogleIdentity = {
 const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
 type Stage = "choose" | "link" | null;
 
-export function GoogleAccount({ children, signUp }: { children: ReactNode; signUp: boolean }) {
+export function GoogleAccount({ signUp }: { signUp: boolean }) {
   const router = useRouter();
   const host = useRef<HTMLDivElement>(null);
   const loaded = useRef(false);
@@ -34,6 +37,13 @@ export function GoogleAccount({ children, signUp }: { children: ReactNode; signU
   const busy = useRef(false);
   const token = useRef("");
   const [stage, setStage] = useState<Stage>(null);
+  const [accepted, setAccepted] = useState(false);
+  // The GIS callback is registered once; the ref tracks the current checkbox.
+  const acceptedRef = useRef(false);
+  function changeAcceptance(value: boolean) {
+    acceptedRef.current = value;
+    setAccepted(value);
+  }
   const [pending, setPending] = useState(false);
   const [ready, setReady] = useState(false);
   const [restart, setRestart] = useState(false);
@@ -85,13 +95,15 @@ export function GoogleAccount({ children, signUp }: { children: ReactNode; signU
   }, [renderGoogleButton]);
 
   async function send(credential: string, name?: string, existingPassword?: string) {
-    if (busy.current) return;
+    if (busy.current || !acceptedRef.current) return;
     busy.current = true;
     setPending(true);
     setError("");
     setUsernameError("");
     try {
-      const result = await submitGoogleSignIn(credential, name, existingPassword);
+      const result = await submitGoogleSignIn(credential, name, existingPassword, {
+        accepted: acceptedRef.current, termsVersion: TERMS_VERSION, privacyVersion: PRIVACY_VERSION,
+      });
       if (!result) {
         token.current = "";
         router.replace("/profile");
@@ -145,7 +157,7 @@ export function GoogleAccount({ children, signUp }: { children: ReactNode; signU
         nonce,
         ux_mode: "popup",
         callback: ({ credential }) => {
-          if (!credential || busy.current) return;
+          if (!credential || busy.current || !acceptedRef.current) return;
           token.current = credential;
           void send(credential);
         },
@@ -169,21 +181,23 @@ export function GoogleAccount({ children, signUp }: { children: ReactNode; signU
 
   function finish(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!acceptedRef.current) return;
     if (!token.current) { cancel(); return; }
     void send(token.current, stage === "choose" ? username : undefined, stage === "link" ? password : undefined);
   }
 
-  if (!clientId) return <>{children}</>;
+  const form = <AccountForm signUp={signUp} accepted={accepted} onAcceptanceChange={changeAcceptance} />;
+  if (!clientId) return form;
 
   return (
     <>
       <Script src="https://accounts.google.com/gsi/client" strategy="afterInteractive" onReady={() => {
         if (!loaded.current) { loaded.current = true; void initialize(); }
       }} onError={() => { setError("Google sign-in is unavailable. You can still sign in with email."); setRestart(true); }} />
-      {!stage && children}
+      {!stage && form}
       <div className={styles.googleSection} hidden={!!stage}>
         <div className={styles.googleDivider}><span>or</span></div>
-        <div ref={host} className={styles.googleButton} aria-label={signUp ? "Register with Google" : "Sign in with Google"} hidden={restart} style={pending ? { pointerEvents: "none", opacity: .6 } : undefined} />
+        <div ref={host} className={styles.googleButton} aria-label={signUp ? "Register with Google" : "Sign in with Google"} hidden={restart} inert={!accepted || pending} aria-disabled={!accepted || pending} data-disabled={!accepted || pending ? "true" : undefined} />
         {!ready && !restart && <p className={styles.switch} role="status">Loading Google sign-in…</p>}
         {pending && <p className={styles.switch} role="status">Checking your Google account…</p>}
         {!stage && error && <p role="alert" className={styles.error}>{error}</p>}
@@ -205,7 +219,8 @@ export function GoogleAccount({ children, signUp }: { children: ReactNode; signU
             onChange={event => setPassword(event.target.value)} />
         </div>}
         {error && <p role="alert" className={styles.error}>{error}</p>}
-        <button type="submit" disabled={pending || (stage === "choose" && (usernameBlocked(availability) || !!usernameError))}>
+        <LegalAcceptanceLine accepted={accepted} onChange={changeAcceptance} disabled={pending} />
+        <button type="submit" disabled={pending || !accepted || (stage === "choose" && (usernameBlocked(availability) || !!usernameError))}>
           {pending ? "Please wait…" : stage === "choose" ? "Create account" : "Link Google account"}
         </button>
         <button type="button" disabled={pending} onClick={cancel} className={styles.googleCancel}>Cancel</button>

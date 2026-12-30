@@ -11,6 +11,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 
 from .models import EmailVerification, GoogleIdentity
+from .legal import acceptance_error, record_acceptance
 from .views import (
     USERNAME_FORMAT, USERNAME_TAKEN, credentials, email_address,
     lock_email_address, lock_username, signup_error, throttled,
@@ -40,6 +41,9 @@ def account_google_sign_in(request):
     if not client_id:
         return problem("Google sign-in is not configured.", 503)
     data = credentials(request)
+    error = acceptance_error(data)
+    if error is not None:
+        return error
     credential, nonce = data.get("credential"), data.get("nonce")
     if (not isinstance(credential, str) or not 0 < len(credential) <= 8192
             or not isinstance(nonce, str) or not re.fullmatch(r"[a-f0-9]{64}", nonce)):
@@ -110,6 +114,7 @@ def account_google_sign_in(request):
                     user = users.create_user(username=username, email=email, password=None)
                     EmailVerification.objects.create(user=user, verified_email=email)
                 GoogleIdentity.objects.create(user=user, subject=subject)
+            record_acceptance(user)
     except IntegrityError:
         return problem("That account or username is already in use. Try Google sign-in again.", 409, "google_restart")
     login(request, user, backend="django.contrib.auth.backends.ModelBackend")

@@ -5,7 +5,8 @@ from django.core import mail
 from urllib.parse import urlparse, parse_qs
 from unittest.mock import patch
 
-from .models import EmailVerification
+from .models import EmailVerification, PolicyAcceptance
+from .legal import TERMS_VERSION, PRIVACY_VERSION
 from .tokens import generate_verification_token
 
 
@@ -14,7 +15,10 @@ class AccountTests(TestCase):
         cache.clear()
         self.client = Client(enforce_csrf_checks=True)
 
-    def submit(self, endpoint, data):
+    def submit(self, endpoint, data, *, accept=True):
+        if accept and endpoint in ("sign-up", "sign-in"):
+            data = {"legal_accepted": True, "terms_version": TERMS_VERSION,
+                    "privacy_version": PRIVACY_VERSION, **data}
         token = self.client.get("/api/account/csrf/").json()["token"]
         return self.client.post(
             f"/api/account/{endpoint}/",
@@ -22,6 +26,48 @@ class AccountTests(TestCase):
             content_type="application/json",
             HTTP_X_CSRFTOKEN=token,
         )
+
+    def test_signup_requires_explicit_current_policy_acceptance(self):
+        data = {"username": "adultstudent", "email": "adult@example.com",
+                "password": "Coffee!Stars7Moon", "confirm": "Coffee!Stars7Moon"}
+        for invalid in ({}, {"legal_accepted": False}, {"legal_accepted": "true"},
+                        {"legal_accepted": 1}, {"legal_accepted": True, "terms_version": "old",
+                                               "privacy_version": PRIVACY_VERSION},
+                        {"legal_accepted": True, "terms_version": TERMS_VERSION}):
+            with self.subTest(invalid=invalid):
+                result = self.submit("sign-up", {**data, **invalid}, accept=False)
+                self.assertIn(result.status_code, (400, 409))
+                self.assertFalse(get_user_model().objects.exists())
+                self.assertFalse(PolicyAcceptance.objects.exists())
+                self.assertEqual(len(mail.outbox), 0)
+        result = self.submit("sign-up", data)
+        self.assertEqual(result.status_code, 201, result.content)
+        user = get_user_model().objects.get(username=data["username"])
+        acceptance = PolicyAcceptance.objects.get(user=user)
+        self.assertEqual((acceptance.terms_version, acceptance.privacy_version),
+                         (TERMS_VERSION, PRIVACY_VERSION))
+        self.assertTrue(acceptance.age_confirmed)
+        self.assertIsNotNone(acceptance.accepted_at)
+
+    def test_existing_login_requires_acceptance_and_keeps_first_timestamp(self):
+        user = get_user_model().objects.create_user(
+            username="existing", email="existing@example.com", password="Coffee!Stars7Moon")
+        EmailVerification.objects.create(user=user, verified_email=user.email)
+        data = {"email": user.email, "password": "Coffee!Stars7Moon"}
+        self.assertEqual(self.submit("sign-in", data, accept=False).json()["code"], "legal_acceptance_required")
+        self.assertNotIn("_auth_user_id", self.client.session)
+        self.assertFalse(PolicyAcceptance.objects.exists())
+        self.assertEqual(self.submit("sign-in", {**data, "password": "incorrect"}).status_code, 401)
+        self.assertFalse(PolicyAcceptance.objects.exists())
+        self.assertEqual(self.submit("sign-in", data).status_code, 200)
+        first = PolicyAcceptance.objects.get(user=user)
+        self.client.logout()
+        stale = self.submit("sign-in", {**data, "privacy_version": "old"})
+        self.assertEqual(stale.json()["code"], "legal_version_changed")
+        self.assertNotIn("_auth_user_id", self.client.session)
+        self.assertEqual(self.submit("sign-in", data).status_code, 200)
+        self.assertEqual(PolicyAcceptance.objects.filter(user=user).count(), 1)
+        self.assertEqual(PolicyAcceptance.objects.get(user=user).accepted_at, first.accepted_at)
 
     def test_signup_profile_logout_and_email_login(self):
         password = "Coffee!Stars7Moon"

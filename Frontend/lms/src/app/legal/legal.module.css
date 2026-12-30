@@ -1,0 +1,27 @@
+.document {
+  max-width: 53rem;
+  margin: clamp(.5rem, 3vw, 2rem) auto;
+  padding: clamp(1.25rem, 4vw, 3rem);
+  border: 1px solid var(--border);
+  border-radius: .75rem;
+  background: var(--surface);
+  overflow-wrap: anywhere;
+}
+.header {
+  display: grid;
+  gap: .75rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--border);
+}
+.header h1 { font-size: clamp(1.8rem, 5vw, 2.6rem); letter-spacing: -.035em; line-height: 1.15; }
+.back, .date { font-size: .875rem; }
+.date { color: var(--muted-text); }
+.document a { color: var(--accent); text-underline-offset: .2em; }
+.document a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.content { display: grid; gap: 1rem; line-height: 1.75; }
+.content h2 { margin-top: 1.5rem; font-size: clamp(1.125rem, 3vw, 1.35rem); line-height: 1.4; }
+.content ul { margin: 0; padding-inline-start: 1.5rem; display: grid; gap: .5rem; }
+.footer { margin-top: 2rem; padding-top: 1.25rem; border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; font-size: .875rem; }
+@media (max-width: 36rem) {
+  .document { margin: 0 auto; padding: 1rem; }
+}

@@ -54,3 +54,22 @@ class ProfilePicture(models.Model):
         if not user.is_authenticated:
             return None
         return cls.objects.filter(user=user).values_list("version", flat=True).first()
+
+
+class PolicyAcceptance(models.Model):
+    """Record the first explicit acknowledgement of each pair of policy versions."""
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="policy_acceptances",
+    )
+    terms_version = models.CharField(max_length=32)
+    privacy_version = models.CharField(max_length=32)
+    accepted_at = models.DateTimeField(auto_now_add=True)
+    age_confirmed = models.BooleanField(default=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["user", "terms_version", "privacy_version"],
+                                    name="unique_user_policy_versions"),
+            models.CheckConstraint(condition=models.Q(age_confirmed=True), name="policy_adult_confirmed"),
+        ]

@@ -18,31 +18,29 @@ export function LiquidArt() {
       let disposed = false;
       let renderer: ReturnType<typeof createLiquidRenderer> = null;
       let frame = 0;
-      let phase = 0;
-      let lastPaint = 0;
+      let elapsedMs = 0;
+      let lastPaint: number | null = null;
       let sized = false;
       const image = new window.Image();
 
       function pause() {
         cancelAnimationFrame(frame);
         frame = 0;
-        lastPaint = 0;
+        lastPaint = null;
       }
 
       function tick(now: number) {
         frame = 0;
         if (disposed || !renderer || !sized || document.hidden) return;
-        // Draw at roughly 30fps and advance only while the tab is visible.
-        if (!lastPaint || now - lastPaint >= 32) {
-          const delta = lastPaint ? Math.min(now - lastPaint, 80) : 0;
-          phase = (phase + delta * 0.00023) % (2 * Math.PI);
-          lastPaint = now;
-          if (!renderer.draw(phase)) {
-            canvas?.removeAttribute("data-ready");
-            return;
-          }
-          if (canvas?.dataset.ready !== "true") canvas?.setAttribute("data-ready", "true");
+        // Follow the display refresh rate and use real elapsed time so
+        // faster or slower screens show the same continuous current.
+        if (lastPaint !== null) elapsedMs += now - lastPaint;
+        lastPaint = now;
+        if (!renderer.draw(elapsedMs)) {
+          canvas?.removeAttribute("data-ready");
+          return;
         }
+        if (canvas?.dataset.ready !== "true") canvas?.setAttribute("data-ready", "true");
         frame = requestAnimationFrame(tick);
       }
 

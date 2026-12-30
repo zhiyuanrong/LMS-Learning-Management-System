@@ -15,21 +15,28 @@ const fragment = `
   uniform sampler2D u_image;
   uniform vec2 u_fit;
   uniform float u_aspect;
-  uniform float u_phase;
+  uniform vec3 u_phase;
 
   void main() {
     vec2 local = (v_uv - 0.5) * vec2(u_aspect, 1.0);
-    float t = u_phase;
-    // Two overlapping fields produce local eddies instead of moving the whole image.
-    vec2 flow = vec2(
-      sin(local.y * 10.0 + local.x * 3.0 + t),
-      cos(local.x * 9.0 - local.y * 4.0 - t)
-    );
-    flow += 0.48 * vec2(
-      sin(local.y * 19.0 - local.x * 8.0 - 2.0 * t),
-      cos(local.x * 15.0 + local.y * 7.0 + 2.0 * t)
-    );
-    vec2 uv = 0.5 + (v_uv - 0.5 + 0.026 * flow /
+    // Traveling waves, rather than a global oscillation. Each wave pushes
+    // perpendicular to its direction of travel, like a small current.
+    // The slower currents bend the faster ones to form organic eddies.
+    float bend = sin(dot(local, vec2(5.1, -4.6)) + u_phase.z);
+    vec2 p = local + 0.075 * vec2(bend, cos(dot(local, vec2(3.4, 6.2)) - u_phase.y));
+
+    vec2 flow = 0.010 * vec2(0.91, -0.42) *
+      sin(dot(p, vec2(5.1, 11.0)) - u_phase.x);
+    flow += 0.018 * vec2(-0.53, 0.85) *
+      sin(dot(p, vec2(10.0, 6.2)) + u_phase.y);
+    flow += 0.014 * vec2(0.65, 0.76) *
+      sin(dot(p, vec2(6.6, -5.6)) - u_phase.z);
+    flow += 0.006 * vec2(-0.79, -0.61) *
+      cos(dot(p, vec2(13.8, -17.9)) + u_phase.x + u_phase.y);
+
+    // Reserve a small sampling margin so the original image never exposes
+    // blank edges when the currents pull in different directions.
+    vec2 uv = 0.5 + (v_uv - 0.5 + flow /
       vec2(clamp(u_aspect, 0.7, 1.6), 1.0)) * u_fit * 0.88;
     gl_FragColor = texture2D(u_image, uv);
   }
@@ -130,9 +137,14 @@ export function createLiquidRenderer(canvas: HTMLCanvasElement, image: HTMLImage
         gl.uniform2f(fit, Math.min(1, panelRatio / imageRatio), Math.min(1, imageRatio / panelRatio));
         return true;
       },
-      draw(value: number) {
+      draw(elapsedMs: number) {
         if (gl.isContextLost()) return false;
-        gl.uniform1f(phase, value);
+        // Wrap each independent clock at its own period. Sine/cosine and
+        // their velocities match exactly on either side of the wrap.
+        // The fastest current cycles in about one second; the other
+        // two prevent the whole picture from visibly repeating.
+        const angle = (period: number) => (elapsedMs % period) / period * 2 * Math.PI;
+        gl.uniform3f(phase, angle(1100), angle(1733), angle(2617));
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
         return true;
       },

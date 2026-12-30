@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import type { AccountError } from "./account-types";
+import type { LegalAcceptance } from "./legal-versions";
 import { forgetEmail, pendingEmail, rememberEmail, rememberVerificationWatch, type PendingKind } from "./pending-email";
 
 type AccountAction = "google-sign-in" | "sign-in" | "sign-up" | "sign-out" | "verify-email" | "resend-verification" | "forgot-password" | "check-reset" | "reset-password" | "update-name" | "update-avatar" | "reset-learning-progress" | "request-email-change" | "confirm-email-change";
@@ -77,6 +78,9 @@ export async function submitCredentials(signUp: boolean, _previous: AccountError
     email,
     password: form.get("password"),
     confirm: form.get("confirm"),
+    legal_accepted: form.get("legal_accepted") === "on",
+    terms_version: form.get("terms_version"),
+    privacy_version: form.get("privacy_version"),
   }, async (response) => {
     if (signUp && typeof email === "string") {
       const result = await response.json();
@@ -198,7 +202,7 @@ export async function beginGoogleSignIn() {
   return nonce;
 }
 
-export async function submitGoogleSignIn(credential: string, username?: string, password?: string): Promise<AccountError | null> {
+export async function submitGoogleSignIn(credential: string, username?: string, password?: string, acceptance?: LegalAcceptance): Promise<AccountError | null> {
   const jar = await cookies();
   const nonce = jar.get(googleNonceCookie)?.value;
   if (!nonce || typeof credential !== "string" || credential.length > 8192) {
@@ -206,6 +210,9 @@ export async function submitGoogleSignIn(credential: string, username?: string, 
   }
   const error = await updateSession("google-sign-in", {
     credential, nonce, username: username ?? null, password: password ?? null,
+    legal_accepted: acceptance?.accepted === true,
+    terms_version: typeof acceptance?.termsVersion === "string" ? acceptance.termsVersion : null,
+    privacy_version: typeof acceptance?.privacyVersion === "string" ? acceptance.privacyVersion : null,
   });
   if (error) return error;
   jar.delete(googleNonceCookie);
