@@ -14,7 +14,7 @@ export function DeletePostButton({ postId, replyId }: { postId: number; replyId?
   const [pending, startTransition] = useTransition();
 
   function confirmDelete() {
-    if (!window.confirm(isReply ? "Delete your reply?" : "Delete this post and all its comments?")) return;
+    if (!window.confirm(isReply ? "Delete this reply?" : "Delete this post and all its comments?")) return;
     startTransition(async () => {
       const message = await deletePost(postId, replyId);
       if (message) setError(message);

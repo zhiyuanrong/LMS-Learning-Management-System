@@ -60,7 +60,7 @@ async function Discussion({ params, searchParams }: DiscussionProps) {
     return <p className={styles.empty}>The discussion could not be loaded.</p>;
   }
 
-  const post: Post & { replies: Reply[]; viewer_id: number | null; can_delete?: boolean; can_pin?: boolean } = await response.json();
+  const post: Post & { replies: Reply[]; viewer_id: number | null; can_delete?: boolean; can_edit?: boolean; can_pin?: boolean } = await response.json();
   const labels = postTags(post);
   return (
     <>
@@ -77,7 +77,7 @@ async function Discussion({ params, searchParams }: DiscussionProps) {
         <footer className={styles.threadActions}>
           <VoteButtons item={post} postId={post.id} signedIn={post.viewer_id !== null} />
           <MessageButton signedIn={post.viewer_id !== null} postId={post.id} />
-          <DiscussionControls post={post} canEdit={!!post.can_delete} canPin={!!post.can_pin} />
+          <DiscussionControls post={post} canEdit={!!post.can_edit} canPin={!!post.can_pin} />
           {post.can_delete && <DeletePostButton postId={post.id} />}
         </footer>
       </article>

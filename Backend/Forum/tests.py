@@ -185,10 +185,12 @@ class DiscussionInteractionTests(TestCase):
         self.assertEqual(self.client.delete(self.url).status_code, 401)
         self.client.force_login(self.reader)
         self.assertFalse(self.client.get(self.url).json()["can_delete"])
+        self.assertFalse(self.client.get(self.url).json()["can_edit"])
         self.assertEqual(self.client.delete(self.url).status_code, 403)
 
         self.client.force_login(self.author)
         self.assertTrue(self.client.get(self.url).json()["can_delete"])
+        self.assertTrue(self.client.get(self.url).json()["can_edit"])
         reply = Reply.objects.create(post=self.post, author=self.reader, body="Comment")
         self.assertEqual(self.client.delete(self.url).status_code, 204)
         self.assertFalse(Reply.objects.filter(pk=reply.pk).exists())
@@ -453,6 +455,27 @@ class PinAndEditTests(TestCase):
 
     def put(self, endpoint, payload):
         return self.client.put(self.url + endpoint + "/", payload, content_type="application/json")
+
+    def test_staff_can_moderate_posts_without_editing_them(self):
+        self.client.force_login(self.staff)
+        detail = self.client.get(self.url).json()
+        self.assertTrue(detail["can_delete"])
+        self.assertFalse(detail["can_edit"])
+        self.assertEqual(self.put("edit", {"title": "Changed", "body": "Changed"}).status_code, 403)
+        self.assertEqual(self.client.delete(self.url).status_code, 204)
+        self.assertFalse(Post.objects.filter(pk=self.post.pk).exists())
+        self.assertFalse(Reply.objects.filter(pk=self.reply.pk).exists())
+
+    def test_staff_can_delete_comments_and_preserve_nested_replies(self):
+        child = Reply.objects.create(post=self.post, author=self.owner, parent=self.reply, body="Nested")
+        self.client.force_login(self.staff)
+        detail = self.client.get(self.url).json()
+        self.assertTrue(all(reply["can_delete"] for reply in detail["replies"]))
+        self.assertEqual(self.client.delete(self.url + f"replies/{self.reply.pk}/").status_code, 204)
+        self.assertFalse(Reply.objects.filter(pk=self.reply.pk).exists())
+        child.refresh_from_db()
+        self.assertIsNone(child.parent_id)
+        self.assertTrue(Post.objects.filter(pk=self.post.pk).exists())
 
     def test_pin_and_unpin_are_staff_only_and_order_the_feed(self):
         self.assertEqual(self.put("pin", {"pinned": True}).status_code, 401)

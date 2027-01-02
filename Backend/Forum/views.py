@@ -33,6 +33,10 @@ def vote_data(item, user, owner_id):
     }
 
 
+def can_delete_content(user, owner_id):
+    return user.is_authenticated and (user.pk == owner_id or user.is_staff)
+
+
 def post_data(post, user):
     return {
         "id": post.pk,
@@ -97,8 +101,8 @@ def post_detail(request, post_id):
             post = Post.objects.select_for_update().filter(pk=post_id).first()
             if post is None:
                 return JsonResponse({"error": "Post not found."}, status=404)
-            if post.user_id != request.user.pk:
-                return JsonResponse({"error": "Only the author can delete this post."}, status=403)
+            if not can_delete_content(request.user, post.user_id):
+                return JsonResponse({"error": "Only the author or staff can delete this post."}, status=403)
             post.delete()
         return HttpResponse(status=204)
 
@@ -118,10 +122,11 @@ def post_detail(request, post_id):
     return JsonResponse({
         **post_data(post, request.user),
         "viewer_id": request.user.pk,
-        "can_delete": post.user_id == request.user.pk,
+        "can_delete": can_delete_content(request.user, post.user_id),
+        "can_edit": request.user.is_authenticated and post.user_id == request.user.pk,
         "can_pin": request.user.is_authenticated and request.user.is_staff,
         "replies": [
-            {**reply_data(reply), "can_delete": reply.author_id == request.user.pk}
+            {**reply_data(reply), "can_delete": can_delete_content(request.user, reply.author_id)}
             for reply in replies
         ],
     })
@@ -210,8 +215,8 @@ def delete_reply(request, post_id, reply_id):
     reply = post.replies.filter(pk=reply_id).first() if post else None
     if reply is None:
         return JsonResponse({"error": "Reply not found."}, status=404)
-    if reply.author_id != request.user.pk:
-        return JsonResponse({"error": "Only the author can delete this reply."}, status=403)
+    if not can_delete_content(request.user, reply.author_id):
+        return JsonResponse({"error": "Only the author or staff can delete this reply."}, status=403)
 
     post.replies.filter(parent=reply).update(parent_id=reply.parent_id)
     reply.delete()
